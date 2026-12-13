@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="クリスタルバトル">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>クリスタルバトル</title>
+<style>
+:root{--bg:#101827;--panel:#1b2940;--panel2:#243650;--gold:#ffd36a;--cyan:#7ee7ef;--red:#ff7777;--green:#8de0a5;--ink:#f4f6fb}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#263d5c 0,#101827 65%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);touch-action:manipulation}
+button{font:inherit;cursor:pointer;border:0;color:#182235;background:linear-gradient(#ffe49a,#f4bd4c);font-weight:800;border-radius:12px;padding:11px 14px;box-shadow:0 3px 0 #9b6824}
+button:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+button.secondary{background:#344b68;color:white;box-shadow:0 3px 0 #17283d}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 8px}
+.logo{font-weight:900;letter-spacing:.08em;color:var(--gold);font-size:19px;text-shadow:0 2px #573b1a}
+.pill{background:#263a54;border:1px solid #4b6687;padding:6px 10px;border-radius:99px;font-size:12px}
+main{max-width:620px;margin:auto}
+.panel{background:linear-gradient(145deg,rgba(37,57,83,.96),rgba(23,36,56,.98));border:1px solid #45617e;border-radius:17px;padding:12px;margin:9px 0;box-shadow:0 8px 24px #07101e88}
+.status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.stones{color:var(--gold);font-weight:900;font-size:16px}
+.section-title{font-size:12px;color:#b8cbe0;letter-spacing:.12em;margin:0 0 8px}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.slot{min-height:112px;border:1px dashed #64809e;border-radius:13px;background:#101e31aa;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center}
+.monster{width:100%;min-height:100px;border-radius:12px;padding:8px;background:linear-gradient(145deg,#3b5878,#263b56);border:1px solid #8db2ce;position:relative}
+.monster.enemy{background:linear-gradient(145deg,#693d55,#3d2b46);border-color:#cf8ba5}
+.monster .name{font-weight:900;font-size:14px}.monster .emoji{font-size:27px;line-height:1.3}.stats{font-size:12px;color:#e1e9f4;margin-top:4px}
+.hp{color:#ffb3a6}.atk{color:#ffe08b}
+.empty{font-size:12px;color:#8298b1}
+.log{font-size:12px;line-height:1.55;color:#c4d4e6;min-height:40px;max-height:74px;overflow:auto}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.card{border-radius:12px;padding:8px 6px;background:linear-gradient(155deg,#e6d7ad,#9e875e);color:#252a32;min-height:112px;border:2px solid #fff0c5;text-align:center;box-shadow:0 3px 0 #66553b}
+.card.magic{background:linear-gradient(155deg,#c6b9ef,#7564a7);border-color:#e4dcff}
+.card.selected{outline:3px solid var(--cyan);transform:translateY(-3px)}
+.card .emoji{font-size:25px}.card .name{font-size:12px;font-weight:900}.card .desc{font-size:10px;line-height:1.3;margin-top:4px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
+.overlay{position:fixed;inset:0;background:#07101ddd;display:flex;align-items:center;justify-content:center;padding:22px;z-index:5}
+.modal{max-width:420px;width:100%;background:#20334d;border:1px solid #718ca9;border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 70px #000a}
+.modal h1{color:var(--gold);font-size:25px}.modal p{font-size:13px;line-height:1.7;color:#d3e0ef}
+.hidden{display:none!important}
+.small{font-size:11px;color:#a8bbd0}
+@media(min-width:500px){.hand{grid-template-columns:repeat(4,minmax(0,1fr))}.card{min-height:120px}}
+</style>
+</head>
+<body>
+<header><div class="logo">✦ CRYSTAL BATTLE</div><div class="pill" id="roundLabel">SPEED DUEL</div></header>
+<main>
+  <div class="panel status">
+    <div><b>CPU</b><div class="small" id="cpuLife">撃破 0 / 5</div></div>
+    <div class="stones">◆ <span id="cpuStone">3</span></div>
+    <div style="text-align:right"><b>YOU</b><div class="small" id="youLife">撃破 0 / 5</div></div>
+    <div class="stones">◆ <span id="youStone">3</span></div>
+  </div>
+  <section class="panel">
+    <p class="section-title">CPU FIELD</p><div class="lanes" id="cpuField"></div>
+    <div style="height:12px"></div>
+    <p class="section-title">YOUR FIELD</p><div class="lanes" id="youField"></div>
+  </section>
+  <section class="panel">
+    <div class="status"><p class="section-title">YOUR HAND</p><span class="small" id="turnLabel">あなたのターン</span></div>
+    <div class="hand" id="hand"></div>
+    <div class="actions">
+      <button id="summonBtn" disabled>召喚する</button>
+      <button class="secondary" id="endBtn">ターン終了</button>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="attackBtn" disabled>攻撃する</button>
+      <button class="secondary" id="magicBtn" disabled>マジック使用</button>
+    </div>
+    <p class="small" style="margin:10px 0 0">カードを選択 → 空き枠をタップして召喚。味方モンスターを選んでから「攻撃する」を押すとCPUを攻撃します。</p>
+  </section>
+  <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
+  <div class="status"><button class="secondary" id="restartBtn">最初から</button><span class="small">試作版 v0.1</span></div>
+</main>
+<footer>オリジナルカードバトル / CPU対戦専用 / オフライン対応</footer>
+<div class="overlay" id="startOverlay"><div class="modal">
+  <div style="font-size:42px">💎⚔️</div><h1>クリスタルバトル</h1>
+  <p>モンスターを召喚して戦い、相手モンスターを5体倒そう。<br>モンスターを倒すとクリスタルを獲得！<br>クリスタルを使って強力なカードを使おう。</p>
+  <button id="startBtn">CPUと対戦する</button>
+  <p class="small">この試作版は基本ルールを確認するためのオリジナル簡易ルールです。</p>
+</div></div>
+<div class="overlay hidden" id="resultOverlay"><div class="modal">
+  <div style="font-size:42px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><button id="againBtn">もう一度遊ぶ</button>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const cardDefs=[
+ {id:'sprout',name:'若葉の剣士',emoji:'🌱',type:'monster',cost:0,atk:1,hp:2,desc:'小さく素早い戦士'},
+ {id:'fox',name:'炎尾のキツネ',emoji:'🦊',type:'monster',cost:1,atk:2,hp:2,desc:'攻撃力2のアタッカー'},
+ {id:'golem',name:'石守ゴーレム',emoji:'🗿',type:'monster',cost:1,atk:1,hp:4,desc:'守りに優れた巨人'},
+ {id:'owl',name:'月影フクロウ',emoji:'🦉',type:'monster',cost:2,atk:3,hp:2,desc:'鋭い一撃を放つ'},
+ {id:'wolf',name:'蒼牙のオオカミ',emoji:'🐺',type:'monster',cost:2,atk:2,hp:3,desc:'バランス型の獣'},
+ {id:'fairy',name:'星灯りの妖精',emoji:'🧚',type:'monster',cost:2,atk:1,hp:3,desc:'味方を支える妖精'},
+ {id:'heal',name:'癒やしの雫',emoji:'💧',type:'magic',cost:1,desc:'味方1体のHPを2回復'},
+ {id:'bolt',name:'雷光',emoji:'⚡',type:'magic',cost:2,desc:'相手1体に2ダメージ'},
+ {id:'boost',name:'力の紋章',emoji:'🔥',type:'magic',cost:1,desc:'味方1体の攻撃力+1'}
+];
+let you=[],cpu=[],hand=[],cpuHand=[],youStone=3,cpuStone=3,youKills=0,cpuKills=0,selected=null,turn='you',started=false,ended=false,usedMagic=false;
+function deck(){let d=[];for(let i=0;i<2;i++)d.push(...cardDefs.filter(c=>c.type==='monster'));d.push(...cardDefs.filter(c=>c.type==='magic'));return d.sort(()=>Math.random()-.5)}
+let youDeck=[],cpuDeck=[];
+function log(t){$('log').innerHTML=t+'<br>'+$('log').innerHTML}
+function clone(c){return {...c,hp:c.hp,maxHp:c.hp,atk:c.atk,uid:Math.random().toString(36).slice(2)}}
+function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.length<5)h.push(d.pop())}
+function init(){you=[];cpu=[];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=3;cpuStone=3;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');log('対戦開始！モンスターを召喚しよう。')}
+function render(){
+ $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=`撃破 ${cpuKills} / 5`;$('cpuLife').textContent=`撃破 ${youKills} / 5`;
+ $('cpuField').innerHTML=cpu.map((m,i)=>monsterHTML(m,i,'cpu')).join('')+Array.from({length:2-cpu.length},()=>'<div class="slot"><span class="empty">空きフィールド</span></div>').join('');
+ $('youField').innerHTML=you.map((m,i)=>monsterHTML(m,i,'you')).join('')+Array.from({length:2-you.length},(_,i)=>`<div class="slot" data-empty="${i}"><span class="empty">＋ 空き枠</span></div>`).join('');
+ $('hand').innerHTML=hand.map((c,i)=>`<div class="card ${c.type==='magic'?'magic':''} ${selected===i?'selected':''}" data-card="${i}"><div class="emoji">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.type==='monster'?`攻 ${c.atk} / HP ${c.hp} · ◆${c.cost}`:`◆${c.cost} · ${c.desc}`}</div></div>`).join('')||'<div class="small">手札がありません</div>';
+ $('turnLabel').textContent=turn==='you'?'あなたのターン':'CPUのターン';
+ const c=selected===null?null:hand[selected];
+ $('summonBtn').disabled=turn!=='you'||!c||c.type!=='monster'||you.length>=2||youStone<c.cost;
+ $('magicBtn').disabled=turn!=='you'||!c||c.type!=='magic'||youStone<c.cost||usedMagic;
+ $('attackBtn').disabled=turn!=='you'||!selected||typeof selected!=='object'||!('unit'in selected)||!you[selected.unit]||you[selected.unit].attacked;
+}
+function monsterHTML(m,i,side){return `<div class="slot" data-unit="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}" ><div class="emoji">${m.emoji}</div><div class="name">${m.name}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span></div></div></div>`}
+function selectCard(i){selected=i;render()}
+function summon(i){let c=hand[i];if(!c||c.type!=='monster'||you.length>=2||youStone<c.cost)return;youStone-=c.cost;you.push(clone(c));hand.splice(i,1);selected=null;log(`${c.name}を召喚！`);render()}
+function attack(i){let m=you[i];if(!m||m.attacked)return;if(!cpu.length){log('攻撃できる相手モンスターがいない！');return}let target=cpu.reduce((a,b)=>a.hp<=b.hp?a:b);target.hp-=m.atk;m.attacked=true;log(`${m.name}の攻撃！ ${target.name}に${m.atk}ダメージ！`);if(target.hp<=0){cpu.splice(cpu.indexOf(target),1);youKills++;youStone+=1;log('相手モンスターを撃破！クリスタルを1個獲得！')}checkWin();render()}
+function magic(i){let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<c.cost)return;
+ if(c.id==='heal'){if(!you.length){log('回復する味方がいない！');return}let m=you.reduce((a,b)=>(a.maxHp-a.hp)>(b.maxHp-b.hp)?a:b);m.hp=Math.min(m.maxHp,m.hp+2);log(`${m.name}を2回復！`)}
+ if(c.id==='bolt'){if(!cpu.length){log('対象がいない！');return}let m=cpu.reduce((a,b)=>a.hp<=b.hp?a:b);m.hp-=2;log(`${m.name}に雷光！2ダメージ！`);if(m.hp<=0){cpu.splice(cpu.indexOf(m),1);youKills++;youStone++;log('撃破！クリスタル獲得！')}}
+ if(c.id==='boost'){if(!you.length){log('強化する味方がいない！');return}let m=you[0];m.atk++;log(`${m.name}の攻撃力が上がった！`)}
+ youStone-=c.cost;hand.splice(i,1);selected=null;usedMagic=true;checkWin();render()}
+function cpuTurn(){
+ if(ended)return;turn='cpu';render();setTimeout(()=>{
+  // CPU summons affordable monsters
+  let tries=0;while(cpu.length<2&&tries++<3){let idx=cpuHand.findIndex(c=>c.type==='monster'&&c.cost<=cpuStone);if(idx<0)break;let c=cpuHand.splice(idx,1)[0];cpuStone-=c.cost;cpu.push(clone(c));log(`CPUが${c.name}を召喚！`)}
+  // CPU attacks weakest available target
+  cpu.forEach(m=>{if(!m.attacked&&you.length){let t=you.reduce((a,b)=>a.hp<=b.hp?a:b);t.hp-=m.atk;m.attacked=true;log(`CPUの${m.name}が攻撃！ ${t.name}に${m.atk}ダメージ`);if(t.hp<=0){you.splice(you.indexOf(t),1);cpuKills++;cpuStone++;log('味方モンスターが倒された！')}}});
+  if(!you.length&&cpu.length>=2)log('フィールドを立て直そう！');
+  checkWin();if(!ended){turn='you';you.forEach(m=>m.attacked=false);cpu.forEach(m=>m.attacked=false);youStone=Math.min(10,youStone+1);cpuStone=Math.min(10,cpuStone+1);draw('you');draw('cpu');usedMagic=false;selected=null;render();log('あなたのターン！クリスタルが1個回復。')}
+ },650)}
+function checkWin(){if(youKills>=5||cpuKills>=5){ended=true;let win=youKills>=5;$('resultEmoji').textContent=win?'🏆':'💫';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?'CPUに勝利したよ！おめでとう！':'あと一歩！カードの組み合わせを変えて再挑戦しよう。';$('resultOverlay').classList.remove('hidden')}}
+$('hand').addEventListener('click',e=>{let el=e.target.closest('[data-card]');if(el)selectCard(+el.dataset.card)});
+$('youField').addEventListener('click',e=>{let slot=e.target.closest('[data-empty]');if(slot&&selected!==null)summon(selected);let unit=e.target.closest('[data-unit^="you-"]');if(unit){selected={unit:+unit.dataset.unit.split('-')[1]};render();}});
+$('summonBtn').onclick=()=>{if(typeof selected==='number')summon(selected)};
+$('magicBtn').onclick=()=>{if(typeof selected==='number')magic(selected)};
+$('attackBtn').onclick=()=>{if(selected&&typeof selected==='object'&&'unit'in selected)attack(selected.unit)};
+$('endBtn').onclick=()=>{if(turn==='you'&&!ended)cpuTurn()};
+$('startBtn').onclick=init;$('againBtn').onclick=init;$('restartBtn').onclick=()=>{$('startOverlay').classList.remove('hidden');init()};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
