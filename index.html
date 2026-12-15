@@ -26,9 +26,10 @@ main{max-width:620px;margin:auto}
 .status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
 .stones{color:var(--gold);font-weight:900;font-size:16px}
 .section-title{font-size:12px;color:#b8cbe0;letter-spacing:.12em;margin:0 0 8px}
-.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.slot{min-height:112px;border:1px dashed #64809e;border-radius:13px;background:#101e31aa;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center}
-.monster{width:100%;min-height:100px;border-radius:12px;padding:8px;background:linear-gradient(145deg,#3b5878,#263b56);border:1px solid #8db2ce;position:relative}
+.lanes{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-width:340px;margin:auto}
+.rowlabel{font-size:10px;color:#8fa9c4;letter-spacing:.15em;text-align:center;margin:2px 0 -2px}
+.slot{min-height:86px;border:1px dashed #64809e;border-radius:13px;background:#101e31aa;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center}
+.monster{width:100%;min-height:74px;border-radius:12px;padding:8px;background:linear-gradient(145deg,#3b5878,#263b56);border:1px solid #8db2ce;position:relative}
 .monster.enemy{background:linear-gradient(145deg,#693d55,#3d2b46);border-color:#cf8ba5}
 .monster .name{font-weight:900;font-size:14px}.monster .emoji{font-size:27px;line-height:1.3}.stats{font-size:12px;color:#e1e9f4;margin-top:4px}
 .hp{color:#ffb3a6}.atk{color:#ffe08b}
@@ -74,10 +75,10 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
       <button class="secondary" id="attackBtn" disabled>攻撃する</button>
       <button class="secondary" id="magicBtn" disabled>マジック使用</button>
     </div>
-    <p class="small" style="margin:10px 0 0">カードを選択 → 空き枠をタップして召喚。味方モンスターを選んでから「攻撃する」を押すとCPUを攻撃します。</p>
+    <p class="small" style="margin:10px 0 0">WQカード32枚で対戦。前衛カードは前衛、後衛カードは後衛、スーパーはどちらにも置けます。攻撃は相手の前衛を優先します。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
-  <div class="status"><button class="secondary" id="restartBtn">最初から</button><span class="small">試作版 v0.1</span></div>
+  <div class="status"><button class="secondary" id="restartBtn">最初から</button><span class="small">試作版 v0.3（WQカード32枚）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦専用 / オフライン対応</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -91,56 +92,58 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 </div></div>
 <script>
 const $=id=>document.getElementById(id);
-const cardDefs=[
- {id:'sprout',name:'若葉の剣士',emoji:'🌱',type:'monster',cost:0,atk:1,hp:2,desc:'小さく素早い戦士'},
- {id:'fox',name:'炎尾のキツネ',emoji:'🦊',type:'monster',cost:1,atk:2,hp:2,desc:'攻撃力2のアタッカー'},
- {id:'golem',name:'石守ゴーレム',emoji:'🗿',type:'monster',cost:1,atk:1,hp:4,desc:'守りに優れた巨人'},
- {id:'owl',name:'月影フクロウ',emoji:'🦉',type:'monster',cost:2,atk:3,hp:2,desc:'鋭い一撃を放つ'},
- {id:'wolf',name:'蒼牙のオオカミ',emoji:'🐺',type:'monster',cost:2,atk:2,hp:3,desc:'バランス型の獣'},
- {id:'fairy',name:'星灯りの妖精',emoji:'🧚',type:'monster',cost:2,atk:1,hp:3,desc:'味方を支える妖精'},
- {id:'heal',name:'癒やしの雫',emoji:'💧',type:'magic',cost:1,desc:'味方1体のHPを2回復'},
- {id:'bolt',name:'雷光',emoji:'⚡',type:'magic',cost:2,desc:'相手1体に2ダメージ'},
- {id:'boost',name:'力の紋章',emoji:'🔥',type:'magic',cost:1,desc:'味方1体の攻撃力+1'}
-];
-let you=[],cpu=[],hand=[],cpuHand=[],youStone=3,cpuStone=3,youKills=0,cpuKills=0,selected=null,turn='you',started=false,ended=false,usedMagic=false;
-function deck(){let d=[];for(let i=0;i<2;i++)d.push(...cardDefs.filter(c=>c.type==='monster'));d.push(...cardDefs.filter(c=>c.type==='magic'));return d.sort(()=>Math.random()-.5)}
+const ROW=['前衛','後衛'];
+const alive=f=>f.filter(Boolean);
+const frontTarget=f=>f[0]||f[1]||null;
+const cardDefs=[{"id": "wq1", "no": 1, "name": "スパルタス", "emoji": "🛡️", "type": "monster", "cat": "前衛", "rarity": 1, "cost": 0, "atk": 2, "hp": 3, "levels": [{"hp": 3, "atk": 2}, {"hp": 3, "atk": 3}], "desc": "前衛"}, {"id": "wq2", "no": 2, "name": "マナトット", "emoji": "🐣", "type": "monster", "cat": "前衛", "rarity": 1, "cost": 0, "atk": 2, "hp": 4, "levels": [{"hp": 4, "atk": 2}, {"hp": 4, "atk": 3}], "desc": "前衛"}, {"id": "wq3", "no": 3, "name": "ポップル", "emoji": "🍬", "type": "monster", "cat": "前衛", "rarity": 1, "cost": 0, "atk": 2, "hp": 5, "levels": [{"hp": 5, "atk": 2}, {"hp": 5, "atk": 3}], "desc": "前衛"}, {"id": "wq4", "no": 4, "name": "タコッケー", "emoji": "🐙", "type": "monster", "cat": "前衛", "rarity": 1, "cost": 0, "atk": 2, "hp": 5, "levels": [{"hp": 5, "atk": 2}, {"hp": 6, "atk": 3}], "desc": "前衛"}, {"id": "wq5", "no": 5, "name": "ボムゾウ", "emoji": "💣", "type": "monster", "cat": "前衛", "rarity": 2, "cost": 0, "atk": 2, "hp": 6, "levels": [{"hp": 6, "atk": 2}, {"hp": 5, "atk": 3}], "desc": "前衛"}, {"id": "wq6", "no": 6, "name": "ボムキング", "emoji": "👑", "type": "monster", "cat": "スーパー", "rarity": 5, "cost": 2, "atk": 6, "hp": 4, "levels": [{"hp": 4, "atk": 6}], "desc": "スーパー"}, {"id": "wq7", "no": 7, "name": "ゲイラ", "emoji": "🌊", "type": "monster", "cat": "前衛", "rarity": 3, "cost": 1, "atk": 1, "hp": 6, "levels": [{"hp": 6, "atk": 1}, {"hp": 6, "atk": 2}, {"hp": 6, "atk": 3}], "desc": "前衛"}, {"id": "wq8", "no": 8, "name": "エル・ソル", "emoji": "☀️", "type": "monster", "cat": "前衛", "rarity": 3, "cost": 1, "atk": 2, "hp": 5, "levels": [{"hp": 5, "atk": 2}, {"hp": 5, "atk": 3}], "desc": "前衛"}, {"id": "wq9", "no": 9, "name": "神斬丸", "emoji": "⚔️", "type": "monster", "cat": "前衛", "rarity": 5, "cost": 2, "atk": 2, "hp": 5, "levels": [{"hp": 5, "atk": 2}, {"hp": 5, "atk": 3}], "desc": "前衛"}, {"id": "wq10", "no": 10, "name": "牙王バサラ", "emoji": "🐺", "type": "monster", "cat": "スーパー", "rarity": 6, "cost": 2, "atk": 5, "hp": 5, "levels": [{"hp": 5, "atk": 5}], "desc": "スーパー"}, {"id": "wq11", "no": 11, "name": "ポリスピナー", "emoji": "🌀", "type": "monster", "cat": "前衛", "rarity": 5, "cost": 2, "atk": 2, "hp": 3, "levels": [{"hp": 3, "atk": 2}, {"hp": 3, "atk": 3}], "desc": "前衛"}, {"id": "wq12", "no": 12, "name": "Ｔ３－００", "emoji": "🤖", "type": "monster", "cat": "スーパー", "rarity": 6, "cost": 2, "atk": 3, "hp": 3, "levels": [{"hp": 3, "atk": 3}], "desc": "スーパー"}, {"id": "wq13", "no": 13, "name": "ラッフィー", "emoji": "🦴", "type": "monster", "cat": "前衛", "rarity": 5, "cost": 2, "atk": 2, "hp": 5, "levels": [{"hp": 5, "atk": 2}, {"hp": 5, "atk": 3}], "desc": "前衛"}, {"id": "wq14", "no": 14, "name": "聖獣ラフィオー", "emoji": "🦁", "type": "monster", "cat": "スーパー", "rarity": 6, "cost": 2, "atk": 5, "hp": 5, "levels": [{"hp": 5, "atk": 5}], "desc": "スーパー"}, {"id": "wq15", "no": 15, "name": "ワイルドブル", "emoji": "🐂", "type": "monster", "cat": "前衛", "rarity": 5, "cost": 2, "atk": 3, "hp": 6, "levels": [{"hp": 6, "atk": 3}], "desc": "前衛"}, {"id": "wq16", "no": 16, "name": "鉄拳シグマ", "emoji": "🥊", "type": "monster", "cat": "前衛", "rarity": 6, "cost": 2, "atk": 1, "hp": 6, "levels": [{"hp": 6, "atk": 1}, {"hp": 6, "atk": 3}, {"hp": 6, "atk": 5}], "desc": "前衛"}, {"id": "wq17", "no": 17, "name": "ビヨンド", "emoji": "🎯", "type": "monster", "cat": "後衛", "rarity": 1, "cost": 0, "atk": 2, "hp": 2, "levels": [{"hp": 2, "atk": 2}, {"hp": 2, "atk": 3}], "desc": "後衛"}, {"id": "wq18", "no": 18, "name": "ルージュ", "emoji": "💗", "type": "monster", "cat": "後衛", "rarity": 1, "cost": 0, "atk": 1, "hp": 3, "levels": [{"hp": 3, "atk": 1}, {"hp": 3, "atk": 2}, {"hp": 3, "atk": 3}], "desc": "後衛"}, {"id": "wq19", "no": 19, "name": "ヤンバル", "emoji": "🦅", "type": "monster", "cat": "後衛", "rarity": 2, "cost": 0, "atk": 2, "hp": 3, "levels": [{"hp": 3, "atk": 2}, {"hp": 3, "atk": 3}], "desc": "後衛"}, {"id": "wq20", "no": 20, "name": "ガンタス", "emoji": "🚀", "type": "monster", "cat": "後衛", "rarity": 2, "cost": 0, "atk": 2, "hp": 4, "levels": [{"hp": 4, "atk": 2}, {"hp": 4, "atk": 3}], "desc": "後衛"}, {"id": "wq21", "no": 21, "name": "メガンタス", "emoji": "🛸", "type": "monster", "cat": "スーパー", "rarity": 5, "cost": 2, "atk": 5, "hp": 4, "levels": [{"hp": 4, "atk": 5}], "desc": "スーパー"}, {"id": "wq22", "no": 22, "name": "キラービ", "emoji": "🐝", "type": "monster", "cat": "後衛", "rarity": 4, "cost": 1, "atk": 3, "hp": 2, "levels": [{"hp": 2, "atk": 3}, {"hp": 3, "atk": 3}, {"hp": 4, "atk": 3}], "desc": "後衛"}, {"id": "wq23", "no": 23, "name": "フェニックス", "emoji": "🔥", "type": "monster", "cat": "後衛", "rarity": 6, "cost": 2, "atk": 1, "hp": 4, "levels": [{"hp": 4, "atk": 1}, {"hp": 4, "atk": 2}], "desc": "後衛"}, {"id": "wq24", "no": 24, "name": "ヒーリング", "emoji": "💚", "type": "magic", "cat": "マジック", "rarity": 1, "cost": 3, "desc": "モンスターのHPを2回復"}, {"id": "wq25", "no": 25, "name": "鉄の盾", "emoji": "🛡️", "type": "magic", "cat": "マジック", "rarity": 1, "cost": 2, "desc": "モンスター1体が受けるパワーを1減らす（1ターン）"}, {"id": "wq26", "no": 26, "name": "スパーク", "emoji": "✨", "type": "magic", "cat": "マジック", "rarity": 1, "cost": 1, "desc": "任意の対象に1パワーの電撃"}, {"id": "wq27", "no": 27, "name": "パワーダウン", "emoji": "⬇️", "type": "magic", "cat": "マジック", "rarity": 2, "cost": 1, "desc": "パワーを1下げる（1ターン・1回のみ）"}, {"id": "wq28", "no": 28, "name": "レベルチェンジ", "emoji": "🎲", "type": "magic", "cat": "マジック", "rarity": 3, "cost": 2, "desc": "モンスターのレベルをランダムに1つ変化させる"}, {"id": "wq29", "no": 29, "name": "悪魔のダンス", "emoji": "😈", "type": "magic", "cat": "マジック", "rarity": 4, "cost": 2, "desc": "モンスターをレベルダウンさせる"}, {"id": "wq30", "no": 30, "name": "二重の盾", "emoji": "🪟", "type": "magic", "cat": "マジック", "rarity": 5, "cost": 3, "desc": "鉄の盾をモンスター2体に使う（1ターン）"}, {"id": "wq31", "no": 31, "name": "ワープ", "emoji": "🌀", "type": "magic", "cat": "マジック", "rarity": 6, "cost": 3, "desc": "味方同士または相手同士のモンスターの位置を入れ替える"}, {"id": "wq32", "no": 32, "name": "サンダー", "emoji": "⚡", "type": "magic", "cat": "マジック", "rarity": 7, "cost": 4, "desc": "任意の対象に3パワーの雷"}];
+let you=[null,null],cpu=[null,null],hand=[],cpuHand=[],youStone=3,cpuStone=3,youKills=0,cpuKills=0,selected=null,turn='you',started=false,ended=false,usedMagic=false;
+function deck(){return [...cardDefs].sort(()=>Math.random()-.5)}
 let youDeck=[],cpuDeck=[];
 function log(t){$('log').innerHTML=t+'<br>'+$('log').innerHTML}
-function clone(c){return {...c,hp:c.hp,maxHp:c.hp,atk:c.atk,uid:Math.random().toString(36).slice(2)}}
+function clone(c){return {...c,hp:c.hp,maxHp:c.hp,atk:c.atk,lv:0,uid:Math.random().toString(36).slice(2)}}
+function canPlace(c,pos){return c.cat==='スーパー'||(c.cat==='前衛'&&pos===0)||(c.cat==='後衛'&&pos===1)}
+function setLevel(m,lv){lv=Math.max(0,Math.min(m.levels.length-1,lv));let diff=m.levels[lv].hp-m.levels[m.lv].hp;m.lv=lv;m.maxHp=m.levels[lv].hp;m.hp=Math.max(1,Math.min(m.maxHp,m.hp+diff));m.atk=m.levels[lv].atk}
 function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.length<5)h.push(d.pop())}
-function init(){you=[];cpu=[];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=3;cpuStone=3;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');log('対戦開始！モンスターを召喚しよう。')}
+function init(){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=3;cpuStone=3;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');log('対戦開始！モンスターを召喚しよう。')}
 function render(){
  $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=`撃破 ${cpuKills} / 5`;$('cpuLife').textContent=`撃破 ${youKills} / 5`;
- $('cpuField').innerHTML=cpu.map((m,i)=>monsterHTML(m,i,'cpu')).join('')+Array.from({length:2-cpu.length},()=>'<div class="slot"><span class="empty">空きフィールド</span></div>').join('');
- $('youField').innerHTML=you.map((m,i)=>monsterHTML(m,i,'you')).join('')+Array.from({length:2-you.length},(_,i)=>`<div class="slot" data-empty="${i}"><span class="empty">＋ 空き枠</span></div>`).join('');
- $('hand').innerHTML=hand.map((c,i)=>`<div class="card ${c.type==='magic'?'magic':''} ${selected===i?'selected':''}" data-card="${i}"><div class="emoji">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.type==='monster'?`攻 ${c.atk} / HP ${c.hp} · ◆${c.cost}`:`◆${c.cost} · ${c.desc}`}</div></div>`).join('')||'<div class="small">手札がありません</div>';
+ $('cpuField').innerHTML=[1,0].map(i=>`<div class="rowlabel">CPU ${ROW[i]}</div>`+(cpu[i]?monsterHTML(cpu[i],i,'cpu'):'<div class="slot"><span class="empty">空きフィールド</span></div>')).join('');
+ $('youField').innerHTML=[0,1].map(i=>`<div class="rowlabel">${ROW[i]}</div>`+(you[i]?monsterHTML(you[i],i,'you'):`<div class="slot" data-empty="${i}"><span class="empty">＋ ${ROW[i]}に召喚</span></div>`)).join('');
+ $('hand').innerHTML=hand.map((c,i)=>`<div class="card ${c.type==='magic'?'magic':''} ${selected===i?'selected':''}" data-card="${i}"><div class="emoji">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.type==='monster'?`${c.cat} · 攻 ${c.atk} / HP ${c.hp} · ◆${c.cost}`:`◆${c.cost} · ${c.desc}`}</div></div>`).join('')||'<div class="small">手札がありません</div>';
  $('turnLabel').textContent=turn==='you'?'あなたのターン':'CPUのターン';
  const c=selected===null?null:hand[selected];
- $('summonBtn').disabled=turn!=='you'||!c||c.type!=='monster'||you.length>=2||youStone<c.cost;
+ $('summonBtn').disabled=turn!=='you'||!c||c.type!=='monster'||youStone<c.cost||![0,1].some(p=>!you[p]&&canPlace(c,p));
  $('magicBtn').disabled=turn!=='you'||!c||c.type!=='magic'||youStone<c.cost||usedMagic;
  $('attackBtn').disabled=turn!=='you'||!selected||typeof selected!=='object'||!('unit'in selected)||!you[selected.unit]||you[selected.unit].attacked;
 }
-function monsterHTML(m,i,side){return `<div class="slot" data-unit="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}" ><div class="emoji">${m.emoji}</div><div class="name">${m.name}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span></div></div></div>`}
+function monsterHTML(m,i,side){return `<div class="slot" data-unit="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}" ><div class="emoji">${m.emoji}</div><div class="name">${m.name} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span></div></div></div>`}
 function selectCard(i){selected=i;render()}
-function summon(i){let c=hand[i];if(!c||c.type!=='monster'||you.length>=2||youStone<c.cost)return;youStone-=c.cost;you.push(clone(c));hand.splice(i,1);selected=null;log(`${c.name}を召喚！`);render()}
-function attack(i){let m=you[i];if(!m||m.attacked)return;if(!cpu.length){log('攻撃できる相手モンスターがいない！');return}let target=cpu.reduce((a,b)=>a.hp<=b.hp?a:b);target.hp-=m.atk;m.attacked=true;log(`${m.name}の攻撃！ ${target.name}に${m.atk}ダメージ！`);if(target.hp<=0){cpu.splice(cpu.indexOf(target),1);youKills++;youStone+=1;log('相手モンスターを撃破！クリスタルを1個獲得！')}checkWin();render()}
+function summon(i,pos){let c=hand[i];if(!c||c.type!=='monster'||youStone<c.cost)return;if(pos===undefined)pos=canPlace(c,0)&&!you[0]?0:1;if(you[pos]){log(ROW[pos]+'は埋まっている！');return}if(!canPlace(c,pos)){log(c.name+'は'+c.cat+'なので'+ROW[pos]+'には置けない！');return}youStone-=c.cost;you[pos]=clone(c);hand.splice(i,1);selected=null;log(`${c.name}を${ROW[pos]}に召喚！`);render()}
+function attack(i){let m=you[i];if(!m||m.attacked)return;let ti=cpu[0]?0:1,target=cpu[ti];if(!target){log('攻撃できる相手モンスターがいない！');return}m.attacked=true;log(`${m.name}の攻撃！ ${ROW[ti]}の${target.name}に${m.atk}ダメージ！`);damage('cpu',ti,m.atk);checkWin();render()}
+function damage(side,ti,amount){let f=side==='cpu'?cpu:you,m=f[ti];if(!m)return;if(m.shield){amount=Math.max(0,amount-1);m.shield=false;log('盾がダメージを1減らした！')}m.hp-=amount;if(m.hp<=0){f[ti]=null;if(side==='cpu'){youKills++;youStone++}else{cpuKills++;cpuStone++}log(m.name+'を撃破！クリスタル獲得！')}}
 function magic(i){let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<c.cost)return;
- if(c.id==='heal'){if(!you.length){log('回復する味方がいない！');return}let m=you.reduce((a,b)=>(a.maxHp-a.hp)>(b.maxHp-b.hp)?a:b);m.hp=Math.min(m.maxHp,m.hp+2);log(`${m.name}を2回復！`)}
- if(c.id==='bolt'){if(!cpu.length){log('対象がいない！');return}let m=cpu.reduce((a,b)=>a.hp<=b.hp?a:b);m.hp-=2;log(`${m.name}に雷光！2ダメージ！`);if(m.hp<=0){cpu.splice(cpu.indexOf(m),1);youKills++;youStone++;log('撃破！クリスタル獲得！')}}
- if(c.id==='boost'){if(!you.length){log('強化する味方がいない！');return}let m=you[0];m.atk++;log(`${m.name}の攻撃力が上がった！`)}
+ const ti=cpu[0]?0:1,t=cpu[ti],mi=you[0]?0:1,me=you[mi];
+ if(c.no===24){if(!me){log('回復する味方がいない！');return}me.hp=Math.min(me.maxHp,me.hp+2);log(me.name+'を2回復！')}
+ else if(c.no===25){if(!me){log('対象がいない！');return}me.shield=true;log(me.name+'に鉄の盾！')}
+ else if(c.no===30){if(!alive(you).length){log('対象がいない！');return}you.forEach(m=>{if(m)m.shield=true});log('味方全員に盾！')}
+ else if(c.no===26||c.no===32){if(!t){log('対象がいない！');return}let dmg=c.no===26?1:3;log(ROW[ti]+'の'+t.name+'に'+c.name+'！'+dmg+'ダメージ！');damage('cpu',ti,dmg)}
+ else if(c.no===27){if(!t){log('対象がいない！');return}t.atk=Math.max(0,t.atk-1);log(t.name+'のパワーが1下がった！')}
+ else if(c.no===28){if(!me){log('対象がいない！');return}setLevel(me,me.lv+(Math.random()<.5?-1:1));log(me.name+'はLv'+(me.lv+1)+'になった！')}
+ else if(c.no===29){if(!t){log('対象がいない！');return}setLevel(t,t.lv-1);log(t.name+'はLv'+(t.lv+1)+'に下がった！')}
+ else if(c.no===31){let f=alive(cpu).length===2?cpu:you;let tmp=f[0];f[0]=f[1];f[1]=tmp;log('ワープ！前衛と後衛が入れ替わった！')}
  youStone-=c.cost;hand.splice(i,1);selected=null;usedMagic=true;checkWin();render()}
 function cpuTurn(){
  if(ended)return;turn='cpu';render();setTimeout(()=>{
   // CPU summons affordable monsters
-  let tries=0;while(cpu.length<2&&tries++<3){let idx=cpuHand.findIndex(c=>c.type==='monster'&&c.cost<=cpuStone);if(idx<0)break;let c=cpuHand.splice(idx,1)[0];cpuStone-=c.cost;cpu.push(clone(c));log(`CPUが${c.name}を召喚！`)}
+  let tries=0;while(alive(cpu).length<2&&tries++<3){let idx=cpuHand.findIndex(c=>c.type==='monster'&&c.cost<=cpuStone&&[0,1].some(p=>!cpu[p]&&canPlace(c,p)));if(idx<0)break;let c=cpuHand.splice(idx,1)[0];cpuStone-=c.cost;let pos=!cpu[0]&&canPlace(c,0)?0:1;cpu[pos]=clone(c);log(`CPUが${c.name}を${ROW[pos]}に召喚！`)}
   // CPU attacks weakest available target
-  cpu.forEach(m=>{if(!m.attacked&&you.length){let t=you.reduce((a,b)=>a.hp<=b.hp?a:b);t.hp-=m.atk;m.attacked=true;log(`CPUの${m.name}が攻撃！ ${t.name}に${m.atk}ダメージ`);if(t.hp<=0){you.splice(you.indexOf(t),1);cpuKills++;cpuStone++;log('味方モンスターが倒された！')}}});
-  if(!you.length&&cpu.length>=2)log('フィールドを立て直そう！');
-  checkWin();if(!ended){turn='you';you.forEach(m=>m.attacked=false);cpu.forEach(m=>m.attacked=false);youStone=Math.min(10,youStone+1);cpuStone=Math.min(10,cpuStone+1);draw('you');draw('cpu');usedMagic=false;selected=null;render();log('あなたのターン！クリスタルが1個回復。')}
+  cpu.forEach(m=>{if(m&&!m.attacked){let ti=you[0]?0:1,t=you[ti];if(!t)return;m.attacked=true;log(`CPUの${m.name}が攻撃！ ${ROW[ti]}の${t.name}に${m.atk}ダメージ`);damage('you',ti,m.atk)}});
+  if(!alive(you).length&&alive(cpu).length>=2)log('フィールドを立て直そう！');
+  checkWin();if(!ended){turn='you';you.forEach(m=>{if(m)m.attacked=false});cpu.forEach(m=>{if(m)m.attacked=false});youStone=Math.min(10,youStone+1);cpuStone=Math.min(10,cpuStone+1);draw('you');draw('cpu');usedMagic=false;selected=null;render();log('あなたのターン！クリスタルが1個回復。')}
  },650)}
 function checkWin(){if(youKills>=5||cpuKills>=5){ended=true;let win=youKills>=5;$('resultEmoji').textContent=win?'🏆':'💫';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?'CPUに勝利したよ！おめでとう！':'あと一歩！カードの組み合わせを変えて再挑戦しよう。';$('resultOverlay').classList.remove('hidden')}}
 $('hand').addEventListener('click',e=>{let el=e.target.closest('[data-card]');if(el)selectCard(+el.dataset.card)});
-$('youField').addEventListener('click',e=>{let slot=e.target.closest('[data-empty]');if(slot&&selected!==null)summon(selected);let unit=e.target.closest('[data-unit^="you-"]');if(unit){selected={unit:+unit.dataset.unit.split('-')[1]};render();}});
+$('youField').addEventListener('click',e=>{let slot=e.target.closest('[data-empty]');if(slot&&typeof selected==='number')summon(selected,+slot.dataset.empty);let unit=e.target.closest('[data-unit^="you-"]');if(unit){selected={unit:+unit.dataset.unit.split('-')[1]};render();}});
 $('summonBtn').onclick=()=>{if(typeof selected==='number')summon(selected)};
 $('magicBtn').onclick=()=>{if(typeof selected==='number')magic(selected)};
 $('attackBtn').onclick=()=>{if(selected&&typeof selected==='object'&&'unit'in selected)attack(selected.unit)};

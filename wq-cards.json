@@ -1,0 +1,950 @@
+{
+  "meta": {
+    "title": "クリスタルバトル WQカードデータ",
+    "scope": "WQ No.001〜032のみ",
+    "source": "https://www.cardhero-bu.com/card/",
+    "prepared": "2026-12-15",
+    "notes": [
+      "iconはオリジナル制作イラストの仮置き",
+      "stoneCostがない攻撃は参照元に消費ストーン表記なし",
+      "進化先が範囲外のカードはnoteに明記"
+    ]
+  },
+  "cards": [
+    {
+      "no": 1,
+      "name": "スパルタス",
+      "category": "前衛",
+      "rarity": 1,
+      "icon": "🛡️",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "name": "マナトット",
+      "category": "前衛",
+      "rarity": 1,
+      "icon": "🐣",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            }
+          ]
+        }
+      ],
+      "evolvesTo": "パパトット",
+      "note": "進化先はWQ No.001〜032の範囲外"
+    },
+    {
+      "no": 3,
+      "name": "ポップル",
+      "category": "前衛",
+      "rarity": 1,
+      "icon": "🍬",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "name": "タコッケー",
+      "category": "前衛",
+      "rarity": 1,
+      "icon": "🐙",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "name": "ボムゾウ",
+      "category": "前衛",
+      "rarity": 2,
+      "icon": "💣",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "自爆",
+              "power": 2
+            },
+            {
+              "name": "ストームボム",
+              "power": 1,
+              "range": "1つ飛び"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "自爆",
+              "power": 3
+            },
+            {
+              "name": "ストームボム",
+              "power": 2,
+              "range": "1つ飛び"
+            }
+          ]
+        }
+      ],
+      "trait": "自爆：通常攻撃時に自分もダメージを受ける",
+      "evolvesTo": "ボムキング"
+    },
+    {
+      "no": 6,
+      "name": "ボムキング",
+      "category": "スーパー",
+      "rarity": 5,
+      "icon": "👑",
+      "levels": [
+        {
+          "level": 3,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "大爆発",
+              "power": 6
+            },
+            {
+              "name": "トルネードボム",
+              "power": 3,
+              "range": "1つ飛び"
+            }
+          ]
+        }
+      ],
+      "trait": "自爆：通常攻撃時に自分もダメージを受ける",
+      "evolvesFrom": "ボムゾウ"
+    },
+    {
+      "no": 7,
+      "name": "ゲイラ",
+      "category": "前衛",
+      "rarity": 3,
+      "icon": "🌊",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 1
+            },
+            {
+              "name": "ダークブレス",
+              "power": 1,
+              "stoneCost": 1,
+              "range": "まっすぐ"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            },
+            {
+              "name": "ダークブレス",
+              "power": 2,
+              "stoneCost": 1,
+              "range": "まっすぐ"
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            },
+            {
+              "name": "ダークブレス",
+              "power": 3,
+              "stoneCost": 1,
+              "range": "まっすぐ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 8,
+      "name": "エル・ソル",
+      "category": "前衛",
+      "rarity": 3,
+      "icon": "☀️",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 1
+            },
+            {
+              "name": "スマートビーム",
+              "power": 2,
+              "stoneCost": 1,
+              "range": "貫通"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            },
+            {
+              "name": "スマートビーム",
+              "power": 3,
+              "stoneCost": 1,
+              "range": "貫通"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "name": "神斬丸",
+      "category": "前衛",
+      "rarity": 5,
+      "icon": "⚔️",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            },
+            {
+              "name": "衝撃波",
+              "power": 2,
+              "stoneCost": 2,
+              "range": "まっすぐ"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            },
+            {
+              "name": "衝撃波",
+              "power": 3,
+              "stoneCost": 2,
+              "range": "まっすぐ"
+            }
+          ]
+        }
+      ],
+      "evolvesTo": "牙王バサラ"
+    },
+    {
+      "no": 10,
+      "name": "牙王バサラ",
+      "category": "スーパー",
+      "rarity": 6,
+      "icon": "🐺",
+      "levels": [
+        {
+          "level": 3,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "牙王斬",
+              "power": 5
+            },
+            {
+              "name": "衝撃波",
+              "power": 3,
+              "stoneCost": 2,
+              "range": "まっすぐ"
+            }
+          ]
+        }
+      ],
+      "evolvesFrom": "神斬丸"
+    },
+    {
+      "no": 11,
+      "name": "ポリスピナー",
+      "category": "前衛",
+      "rarity": 5,
+      "icon": "🌀",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            }
+          ]
+        }
+      ],
+      "trait": "2行動：1ターン中に2回行動できる"
+    },
+    {
+      "no": 12,
+      "name": "Ｔ３－００",
+      "category": "スーパー",
+      "rarity": 6,
+      "icon": "🤖",
+      "levels": [
+        {
+          "level": 3,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            }
+          ]
+        }
+      ],
+      "trait": "3行動：1ターン中に3回行動できる"
+    },
+    {
+      "no": 13,
+      "name": "ラッフィー",
+      "category": "前衛",
+      "rarity": 5,
+      "icon": "🦴",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            },
+            {
+              "name": "ボーンショット",
+              "power": 2,
+              "range": "減るまっすぐ"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            },
+            {
+              "name": "ボーンショット",
+              "power": 3,
+              "range": "減るまっすぐ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 14,
+      "name": "聖獣ラフィオー",
+      "category": "スーパー",
+      "rarity": 6,
+      "icon": "🦁",
+      "levels": [
+        {
+          "level": 3,
+          "hp": 5,
+          "attacks": [
+            {
+              "name": "ソニックパンチ",
+              "power": 5
+            },
+            {
+              "name": "ソニックフレア",
+              "power": 5,
+              "range": "減るまっすぐ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 15,
+      "name": "ワイルドブル",
+      "category": "前衛",
+      "rarity": 5,
+      "icon": "🐂",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 1
+            },
+            {
+              "name": "パワーホーン",
+              "power": 3,
+              "stoneCost": 2
+            }
+          ]
+        }
+      ],
+      "trait": "特技：攻撃された相手のパワーが1上がる"
+    },
+    {
+      "no": 16,
+      "name": "鉄拳シグマ",
+      "category": "前衛",
+      "rarity": 6,
+      "icon": "🥊",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 1
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 3
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "hp": 6,
+          "attacks": [
+            {
+              "name": "虎皇拳",
+              "power": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 17,
+      "name": "ビヨンド",
+      "category": "後衛",
+      "rarity": 1,
+      "icon": "🎯",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 2,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "エアロシュート",
+              "power": 2,
+              "range": "1つ飛び"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 2,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "エアロシュート",
+              "power": 3,
+              "range": "1つ飛び"
+            }
+          ]
+        }
+      ],
+      "evolvesTo": "ビョーグル",
+      "note": "進化先はWQ No.001〜032の範囲外"
+    },
+    {
+      "no": 18,
+      "name": "ルージュ",
+      "category": "後衛",
+      "rarity": 1,
+      "icon": "💗",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "ラブフラッシュ",
+              "power": 1,
+              "stoneCost": 1,
+              "range": "どこでも"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "ラブフラッシュ",
+              "power": 2,
+              "stoneCost": 1,
+              "range": "どこでも"
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "ラブフラッシュ",
+              "power": 3,
+              "stoneCost": 1,
+              "range": "どこでも"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 19,
+      "name": "ヤンバル",
+      "category": "後衛",
+      "rarity": 2,
+      "icon": "🦅",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "ワイルドクロウ",
+              "power": 2,
+              "range": "1つ飛び"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "ワイルドクロウ",
+              "power": 3,
+              "range": "1つ飛び"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 20,
+      "name": "ガンタス",
+      "category": "後衛",
+      "rarity": 2,
+      "icon": "🚀",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "バズーカ",
+              "power": 2,
+              "stoneCost": 1,
+              "range": "1つ飛び"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "バズーカ",
+              "power": 3,
+              "stoneCost": 1,
+              "range": "1つ飛び"
+            }
+          ]
+        }
+      ],
+      "evolvesTo": "メガンタス"
+    },
+    {
+      "no": 21,
+      "name": "メガンタス",
+      "category": "スーパー",
+      "rarity": 5,
+      "icon": "🛸",
+      "levels": [
+        {
+          "level": 3,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 2
+            },
+            {
+              "name": "メガバスター",
+              "power": 5,
+              "range": "1つ飛び"
+            }
+          ]
+        }
+      ],
+      "evolvesFrom": "ガンタス"
+    },
+    {
+      "no": 22,
+      "name": "キラービ",
+      "category": "後衛",
+      "rarity": 4,
+      "icon": "🐝",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 2,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "キラーニードル",
+              "power": 3,
+              "stoneCost": 1,
+              "range": "2つ飛び"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 3,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "キラーニードル",
+              "power": 3,
+              "range": "2つ飛び"
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "キラーニードル",
+              "power": 3,
+              "range": "2つ＆桂馬飛び"
+            }
+          ]
+        }
+      ],
+      "note": "参照元で消費ストーン表記があるのはLv1のみ"
+    },
+    {
+      "no": 23,
+      "name": "フェニックス",
+      "category": "後衛",
+      "rarity": 6,
+      "icon": "🔥",
+      "levels": [
+        {
+          "level": 1,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "フレイムスピア",
+              "power": 1,
+              "range": "一直線"
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "hp": 4,
+          "attacks": [
+            {
+              "name": "アタック",
+              "power": 0
+            },
+            {
+              "name": "フレイムスピア",
+              "power": 2,
+              "range": "一直線"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "no": 24,
+      "name": "ヒーリング",
+      "category": "マジック",
+      "rarity": 1,
+      "icon": "💚",
+      "magic": {
+        "type": "回復",
+        "stoneCost": 3,
+        "effect": "モンスターのHPを2回復"
+      }
+    },
+    {
+      "no": 25,
+      "name": "鉄の盾",
+      "category": "マジック",
+      "rarity": 1,
+      "icon": "🛡️",
+      "magic": {
+        "type": "シールド",
+        "stoneCost": 2,
+        "effect": "モンスター1体が受けるパワーを1減らす（1ターン）"
+      }
+    },
+    {
+      "no": 26,
+      "name": "スパーク",
+      "category": "マジック",
+      "rarity": 1,
+      "icon": "✨",
+      "magic": {
+        "type": "攻撃",
+        "stoneCost": 1,
+        "effect": "任意の対象に1パワーの電撃"
+      }
+    },
+    {
+      "no": 27,
+      "name": "パワーダウン",
+      "category": "マジック",
+      "rarity": 2,
+      "icon": "⬇️",
+      "magic": {
+        "type": "パワー",
+        "stoneCost": 1,
+        "effect": "パワーを1下げる（1ターン・1回のみ）"
+      }
+    },
+    {
+      "no": 28,
+      "name": "レベルチェンジ",
+      "category": "マジック",
+      "rarity": 3,
+      "icon": "🎲",
+      "magic": {
+        "type": "レベル",
+        "stoneCost": 2,
+        "effect": "モンスターのレベルをランダムに1つ変化させる"
+      }
+    },
+    {
+      "no": 29,
+      "name": "悪魔のダンス",
+      "category": "マジック",
+      "rarity": 4,
+      "icon": "😈",
+      "magic": {
+        "type": "レベル",
+        "stoneCost": 2,
+        "effect": "モンスターをレベルダウンさせる"
+      }
+    },
+    {
+      "no": 30,
+      "name": "二重の盾",
+      "category": "マジック",
+      "rarity": 5,
+      "icon": "🪟",
+      "magic": {
+        "type": "シールド",
+        "stoneCost": 3,
+        "effect": "鉄の盾をモンスター2体に使う（1ターン）"
+      }
+    },
+    {
+      "no": 31,
+      "name": "ワープ",
+      "category": "マジック",
+      "rarity": 6,
+      "icon": "🌀",
+      "magic": {
+        "type": "空間",
+        "stoneCost": 3,
+        "effect": "味方同士または相手同士のモンスターの位置を入れ替える"
+      }
+    },
+    {
+      "no": 32,
+      "name": "サンダー",
+      "category": "マジック",
+      "rarity": 7,
+      "icon": "⚡",
+      "magic": {
+        "type": "攻撃",
+        "stoneCost": 4,
+        "effect": "任意の対象に3パワーの雷"
+      }
+    }
+  ]
+}
