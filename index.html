@@ -75,10 +75,10 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
       <button class="secondary" id="attackBtn" disabled>攻撃する</button>
       <button class="secondary" id="magicBtn" disabled>マジック使用</button>
     </div>
-    <p class="small" style="margin:10px 0 0">WQカード32枚で対戦。前衛カードは前衛、後衛カードは後衛、スーパーはどちらにも置けます。攻撃は相手の前衛を優先します。</p>
+    <p class="small" style="margin:10px 0 0">WQカード32枚で対戦。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。攻撃は相手の前衛を優先します。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
-  <div class="status"><button class="secondary" id="restartBtn">最初から</button><span class="small">試作版 v0.3（WQカード32枚）</span></div>
+  <div class="status"><button class="secondary" id="restartBtn">最初から</button><span class="small">試作版 v0.3.1（WQカード32枚）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦専用 / オフライン対応</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -101,7 +101,7 @@ function deck(){return [...cardDefs].sort(()=>Math.random()-.5)}
 let youDeck=[],cpuDeck=[];
 function log(t){$('log').innerHTML=t+'<br>'+$('log').innerHTML}
 function clone(c){return {...c,hp:c.hp,maxHp:c.hp,atk:c.atk,lv:0,uid:Math.random().toString(36).slice(2)}}
-function canPlace(c,pos){return c.cat==='スーパー'||(c.cat==='前衛'&&pos===0)||(c.cat==='後衛'&&pos===1)}
+function canPlace(c,pos){return true}
 function setLevel(m,lv){lv=Math.max(0,Math.min(m.levels.length-1,lv));let diff=m.levels[lv].hp-m.levels[m.lv].hp;m.lv=lv;m.maxHp=m.levels[lv].hp;m.hp=Math.max(1,Math.min(m.maxHp,m.hp+diff));m.atk=m.levels[lv].atk}
 function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.length<5)h.push(d.pop())}
 function init(){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=3;cpuStone=3;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');log('対戦開始！モンスターを召喚しよう。')}
