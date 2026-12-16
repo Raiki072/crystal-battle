@@ -79,7 +79,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     <p class="small" style="margin:10px 0 0">デッキはモンスター10枚＋マジック4枚（スーパーは進化カードのため除外）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。攻撃は相手の前衛を優先します。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
-  <div class="status"><button class="secondary" id="restartBtn">最初から</button><span class="small">試作版 v0.4.6（レベルアップ実装）</span></div>
+  <div class="status"><button class="secondary" id="restartBtn">最初から</button><span class="small">試作版 v0.4.7（撃破で◆は増えない）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦専用 / オフライン対応</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -149,7 +149,7 @@ function execMove(side,apos,move,chosenPos){
  pendingMove=null;checkWin();render();return true;
 }
 function attack(i){let m=you[i];if(!m||m.attacked)return;execMove('you',i,m.levels[m.lv].moves[0])}
-function damage(side,ti,amount){let f=side==='cpu'?cpu:you,m=f[ti];if(!m)return;if(m.shield){amount=Math.max(0,amount-1);m.shield=false;log('盾がダメージを1減らした！')}m.hp-=amount;if(m.hp<=0){f[ti]=null;if(side==='cpu'){youKills++;youStone++}else{cpuKills++;cpuStone++}log(m.name+'を撃破！クリスタル獲得！')}}
+function damage(side,ti,amount){let f=side==='cpu'?cpu:you,m=f[ti];if(!m)return;if(m.shield){amount=Math.max(0,amount-1);m.shield=false;log('盾がダメージを1減らした！')}m.hp-=amount;if(m.hp<=0){f[ti]=null;if(side==='cpu'){youKills++}else{cpuKills++}log(m.name+'を撃破！クリスタル獲得！')}}
 function magic(i){let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<c.cost)return;
  const ti=cpu[0]?0:1,t=cpu[ti],mi=you[0]?0:1,me=you[mi];
  if(c.no===24){if(!me){log('回復する味方がいない！');return}me.hp=Math.min(me.maxHp,me.hp+2);log(me.name+'を2回復！')}
