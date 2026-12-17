@@ -80,13 +80,14 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.5.5（スーパー直接召喚の除去・CPU進化）</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.6.0（新規ルール追加）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦専用 / オフライン対応</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
   <div style="font-size:42px">💎⚔️</div><h1>クリスタルバトル</h1>
   <p>モンスターを召喚して戦い、相手モンスターを5体倒そう。<br>相手を倒したモンスターは◆1でレベルアップできる！<br>◆は毎ターン1個増える（最大100）。<br>倒れたモンスターの召喚◆とレベルアップ◆は持ち主に戻る。<br>スーパーは進化元がLv2で敵を倒したターンだけ◆1で進化でき、敵モンスターは全部倒れる。</p>
-  <button id="startBtn">CPUと対戦する</button>
+  <button id="startBtn">CPUと対戦する（現行ルール）</button>
+      <button class="secondary" id="startBtnNew">新規ルールで対戦（◆増加なし・召喚◆不要）</button>
   <p class="small">この試作版は基本ルールを確認するためのオリジナル簡易ルールです。</p>
 </div></div>
 <div class="overlay hidden" id="resultOverlay"><div class="modal">
@@ -110,6 +111,7 @@ function clone(c){return {...c,hp:c.hp,maxHp:c.hp,atk:c.atk,lv:0,uid:Math.random
 function canPlace(c,pos){return true}
 function setLevel(m,lv){lv=Math.max(0,Math.min(m.levels.length-1,lv));let diff=m.levels[lv].hp-m.levels[m.lv].hp;m.lv=lv;m.maxHp=m.levels[lv].hp;m.hp=Math.max(1,Math.min(m.maxHp,m.hp+diff));m.atk=m.levels[lv].atk;m.powerDown=false}
 function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.filter(c=>c.type==='monster').length<4)h.push(d.pop())}
+let ruleMode='current';
 function init(){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=3;cpuStone=3;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys);let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');log('対戦開始！モンスターを召喚しよう。')}
 function render(){
  $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=`撃破 ${cpuKills} / 5`;$('cpuLife').textContent=`撃破 ${youKills} / 5`;
@@ -126,7 +128,7 @@ function render(){
 }
 function monsterHTML(m,i,side){return `<div class="slot" data-unit="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}" ><div class="emoji">${m.emoji}</div><div class="name">${m.name} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span></div></div></div>`}
 function selectCard(i){selected=i;render()}
-function summon(i,pos){let c=hand[i];if(!c||c.type!=='monster'||youStone<c.cost)return;if(c.cat==='スーパー'){log('スーパーは直接召喚できない。進化元がLv2で敵を倒したターンに進化ボタンで進化してね！');return}if(pos===undefined)pos=canPlace(c,0)&&!you[0]?0:1;if(you[pos]){log(ROW[pos]+'は埋まっている！');return}if(!canPlace(c,pos)){log(c.name+'は'+c.cat+'なので'+ROW[pos]+'には置けない！');return}youStone-=c.cost;you[pos]=clone(c);hand.splice(i,1);selected=null;log(`${c.name}を${ROW[pos]}に召喚！`);checkWin();render()}
+function summon(i,pos){let c=hand[i];if(!c||c.type!=='monster'||(ruleMode!=='new'&&youStone<c.cost))return;if(c.cat==='スーパー'){log('スーパーは直接召喚できない。進化元がLv2で敵を倒したターンに進化ボタンで進化してね！');return}if(pos===undefined)pos=canPlace(c,0)&&!you[0]?0:1;if(you[pos]){log(ROW[pos]+'は埋まっている！');return}if(!canPlace(c,pos)){log(c.name+'は'+c.cat+'なので'+ROW[pos]+'には置けない！');return}if(ruleMode!=='new')youStone-=c.cost;you[pos]=clone(c);hand.splice(i,1);selected=null;log(`${c.name}を${ROW[pos]}に召喚！`);checkWin();render()}
 function moveTargets(apos,move,field){
  const has=p=>!!field[p];
  switch(move.range){
@@ -171,11 +173,11 @@ function pushForward(field,label){if(!field[0]&&field[1]){field[0]=field[1];fiel
 function cpuTurn(){
  if(ended)return;turn='cpu';pushForward(cpu,'CPUの');render();setTimeout(()=>{
   // CPU summons affordable monsters
-  let tries=0;while(alive(cpu).length<2&&tries++<3){let idx=cpuHand.findIndex(c=>c.type==='monster'&&c.cat!=='スーパー'&&c.cost<=cpuStone&&[0,1].some(p=>!cpu[p]&&canPlace(c,p)));if(idx<0)break;let c=cpuHand.splice(idx,1)[0];cpuStone-=c.cost;let pos=!cpu[0]&&canPlace(c,0)?0:1;cpu[pos]=clone(c);log(`CPUが${c.name}を${ROW[pos]}に召喚！`);}
+  let tries=0;while(alive(cpu).length<2&&tries++<3){let idx=cpuHand.findIndex(c=>c.type==='monster'&&c.cat!=='スーパー'&&(ruleMode==='new'||c.cost<=cpuStone)&&[0,1].some(p=>!cpu[p]&&canPlace(c,p)));if(idx<0)break;let c=cpuHand.splice(idx,1)[0];if(ruleMode!=='new')cpuStone-=c.cost;let pos=!cpu[0]&&canPlace(c,0)?0:1;cpu[pos]=clone(c);log(`CPUが${c.name}を${ROW[pos]}に召喚！`);}
   // CPU attacks weakest available target
   cpu.forEach((m,apos)=>{if(!m||m.attacked)return;let best=null,bestScore=-1;m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you);if(!ts.length)return;let score=ts.reduce((a,t)=>a+Math.min(t.power,you[t.pos].hp)+(t.power>=you[t.pos].hp?3:0),0)-mv.cost*0.5;if(score>bestScore){bestScore=score;best=mv}});if(best)execMove('cpu',apos,best,best.range==='どこでも'?(you[0]&&you[1]?(you[0].hp<=you[1].hp?0:1):(you[0]?0:1)):undefined)});
   if(!alive(you).length&&alive(cpu).length>=2)log('フィールドを立て直そう！');
-  checkWin();if(!ended){turn='you';pushForward(you,'');you.forEach(m=>{if(m)m.attacked=false});cpu.forEach(m=>{if(m){m.attacked=false;m.canLevel=false;m.canSuper=false}});[...you,...cpu].forEach(m=>{if(m){m.shield=false;if(m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}}});youStone=Math.min(100,youStone+1);cpuStone=Math.min(100,cpuStone+1);draw('you');draw('cpu');usedMagic=false;selected=null;render();log('あなたのターン！両者◆+1。')}
+  checkWin();if(!ended){turn='you';pushForward(you,'');you.forEach(m=>{if(m)m.attacked=false});cpu.forEach(m=>{if(m){m.attacked=false;m.canLevel=false;m.canSuper=false}});[...you,...cpu].forEach(m=>{if(m){m.shield=false;if(m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}}});if(ruleMode!=='new')youStone=Math.min(100,youStone+1);if(ruleMode!=='new')cpuStone=Math.min(100,cpuStone+1);draw('you');draw('cpu');usedMagic=false;selected=null;render();log('あなたのターン！両者◆+1。')}
  },650)}
 function checkWin(){if(youKills>=5||cpuKills>=5){ended=true;let win=youKills>=5;$('resultEmoji').textContent=win?'🏆':'💫';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?'CPUに勝利したよ！おめでとう！':'あと一歩！カードの組み合わせを変えて再挑戦しよう。';$('resultOverlay').classList.remove('hidden')}}
 $('moveArea').addEventListener('click',e=>{let ev=e.target.closest('[data-evolve]');if(ev&&selected&&typeof selected==='object'){let m=you[selected.unit];let hi=hand.findIndex(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name);if(m&&hi>=0&&youStone>=1){youStone--;let sup=clone(hand[hi]);hand.splice(hi,1);sup.invested=(m.invested||0)+1;sup.cost=m.cost;you[selected.unit]=sup;log(m.name+'は'+sup.name+'に進化した！ HP全回復');cpu.forEach((em,p)=>{if(em){log('スーパー召喚で'+em.name+'は倒れた！');cpuStone=Math.min(100,cpuStone+(em.cost||0)+(em.invested||0));cpu[p]=null;youKills++}});checkWin();render()}return}let lu=e.target.closest('[data-levelup]');if(lu&&selected&&typeof selected==='object'){let m=you[selected.unit];if(m&&m.canLevel&&youStone>=1&&m.lv<m.levels.length-1){youStone--;m.invested=(m.invested||0)+1;m.lv++;m.maxHp=m.levels[m.lv].hp;m.hp=m.maxHp;m.atk=m.levels[m.lv].atk;m.canLevel=false;m.powerDown=false;log(m.name+'はLv'+(m.lv+1)+'にレベルアップ！ HP全回復');render()}return}let r=e.target.closest('[data-relocate]');if(r&&selected&&typeof selected==='object'){let from=selected.unit,to=1-from;if(you[from]&&!you[to]){you[to]=you[from];you[from]=null;you[to].attacked=true;selected={unit:to};pendingMove=null;log(you[to].name+'が'+ROW[to]+'へ移動した（このターン攻撃不可）');render()}return}let b=e.target.closest('[data-move]');if(!b||!selected||typeof selected!=='object')return;let m=you[selected.unit];if(!m)return;let mv=m.levels[m.lv].moves[+b.dataset.move];if(mv.range==='どこでも'&&alive(cpu).length===2){pendingMove=+b.dataset.move;render();log('攻撃する相手をタップしてね');return}execMove('you',selected.unit,mv)});
@@ -186,7 +188,8 @@ $('summonBtn').onclick=()=>{if(typeof selected==='number')summon(selected)};
 $('magicBtn').onclick=()=>{if(typeof selected==='number')magic(selected)};
 $('attackBtn').onclick=()=>{if(selected&&typeof selected==='object'&&'unit'in selected)attack(selected.unit)};
 $('endBtn').onclick=()=>{if(turn==='you'&&!ended){you.forEach(m=>{if(m){m.canLevel=false;m.canSuper=false}});cpuTurn()}};
-$('startBtn').onclick=init;$('againBtn').onclick=init;$('restartBtn').onclick=()=>{$('startOverlay').classList.remove('hidden');init()};
+$('startBtn').onclick=()=>{ruleMode='current';init()};
+$('startBtnNew').onclick=()=>{ruleMode='new';init()};$('againBtn').onclick=init;$('restartBtn').onclick=()=>{$('startOverlay').classList.remove('hidden');init()};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 
