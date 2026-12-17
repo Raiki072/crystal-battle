@@ -80,7 +80,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.4.17（手札3枚＋マジック固定4枚）</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.4.18（手札モンスター最大7枚）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦専用 / オフライン対応</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -106,7 +106,7 @@ function log(t){$('log').innerHTML=t+'<br>'+$('log').innerHTML}
 function clone(c){return {...c,hp:c.hp,maxHp:c.hp,atk:c.atk,lv:0,uid:Math.random().toString(36).slice(2)}}
 function canPlace(c,pos){return true}
 function setLevel(m,lv){lv=Math.max(0,Math.min(m.levels.length-1,lv));let diff=m.levels[lv].hp-m.levels[m.lv].hp;m.lv=lv;m.maxHp=m.levels[lv].hp;m.hp=Math.max(1,Math.min(m.maxHp,m.hp+diff));m.atk=m.levels[lv].atk;m.powerDown=false}
-function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.filter(c=>c.type==='monster').length<5)h.push(d.pop())}
+function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.filter(c=>c.type==='monster').length<7)h.push(d.pop())}
 function init(){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=3;cpuStone=3;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}hand.push(...magicSet());cpuHand.push(...magicSet());render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');log('対戦開始！モンスターを召喚しよう。')}
 function render(){
  $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=`撃破 ${cpuKills} / 5`;$('cpuLife').textContent=`撃破 ${youKills} / 5`;
