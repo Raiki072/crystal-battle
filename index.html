@@ -62,23 +62,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 @keyframes fxShake{20%{transform:translateX(9px) rotate(2deg);filter:brightness(1.9) sepia(1) hue-rotate(-45deg)}40%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 .monster.fxLunge{transition:transform.18s ease-out;position:relative;z-index:5}
 
-/* v0.9.7 操作バーをフィールド直下へ */
-#actionBar{position:sticky;top:6px;z-index:4;padding:10px}
-#mainActions{margin-top:0}
-#mainActions button{padding:14px 10px;font-size:16px}
-#moveArea:not(:empty){margin-bottom:9px}
-#moveArea button{padding:13px 10px;font-size:15px}
-.slot{min-height:60px;padding:4px}
-.monster{min-height:52px;padding:5px 10px;display:flex;align-items:center;gap:10px;text-align:left}
-.monster .emoji{line-height:1}
-.monster .cardArt{width:44px;height:44px;border-radius:9px}
-.monster .name{flex:1}
-.monster .stats{margin-top:0;white-space:nowrap}
-.card{min-height:96px}
-.card .cardArt{width:54px;height:54px}
-.panel{padding:10px;margin:7px 0}
-header{padding:8px 2px 4px}
-</style>
+/* v0.9.7 操作バーをフィールド直下へ */</style>
 </head>
 <body>
 <header><div class="logo">✦ CRYSTAL BATTLE</div><div class="pill" id="roundLabel">SPEED DUEL</div></header>
@@ -114,7 +98,7 @@ header{padding:8px 2px 4px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.9.7（オリジナル名・シールド継続修正）</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.9.8（モンスター枠スーパー混入修正）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -215,7 +199,7 @@ function deckPoolFor(group){
   const counts={};
   [...deckComp.front,...deckComp.back].forEach(c=>counts[c.no]=(counts[c.no]||0)+1);
   if(selNo!=null)counts[selNo]--;
-  return cardDefs.filter(c=>c.type==='monster'&&(counts[c.no]||0)<2);
+  return cardDefs.filter(c=>c.type==='monster'&&c.cat!=='スーパー'&&(counts[c.no]||0)<2);
  }
  const used=new Set(deckComp.magic.map(c=>c.no));
  if(deckEditSel&&deckEditSel.group==='magic')used.delete(selNo);
@@ -244,7 +228,7 @@ function swapDeckCard(no){
  const c=cardDefs.find(x=>x.no===no);if(!c||!deckEditSel)return;
  if(deckEditSel.group==='magic'){if(c.type==='monster'&&c.cat!=='スーパー')return}
  else{
-  if(c.type!=='monster')return;
+  if(c.type!=='monster'||c.cat==='スーパー')return;
   let cnt=0;['front','back'].forEach(g=>deckComp[g].forEach((x,i)=>{if(!(g===deckEditSel.group&&i===deckEditSel.i)&&x.no===c.no)cnt++}));
   if(cnt>=2){deckEditNote=' 同じキャラは2枚までです。';renderDeckEdit(true);return}
  }
@@ -253,7 +237,8 @@ function swapDeckCard(no){
  fixDeckSuper();
  renderDeckEdit(true);
 }
-function finishDeckEdit(){$('deckEditOverlay').classList.add('hidden');const cb=deckEditCb,comp=deckComp;deckEditCb=null;if(cb)cb(comp)}
+function sanitizeDeckComp(){const counts={};['front','back'].forEach(g=>{deckComp[g]=deckComp[g].map(c=>{if(c.type==='monster'&&c.cat!=='スーパー'&&(counts[c.no]||0)<2){counts[c.no]=(counts[c.no]||0)+1;return c}const cand=shuf(cardDefs.filter(x=>x.type==='monster'&&x.cat!=='スーパー'&&(counts[x.no]||0)<2));const r=cand[0];counts[r.no]=(counts[r.no]||0)+1;return r})});fixDeckSuper();let supSeen=false;deckComp.magic=deckComp.magic.map(c=>{if(c.cat==='スーパー'){if(supSeen){const used=new Set([...deckComp.front,...deckComp.back,...deckComp.magic].map(x=>x.no));const cand=cardDefs.filter(x=>x.type==='magic'&&!used.has(x.no));if(cand.length)return cand[Math.floor(Math.random()*cand.length)]}supSeen=true}return c})}
+function finishDeckEdit(){sanitizeDeckComp();$('deckEditOverlay').classList.add('hidden');const cb=deckEditCb,comp=deckComp;deckEditCb=null;if(cb)cb(comp)}
 $('deckEditYes').onclick=()=>renderDeckEdit(true);
 $('deckEditNo').onclick=finishDeckEdit;
 $('deckEditDone').onclick=finishDeckEdit;
