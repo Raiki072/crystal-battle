@@ -15,9 +15,10 @@
 :root{--bg:#101827;--panel:#1b2940;--panel2:#243650;--gold:#ffd36a;--cyan:#7ee7ef;--red:#ff7777;--green:#8de0a5;--ink:#f4f6fb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#263d5c 0,#101827 65%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
 body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);touch-action:manipulation}
-button{font:inherit;cursor:pointer;border:0;color:#182235;background:linear-gradient(#ffe49a,#f4bd4c);font-weight:800;border-radius:12px;padding:11px 14px;box-shadow:0 3px 0 #9b6824}
-button:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}
-button.secondary{background:#344b68;color:white;box-shadow:0 3px 0 #17283d}
+button{font:inherit;cursor:pointer;border:1px solid #c98f1f;color:#2b1d05;background:linear-gradient(#ffe89a,#f7c948);font-weight:800;border-radius:12px;padding:11px 14px;box-shadow:0 3px 0 #9b6824}
+button:disabled{opacity:.45;filter:grayscale(.85);cursor:not-allowed;box-shadow:none}
+button.secondary{background:linear-gradient(#fff6cf,#ffe08a);color:#3a2a08;border-color:#d9a93b;box-shadow:0 3px 0 #b8860b}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #9b6824}
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 8px}
 .logo{font-weight:900;letter-spacing:.08em;color:var(--gold);font-size:19px;text-shadow:0 2px #573b1a}
 .pill{background:#263a54;border:1px solid #4b6687;padding:6px 10px;border-radius:99px;font-size:12px}
@@ -71,7 +72,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 .menuSec button{width:100%;margin:5px 0;padding:13px}
 .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menuGrid button{margin:0}
-.menuSel{width:100%;padding:11px;border-radius:10px;border:1px solid #4b6687;background:#263a54;color:#fff;margin:4px 0 8px}
+.menuSel{width:100%;padding:11px;border-radius:10px;border:1px solid #d9a93b;background:linear-gradient(#fff6cf,#ffe08a);color:#3a2a08;font-weight:700;margin:4px 0 8px}
 .recordLine{font-size:13px;color:#ffe08b;text-align:center;margin:6px 0}
 .resultWin{animation:resultPop .7s cubic-bezier(.2,1.6,.4,1)}
 .resultLose{animation:resultShake .6s}
@@ -118,7 +119,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.0.1</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.0.2</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -163,7 +164,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.0.1</p>
+  <p class="small">v1.0.2</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
