@@ -83,7 +83,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.9.1（オンライン対戦）</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.9.2（オンライン対戦）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -114,7 +114,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 <div class="overlay hidden" id="resultOverlay"><div class="modal">
   <div style="font-size:42px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><button id="againBtn">もう一度遊ぶ</button>
 </div></div>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ROW=['前衛','後衛'];
@@ -219,14 +219,21 @@ $('magicBtn').onclick=()=>onlineAction(()=>{if(typeof selected==='number')magic(
 $('attackBtn').onclick=()=>onlineAction(()=>{if(selected&&typeof selected==='object'&&'unit'in selected)attack(selected.unit)});
 $('endBtn').onclick=()=>{if(turn==='you'&&!ended&&!you[0]&&!you[1]&&hand.some(c=>c.type==='monster'&&c.cat!=='スーパー'&&(ruleMode==='new'||youStone>=c.cost))){log('モンスターを召喚してからターン終了してね');return}if(turn==='you'&&!ended){you.forEach(m=>{if(m){m.canLevel=false;m.canSuper=false}});if(onlineMode)endOnlineTurn();else cpuTurn()}};
 
-// --- Online 2P battle (PeerJS public cloud signaling, state sync) ---
-let onlineMode=false,onlineStarted=false,onlineRole=null,onlinePeer=null,onlineConn=null,oppHandCount=7,oppDeckCount=7,applyingRemote=false,myFirstTurn=true,onlineSeq=0,lastRemoteSeq=-1,pendingLogs=[],actionLogBuf=null,logIdSeq=0,lastRemoteLogId=0,onlineFull=false;
+// --- Online 2P battle (public MQTT broker over WebSocket, state sync) ---
+// PeerJS/WebRTC failed with negotiation-failed behind NAT, so messages now go
+// through a public MQTT broker: no account, no NAT traversal needed.
+// Host stays on the first broker it can reach; the guest cycles through the
+// same broker list sending join until the host answers, so both sides end up
+// on the same broker even if some brokers are unreachable from one side.
+const MQTT_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+let onlineMode=false,onlineStarted=false,onlineRole=null,onlineClient=null,onlineTopicIn=null,onlineTopicOut=null,onlineId=null,onlineGuestId=null,onlineTimers=[],oppHandCount=7,oppDeckCount=7,applyingRemote=false,myFirstTurn=true,onlineSeq=0,lastRemoteSeq=-1,pendingLogs=[],actionLogBuf=null,logIdSeq=0,lastRemoteLogId=0,onlineFull=false,onlineStartMsg=null;
 function onlineStatus(t){let e=$('onlineStatus');if(e)e.textContent=t;let h=$('hostStatus');if(h&&onlineRole==='host')h.textContent=t}
 function makeRoomCode(){let c='abcdefghjkmnpqrstuvwxyz23456789',r='';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return 'cb-'+r}
 function serMonster(m){if(!m)return null;return{no:m.no,lv:m.lv,hp:m.hp,maxHp:m.maxHp,atk:m.atk,shield:!!m.shield,powerDown:!!m.powerDown,attacked:!!m.attacked,actionsUsed:m.actionsUsed||0,canLevel:!!m.canLevel,canSuper:!!m.canSuper,invested:m.invested||0,cost:m.cost,uid:m.uid}}
 function deMonster(o){if(!o)return null;let def=cardDefs.find(c=>c.no===o.no);if(!def)return null;return{...def,...o}}
 function buildOnlineState(){let me=onlineRole,op=me==='host'?'guest':'host';let st={type:'state',seq:++onlineSeq,turnOwner:turn==='you'?me:op,ended:ended,fields:{},stones:{},kills:{},maxes:{},handCount:hand.length,deckCount:youDeck.length,logs:pendingLogs};st.fields[me]=you.map(serMonster);st.fields[op]=cpu.map(serMonster);st.stones[me]=youStone;st.stones[op]=cpuStone;st.kills[me]=youKills;st.kills[op]=cpuKills;st.maxes[me]=youMax;st.maxes[op]=cpuMax;return st}
-function sendOnlineState(){if(onlineConn&&onlineConn.open){try{onlineConn.send(buildOnlineState())}catch(e){}}}
+function sendOnline(obj){if(!onlineClient||!onlineTopicOut)return;obj.from=onlineRole;obj.fromId=onlineId;if(onlineRole==='host'&&onlineGuestId&&!obj.to)obj.to=onlineGuestId;try{onlineClient.publish(onlineTopicOut,JSON.stringify(obj),{qos:1})}catch(e){}}
+function sendOnlineState(){if(onlineClient&&onlineClient.connected)sendOnline(buildOnlineState())}
 // Capture logs of a successful action only (state changed), so failure messages
 // (e.g. holding a super card) never leak to the opponent.
 function onlineAction(fn){if(!onlineMode||!onlineStarted||actionLogBuf)return fn();const snap=()=>JSON.stringify([you.map(serMonster),cpu.map(serMonster),youStone,cpuStone,hand.length]);let before=snap();actionLogBuf=[];let r;try{r=fn()}finally{let buf=actionLogBuf;actionLogBuf=null;if(buf.length&&snap()!==before){buf.forEach(t=>pendingLogs.push({id:++logIdSeq,t}));if(pendingLogs.length>50)pendingLogs=pendingLogs.slice(-50);sendOnlineState()}}return r}
@@ -247,30 +254,58 @@ function initOnline(first){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];yo
  turn=first?'you':'cpu';onlineStarted=true;$('oppName').textContent='相手';$('oppFieldTitle').textContent='OPPONENT FIELD';
  $('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');render();
  showBanner(first?'あなたが先行！':'相手が先行！');log(first?'オンライン対戦開始！あなたが先行。モンスターを召喚しよう。':'オンライン対戦開始！相手が先行。');
- if(first){myFirstTurn=false;sendOnlineState()}else if(onlineConn&&onlineConn.open)onlineConn.send({type:'hello',handCount:hand.length,deckCount:youDeck.length})}
-function cleanupOnline(){onlineStarted=false;onlineMode=false;if(onlineConn){try{onlineConn.close()}catch(e){}onlineConn=null}if(onlinePeer){try{onlinePeer.destroy()}catch(e){}onlinePeer=null}$('oppName').textContent='CPU';$('oppFieldTitle').textContent='CPU FIELD';$('roomCodeArea').classList.add('hidden')}
-function onOnlineData(d){if(!d||!d.type)return;
- if(d.type==='join'&&onlineRole==='host'&&!onlineStarted){ruleMode=$('onlineRule').value;let hostFirst=Math.random()<0.5;onlineConn.send({type:'start',rule:ruleMode,hostFirst:hostFirst});onlineStatus('相手が参加しました。対戦開始！');initOnline(hostFirst)}
- else if(d.type==='start'&&onlineRole==='guest'&&!onlineStarted){ruleMode=d.rule;onlineStatus('接続しました。対戦開始！');initOnline(!d.hostFirst)}
- else if(d.type==='full'){onlineFull=true;onlineStatus('その部屋は対戦中です。別のコードを入力してね')}
-  else if(d.type==='hello'&&onlineStarted){oppHandCount=d.handCount;oppDeckCount=d.deckCount;applyingRemote=true;render();applyingRemote=false}
- else if(d.type==='state'&&onlineStarted){applyOnlineState(d)}}
-function wireOnlineConn(conn){onlineConn=conn;conn.on('data',onOnlineData);
- conn.on('close',()=>{if(onlineStarted&&!ended){ended=true;showBanner('相手が退出しました');log('相手が退出しました。対戦を終了します。');$('resultEmoji').textContent='💫';$('resultTitle').textContent='対戦終了';$('resultText').textContent='相手との接続が切れました。';$('resultOverlay').classList.remove('hidden');render()}if(!onlineStarted&&onlineConn===conn)onlineConn=null;if(!onlineFull)onlineStatus('相手との接続が切れました')});
- conn.on('error',e=>onlineStatus('接続エラー: '+(e&&e.type||e)))}
-function peerUnavailable(){if(typeof Peer==='undefined'){onlineStatus('オンライン機能を読み込めませんでした。通信環境を確認してね');return true}return false}
-$('hostBtn').onclick=()=>{if(peerUnavailable())return;startBGM();cleanupOnline();onlineMode=true;onlineRole='host';let code=makeRoomCode();onlineStatus('部屋を作成中…');
- onlinePeer=new Peer(code);
- onlinePeer.on('open',id=>{$('roomCode').textContent=id;$('roomCodeArea').classList.remove('hidden');onlineStatus('相手の参加を待っています…コードを相手に伝えてね')});
- onlinePeer.on('connection',conn=>{if(onlineConn&&onlineConn.open){conn.on('open',()=>{try{conn.send({type:'full'})}catch(e){}setTimeout(()=>conn.close(),300)});return}wireOnlineConn(conn)});
- onlinePeer.on('disconnected',()=>{onlineStatus('シグナリング切断。再接続中…');try{onlinePeer.reconnect()}catch(e){}});
- onlinePeer.on('error',e=>{if(e.type==='unavailable-id'){$('hostBtn').onclick()}else onlineStatus('エラー: '+e.type)})};
+ if(first){myFirstTurn=false;sendOnlineState()}else sendOnline({type:'hello',handCount:hand.length,deckCount:youDeck.length})}
+function clearOnlineTimers(){onlineTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});onlineTimers=[]}
+function cleanupOnline(){clearOnlineTimers();if(onlineClient){if(onlineStarted)sendOnline({type:'leave'});try{onlineClient.end(true)}catch(e){}onlineClient=null}onlineStarted=false;onlineMode=false;onlineGuestId=null;$('oppName').textContent='CPU';$('oppFieldTitle').textContent='CPU FIELD';$('roomCodeArea').classList.add('hidden')}
+function onOpponentLeave(){if(onlineStarted&&!ended){ended=true;showBanner('相手が退出しました');log('相手が退出しました。対戦を終了します。');$('resultEmoji').textContent='💫';$('resultTitle').textContent='対戦終了';$('resultText').textContent='相手との接続が切れました。';$('resultOverlay').classList.remove('hidden');render()}if(!onlineFull)onlineStatus('相手との接続が切れました')}
+function onOnlineData(d){if(!d||!d.type||d.from===onlineRole)return;
+ if(onlineRole==='guest'&&d.to&&d.to!==onlineId)return;
+ if(onlineRole==='host'&&onlineGuestId&&d.fromId&&d.fromId!==onlineGuestId){if(d.type==='join')sendOnline({type:'full',to:d.fromId});return}
+ if(d.type==='join'&&onlineRole==='host'){if(onlineStarted){if(onlineStartMsg)sendOnline(onlineStartMsg);return}onlineGuestId=d.fromId;ruleMode=$('onlineRule').value;let hostFirst=Math.random()<0.5;onlineStartMsg={type:'start',rule:ruleMode,hostFirst:hostFirst,to:d.fromId};sendOnline(onlineStartMsg);onlineStatus('相手が参加しました。対戦開始！');initOnline(hostFirst)}
+ else if(d.type==='start'&&onlineRole==='guest'&&!onlineStarted){clearOnlineTimers();if(onlineClient)onlineClient.options.reconnectPeriod=2000;ruleMode=d.rule;onlineStatus('接続しました。対戦開始！');initOnline(!d.hostFirst)}
+ else if(d.type==='full'&&onlineRole==='guest'&&!onlineStarted){clearOnlineTimers();onlineFull=true;onlineStatus('その部屋は対戦中です。別のコードを入力してね')}
+ else if(d.type==='hello'&&onlineStarted){oppHandCount=d.handCount;oppDeckCount=d.deckCount;applyingRemote=true;render();applyingRemote=false}
+ else if(d.type==='state'&&onlineStarted){applyOnlineState(d)}
+ else if(d.type==='leave'){onOpponentLeave()}}
+function mqttUnavailable(){if(typeof mqtt==='undefined'){onlineStatus('オンライン機能を読み込めませんでした。通信環境を確認してね');return true}return false}
+function connectBroker(url,code,onReady,onFail){
+ let base='crystal-battle/v1/'+code;
+ onlineTopicIn=base+(onlineRole==='host'?'/to-host':'/to-guest');
+ onlineTopicOut=base+(onlineRole==='host'?'/to-guest':'/to-host');
+ let client;
+ try{client=mqtt.connect(url,{clientId:'cb-'+onlineRole+'-'+onlineId,connectTimeout:7000,reconnectPeriod:0,keepalive:30,clean:true,
+  will:{topic:onlineTopicOut,payload:JSON.stringify({type:'leave',from:onlineRole,fromId:onlineId}),qos:1,retain:false}})}
+ catch(e){onFail(e);return null}
+ onlineClient=client;let settled=false;
+ let failTimer=setTimeout(()=>{if(!settled){settled=true;try{client.end(true)}catch(e){}if(onlineClient===client)onlineClient=null;onFail(new Error('timeout'))}},9000);
+ onlineTimers.push(failTimer);
+ client.on('connect',()=>{client.subscribe(onlineTopicIn,{qos:1},err=>{if(settled)return;settled=true;clearTimeout(failTimer);if(err){try{client.end(true)}catch(e){}onFail(err);return}onReady(client)})});
+ client.on('message',(topic,payload)=>{if(client!==onlineClient)return;try{onOnlineData(JSON.parse(payload.toString()))}catch(e){}});
+ client.on('error',e=>{if(!settled){settled=true;clearTimeout(failTimer);try{client.end(true)}catch(x){}if(onlineClient===client)onlineClient=null;onFail(e)}});
+ client.on('close',()=>{if(client===onlineClient&&(onlineStarted||onlineRole==='host')&&onlineMode)onlineStatus('接続が切れました。再接続中…')});
+ client.on('reconnect',()=>onlineStatus('再接続中…'));
+ return client}
+$('hostBtn').onclick=()=>{if(mqttUnavailable())return;startBGM();cleanupOnline();onlineMode=true;onlineRole='host';onlineId=Math.random().toString(36).slice(2,10);let code=makeRoomCode();onlineStatus('部屋を作成中…');
+ let tryBroker=i=>{if(!onlineMode||onlineRole!=='host')return;
+  if(i>=MQTT_BROKERS.length){onlineStatus('接続できませんでした。通信環境を確認して、もう一度試してね');return}
+  connectBroker(MQTT_BROKERS[i],code,client=>{client.options.reconnectPeriod=2000;$('roomCode').textContent=code;$('roomCodeArea').classList.remove('hidden');onlineStatus('相手の参加を待っています…コードを相手に伝えてね')},()=>tryBroker(i+1))};
+ tryBroker(0)};
 $('copyCodeBtn').onclick=()=>{let code=$('roomCode').textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>onlineStatus('コードをコピーしました: '+code)).catch(()=>onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code));else onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code)};
-$('joinBtn').onclick=()=>{if(peerUnavailable())return;let code=$('joinCode').value.trim().toLowerCase();if(!code){onlineStatus('ルームコードを入力してね');return}if(!code.startsWith('cb-'))code='cb-'+code;startBGM();cleanupOnline();onlineMode=true;onlineRole='guest';onlineStatus('接続中…');
- onlinePeer=new Peer();
- onlinePeer.on('open',()=>{let conn=onlinePeer.connect(code,{reliable:true});wireOnlineConn(conn);conn.on('open',()=>{onlineStatus('ホストに接続しました。開始を待っています…');conn.send({type:'join'})})});
- onlinePeer.on('disconnected',()=>{onlineStatus('シグナリング切断。再接続中…');try{onlinePeer.reconnect()}catch(e){}});
- onlinePeer.on('error',e=>onlineStatus(e.type==='peer-unavailable'?'そのコードの部屋が見つかりません':'エラー: '+e.type))};
+$('joinBtn').onclick=()=>{if(mqttUnavailable())return;let code=$('joinCode').value.trim().toLowerCase();if(!code){onlineStatus('ルームコードを入力してね');return}if(!code.startsWith('cb-'))code='cb-'+code;startBGM();cleanupOnline();onlineMode=true;onlineRole='guest';onlineId=Math.random().toString(36).slice(2,10);onlineStatus('接続中…');
+ // Cycle brokers: the host sits on the first broker it could reach, so keep
+ // sending join on each broker in turn until the host answers.
+ let attempt=(i,round)=>{if(!onlineMode||onlineRole!=='guest'||onlineStarted||onlineFull)return;
+  if(i>=MQTT_BROKERS.length){if(round<1)attempt(0,round+1);else onlineStatus('そのコードの部屋が見つかりません。コードを確認してね');return}
+  connectBroker(MQTT_BROKERS[i],code,client=>{
+   onlineStatus('ホストを探しています…');
+   sendOnline({type:'join'});
+   let joinTimer=setInterval(()=>{if(!onlineStarted)sendOnline({type:'join'})},2500);
+   onlineTimers.push(joinTimer);
+   let nextTimer=setTimeout(()=>{clearInterval(joinTimer);if(!onlineStarted&&!onlineFull){try{client.end(true)}catch(e){}if(onlineClient===client)onlineClient=null;attempt(i+1,round)}},7000);
+   onlineTimers.push(nextTimer);
+  },()=>attempt(i+1,round))};
+ attempt(0,0)};
+window.addEventListener('pagehide',()=>{if(onlineClient&&onlineStarted)sendOnline({type:'leave'})});
 
 // --- Battle BGM (WebAudio loop, 5 tracks) ---
 const BGM_TRACKS=[
