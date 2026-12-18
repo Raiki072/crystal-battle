@@ -82,6 +82,8 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 @keyframes confFall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
 .packCard{display:inline-block;width:29%;margin:1.5%;vertical-align:top;background:linear-gradient(155deg,#e6d7ad,#9e875e);color:#252a32;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800}
 .packCard img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.emptyFieldMsg{margin:8px 0 4px;padding:10px 12px;border:2px solid #ffd36a;border-radius:12px;background:#4a3510;color:#ffe9a8;font-weight:900;font-size:14px;text-align:center;box-shadow:0 0 0 2px #0006,0 4px 14px #0008;animation:emptyPulse 1.1s ease-in-out infinite alternate}
+@keyframes emptyPulse{from{transform:scale(1)}to{transform:scale(1.02)}}
 .ownedRow{display:flex;justify-content:space-between;font-size:13px;padding:4px 2px;border-bottom:1px solid #2c425e}
 </style>
 </head>
@@ -97,7 +99,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   <section class="panel" id="fieldPanel">
     <p class="section-title" id="oppFieldTitle">CPU FIELD</p><div class="lanes" id="cpuField"></div>
     <div style="height:12px"></div>
-    <p class="section-title">YOUR FIELD</p><div class="lanes" id="youField"></div>
+    <p class="section-title">YOUR FIELD</p><div id="emptyFieldMsg" class="emptyFieldMsg hidden">⚠️ モンスターが設定されていません、セットしてください</div><div class="lanes" id="youField"></div>
   </section>
   <section class="panel" id="actionBar">
     <div id="moveArea" class="actions" style="grid-template-columns:1fr;margin-top:0"></div>
@@ -119,7 +121,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.0.5</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.0.6</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -164,7 +166,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.0.5</p>
+  <p class="small">v1.0.6</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -401,6 +403,7 @@ function render(){
  $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=(ruleMode==='new'?`ダイヤ上限 ${youMax} / 6`:`撃破 ${cpuKills} / 5`)+(onlineMode?` ・デッキ ${youDeck.length}枚`:'');$('cpuLife').textContent=(ruleMode==='new'?`ダイヤ上限 ${cpuMax} / 6`:`撃破 ${youKills} / 5`)+(onlineMode?` ・相手手札 ${oppHandCount}枚・デッキ ${oppDeckCount}枚`:'');
  $('cpuField').innerHTML=[1,0].map(i=>`<div class="rowlabel">${onlineMode?'相手':'CPU'} ${ROW[i]}</div>`+(cpu[i]?monsterHTML(cpu[i],i,'cpu'):`<div class="slot" data-slot="cpu-${i}"><span class="empty">空きフィールド</span></div>`)).join('');
  $('youField').innerHTML=[0,1].map(i=>`<div class="rowlabel">${ROW[i]}</div>`+(you[i]?monsterHTML(you[i],i,'you'):`<div class="slot" data-empty="${i}" data-slot="you-${i}"><span class="empty">＋ ${ROW[i]}に召喚</span></div>`)).join('');
+ $('emptyFieldMsg').classList.toggle('hidden',!(turn==='you'&&!ended&&!you[0]&&!you[1]));
  $('hand').innerHTML=hand.map((c,i)=>`<div class="card ${c.type==='magic'?'magic':''} ${selected===i?'selected':''}" data-card="${i}"><div class="emoji"><img class="cardArt" src="${ART[c.no]}" alt=""></div><div class="name">${dn(c)}</div><div class="desc">${c.type==='monster'?`${c.cat} · 攻 ${c.atk} / HP ${c.hp} · ${ruleMode==='new'?'召喚◆不要':'◆'+c.cost}`:`◆${c.cost} · ${c.desc}`}</div></div>`).join('')||'<div class="small">手札がありません</div>';
  const selUnit=(selected&&typeof selected==='object'&&'unit'in selected)?you[selected.unit]:null;
  $('moveArea').innerHTML=(turn==='you'&&selUnit)?(selUnit.attacked?'':selUnit.levels[selUnit.lv].moves.map((mv,mi)=>{let ts=moveTargets(selected.unit,mv,cpu);let dis=fxBusy||youStone<mv.cost||!ts.length;return `<button class="secondary" data-move="${mi}" ${dis?'disabled':''}>${dmn(mv.name)} 威力${mv.power}${mv.cost?' ◆'+mv.cost:''}${mv.range?' 【'+mv.range+'】':''}${!ts.length?'（届かない）':''}</button>`}).join('')+(!you[1-selected.unit]?`<button class="secondary" data-relocate="1">${ROW[1-selected.unit]}へ移動（移動後は攻撃不可）</button>`:'')+(pendingMove!==null?'<div class="small">攻撃する相手をタップしてね</div>':''))+((selUnit.canSuper&&hand.some(c=>c.cat==='スーパー'&&BASE2SUPER[selUnit.name]===c.name))?`<button data-evolve="1" ${youStone<1?'disabled':''}>進化 ◆1（${dnByName(BASE2SUPER[selUnit.name])}）</button>`:'')+(selUnit.canLevel&&selUnit.lv<selUnit.levels.length-1?`<button data-levelup="1" ${youStone<1?'disabled':''}>レベルアップ ◆1（Lv${selUnit.lv+1}→${selUnit.lv+2}・HP全回復）</button>`:''):'';
@@ -491,7 +494,7 @@ $('youField').addEventListener('click',e=>onlineAction(()=>{if(fxBusy)return;let
 $('summonBtn').onclick=()=>onlineAction(()=>{if(typeof selected==='number')summon(selected)});
 $('magicBtn').onclick=()=>onlineAction(()=>{if(typeof selected==='number')magic(selected)});
 $('attackBtn').onclick=()=>onlineAction(()=>{if(selected&&typeof selected==='object'&&'unit'in selected)attack(selected.unit)});
-$('endBtn').onclick=()=>{if(fxBusy)return;if(turn==='you'&&!ended&&!you[0]&&!you[1]&&hand.some(c=>c.type==='monster'&&c.cat!=='スーパー'&&(ruleMode==='new'||youStone>=c.cost))){log('モンスターを召喚してからターン終了してね');return}if(turn==='you'&&!ended){you.forEach(m=>{if(m){m.canLevel=false;m.canSuper=false}});if(onlineMode)endOnlineTurn();else cpuTurn()}};
+$('endBtn').onclick=()=>{if(fxBusy)return;if(turn==='you'&&!ended&&!you[0]&&!you[1]&&hand.some(c=>c.type==='monster'&&c.cat!=='スーパー'&&(ruleMode==='new'||youStone>=c.cost))){log('モンスターが設定されていません、セットしてください');return}if(turn==='you'&&!ended){you.forEach(m=>{if(m){m.canLevel=false;m.canSuper=false}});if(onlineMode)endOnlineTurn();else cpuTurn()}};
 
 // --- Online 2P battle (public MQTT broker over WebSocket, state sync) ---
 // PeerJS/WebRTC failed with negotiation-failed behind NAT, so messages now go
