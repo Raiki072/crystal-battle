@@ -61,6 +61,23 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 .monster.fxShake{animation:fxShake.45s}
 @keyframes fxShake{20%{transform:translateX(9px) rotate(2deg);filter:brightness(1.9) sepia(1) hue-rotate(-45deg)}40%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 .monster.fxLunge{transition:transform.18s ease-out;position:relative;z-index:5}
+
+/* v0.9.5 操作バーをフィールド直下へ */
+#actionBar{position:sticky;top:6px;z-index:4;padding:10px}
+#mainActions{margin-top:0}
+#mainActions button{padding:14px 10px;font-size:16px}
+#moveArea:not(:empty){margin-bottom:9px}
+#moveArea button{padding:13px 10px;font-size:15px}
+.slot{min-height:60px;padding:4px}
+.monster{min-height:52px;padding:5px 10px;display:flex;align-items:center;gap:10px;text-align:left}
+.monster .emoji{line-height:1}
+.monster .cardArt{width:44px;height:44px;border-radius:9px}
+.monster .name{flex:1}
+.monster .stats{margin-top:0;white-space:nowrap}
+.card{min-height:96px}
+.card .cardArt{width:54px;height:54px}
+.panel{padding:10px;margin:7px 0}
+header{padding:8px 2px 4px}
 </style>
 </head>
 <body>
@@ -72,30 +89,32 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     <div style="text-align:right"><b>YOU</b><div class="small" id="youLife">撃破 0 / 5</div></div>
     <div class="stones">◆ <span id="youStone">3</span></div>
   </div>
-  <section class="panel">
+  <section class="panel" id="fieldPanel">
     <p class="section-title" id="oppFieldTitle">CPU FIELD</p><div class="lanes" id="cpuField"></div>
     <div style="height:12px"></div>
     <p class="section-title">YOUR FIELD</p><div class="lanes" id="youField"></div>
   </section>
+  <section class="panel" id="actionBar">
+    <div id="moveArea" class="actions" style="grid-template-columns:1fr;margin-top:0"></div>
+    <div class="actions" id="mainActions">
+      <button id="summonBtn" disabled>召喚する</button>
+      <button class="secondary" id="attackBtn" disabled>攻撃する</button>
+      <button class="secondary" id="magicBtn" disabled>マジック使用</button>
+      <button class="secondary" id="endBtn">ターン終了</button>
+    </div>
+  </section>
   <section class="panel">
     <div class="status"><p class="section-title">YOUR HAND</p><span class="small" id="turnLabel">あなたのターン</span></div>
     <div class="hand" id="hand"></div>
-    <div id="moveArea" class="actions" style="grid-template-columns:1fr"></div>
     <div class="actions">
-      <button id="summonBtn" disabled>召喚する</button>
-      <button class="secondary" id="endBtn">ターン終了</button>
       <button class="secondary" id="bgmBtn">🔊 BGM</button>
       <button class="secondary" id="bgmTrackBtn">🎵 疾走バトル</button>
-    </div>
-    <div class="actions">
-      <button class="secondary" id="attackBtn" disabled>攻撃する</button>
-      <button class="secondary" id="magicBtn" disabled>マジック使用</button>
     </div>
     <p class="small" style="margin:10px 0 0">デッキは前衛5枚＋後衛5枚。手札はモンスター3枚＋マジック4枚枠で、進化元と紐づくスーパーが入る場合はマジック3枚＋スーパー1枚。スーパーは直接召喚できず、進化元がLv2で敵を倒したターンに◆1で進化する（敵モンスターは全部倒れる）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。攻撃は相手の前衛を優先します。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.9.4（デッキ編集）</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.9.5（操作ボタン上部配置）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -619,6 +638,8 @@ pushFx(ev);playFx();
 });
 
 }
+['summonBtn','attackBtn','magicBtn'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.getElementById('fieldPanel').scrollIntoView({behavior:'smooth',block:'start'})));
+document.getElementById('moveArea').addEventListener('click',e=>{if(e.target.closest('button'))document.getElementById('fieldPanel').scrollIntoView({behavior:'smooth',block:'start'})});
 document.getElementById('dexBtn').onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};
 document.getElementById('dexClose').onclick=()=>document.getElementById('dex').style.display='none';
 document.getElementById('dexSearch').oninput=dexRender;
