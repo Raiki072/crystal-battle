@@ -62,7 +62,27 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 @keyframes fxShake{20%{transform:translateX(9px) rotate(2deg);filter:brightness(1.9) sepia(1) hue-rotate(-45deg)}40%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 .monster.fxLunge{transition:transform.18s ease-out;position:relative;z-index:5}
 
-/* v0.9.7 操作バーをフィールド直下へ */</style>
+/* v0.9.7 操作バーをフィールド直下へ */
+.menuModal{max-width:520px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+.menuTitle{font-size:34px;margin:2px 0 4px;color:var(--gold);text-shadow:0 3px #573b1a}
+.menuSub{font-size:13px;color:#c4d4e6;margin:0 0 12px;line-height:1.6}
+.menuSec{background:#16263d;border:1px solid #45617e;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
+.menuSec h2{font-size:15px;margin:0 0 8px}
+.menuSec button{width:100%;margin:5px 0;padding:13px}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menuGrid button{margin:0}
+.menuSel{width:100%;padding:11px;border-radius:10px;border:1px solid #4b6687;background:#263a54;color:#fff;margin:4px 0 8px}
+.recordLine{font-size:13px;color:#ffe08b;text-align:center;margin:6px 0}
+.resultWin{animation:resultPop .7s cubic-bezier(.2,1.6,.4,1)}
+.resultLose{animation:resultShake .6s}
+@keyframes resultPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes resultShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:80;pointer-events:none;animation:confFall linear forwards}
+@keyframes confFall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
+.packCard{display:inline-block;width:29%;margin:1.5%;vertical-align:top;background:linear-gradient(155deg,#e6d7ad,#9e875e);color:#252a32;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800}
+.packCard img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ownedRow{display:flex;justify-content:space-between;font-size:13px;padding:4px 2px;border-bottom:1px solid #2c425e}
+</style>
 </head>
 <body>
 <header><div class="logo">✦ CRYSTAL BATTLE</div><div class="pill" id="roundLabel">SPEED DUEL</div></header>
@@ -98,32 +118,52 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.9.8（モンスター枠スーパー混入修正）</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.0.0</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
-<div class="overlay" id="startOverlay"><div class="modal">
-  <div style="font-size:42px">💎⚔️</div><h1>クリスタルバトル</h1>
-  <p>モンスターを召喚して戦い、相手モンスターを5体倒そう。<br>相手を倒したモンスターは◆1でレベルアップできる！<br>◆は毎ターン1個増える（最大100）。<br>倒れたモンスターの召喚◆とレベルアップ◆は持ち主に戻る。<br>スーパーは進化元がLv2で敵を倒したターンだけ◆1で進化でき、敵モンスターは全部倒れる。</p>
-  <button id="startBtn">CPUと対戦する（現行ルール）</button>
-      <button class="secondary" id="startBtnNew">新規ルールで対戦（◆増加なし・召喚◆不要）</button>
-  <div style="margin-top:16px;border-top:1px solid #45617e;padding-top:12px">
-    <p class="small" style="margin:0 0 8px">🌐 オンライン対戦（2人・ルームコード方式）</p>
-    <select id="onlineRule" style="width:100%;padding:10px;border-radius:10px;border:1px solid #4b6687;background:#263a54;color:#fff;margin-bottom:8px">
+<div class="overlay" id="startOverlay"><div class="modal menuModal">
+  <div style="font-size:40px">💎⚔️</div>
+  <h1 class="menuTitle">クリスタルバトル</h1>
+  <p class="menuSub">モンスターを召喚して戦い、相手モンスターを5体倒そう！<br>倒したモンスターは◆1でレベルアップできる。</p>
+  <div class="recordLine" id="recordLine"></div>
+  <div class="menuSec">
+    <h2>🤖 CPU対戦</h2>
+    <label class="small">CPUの強さ</label>
+    <select id="cpuLevel" class="menuSel">
+      <option value="weak">弱い</option>
+      <option value="normal" selected>普通</option>
+      <option value="strong">強い</option>
+    </select>
+    <button id="startBtn">現行ルールで対戦</button>
+    <button class="secondary" id="startBtnNew">新規ルールで対戦（◆増加なし・召喚◆不要）</button>
+    <p class="small" style="margin:8px 0 0">現行：◆は毎ターン+1、倒れたモンスターの召喚◆とレベルアップ◆は戻る。スーパーは進化元がLv2で敵を倒したターンだけ◆1で進化でき、敵は全部倒れる。<br>新規：ダイヤ上限1から、自分のモンスターが倒されるたび上限+1（最大6）。使ったダイヤは自分のターン開始時に上限まで回復。相手の上限が6で勝利。</p>
+  </div>
+  <div class="menuSec">
+    <h2>🌐 オンライン対戦（2人）</h2>
+    <select id="onlineRule" class="menuSel">
       <option value="current">現行ルールで部屋を作る</option>
       <option value="new">新規ルールで部屋を作る</option>
     </select>
-    <button id="hostBtn" style="width:100%">部屋を作る</button>
-    <div id="roomCodeArea" class="hidden" style="margin-top:10px">
+    <button id="hostBtn">部屋を作る</button>
+    <div id="roomCodeArea" class="hidden" style="margin-top:10px;text-align:center">
       <p style="margin:4px 0">ルームコード<br><b id="roomCode" style="font-size:26px;letter-spacing:.15em;color:var(--gold)"></b></p>
       <button class="secondary" id="copyCodeBtn">コードをコピー</button>
       <p class="small" id="hostStatus">相手の参加を待っています…</p>
     </div>
-    <input id="joinCode" placeholder="ルームコードを入力（例: cb-abc123 / abc123）" autocapitalize="none" autocomplete="off" style="width:100%;padding:10px;border-radius:10px;border:1px solid #4b6687;background:#101e31;color:#fff;margin:10px 0 8px;text-align:center">
-    <button class="secondary" id="joinBtn" style="width:100%">コードを入力して参加</button>
+    <input id="joinCode" placeholder="ルームコードを入力（例: cb-abc123 / abc123）" autocapitalize="none" autocomplete="off" style="width:100%;padding:11px;border-radius:10px;border:1px solid #4b6687;background:#101e31;color:#fff;margin:8px 0;text-align:center">
+    <button class="secondary" id="joinBtn">コードを入力して参加</button>
     <p class="small" id="onlineStatus"></p>
   </div>
-  <p class="small">新規ルール：ダイヤ上限は1から始まり、自分のモンスターが倒されるたび上限+1（最大6）。技・マジック・レベルアップ・進化で使ったダイヤは、自分のターン開始時に上限まで回復。相手のダイヤ上限が6に届いたら勝利（自分の上限が6なら敗北）。</p>
-  <p class="small">この試作版は基本ルールを確認するためのオリジナル簡易ルールです。</p>
+  <div class="menuSec">
+    <h2>🎁 コレクション</h2>
+    <div class="recordLine" id="coinLine"></div>
+    <div class="menuGrid">
+      <button id="packBtn">パック開封（100コイン）</button>
+      <button class="secondary" id="menuDexBtn">📖 図鑑</button>
+    </div>
+    <div id="packArea"></div>
+  </div>
+  <p class="small">v1.0.0</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -139,7 +179,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 <div id="fxLayer"></div>
 <div id="turnBanner" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50"><div id="turnBannerText" style="background:rgba(0,0,0,.75);color:#fff;font-size:32px;font-weight:bold;padding:20px 36px;border-radius:16px"></div></div>
 <div class="overlay hidden" id="resultOverlay"><div class="modal">
-  <div style="font-size:42px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><button id="againBtn">もう一度遊ぶ</button>
+  <div style="font-size:56px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><p class="recordLine" id="resultRecord"></p><button id="againBtn">もう一度遊ぶ</button> <button class="secondary" id="resultMenuBtn">メニューへ</button>
 </div></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
@@ -169,7 +209,7 @@ function canPlace(c,pos){return true}
 function setLevel(m,lv){lv=Math.max(0,Math.min(m.levels.length-1,lv));let diff=m.levels[lv].hp-m.levels[m.lv].hp;m.lv=lv;m.maxHp=m.levels[lv].hp;m.hp=Math.max(1,Math.min(m.maxHp,m.hp+diff));m.atk=m.levels[lv].atk;m.powerDown=false}
 function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.filter(c=>c.type==='monster').length<4)h.push(d.pop())}
 let ruleMode='current',youMax=1,cpuMax=1;
-function init(comp){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=comp?shuf([...comp.front,...comp.back]):deck();cpuDeck=deck();youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;pendingMove=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}if(comp)hand.push(...comp.magic);else{let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys)}let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');let first=Math.random()<0.5;turn=first?'you':'cpu';render();showBanner(first?'あなたが先行！':'CPUが先行！');if(first){log('対戦開始！あなたが先行。モンスターを召喚しよう。')}else{log('対戦開始！CPUが先行。');setTimeout(cpuTurn,1200)}}
+function init(comp){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=comp?shuf([...comp.front,...comp.back]):deck();cpuDeck=deck();youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;pendingMove=null;turn='you';ended=false;usedMagic=false;resultRecorded=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}if(comp)hand.push(...comp.magic);else{let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys)}let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');let first=Math.random()<0.5;turn=first?'you':'cpu';render();showBanner(first?'あなたが先行！':'CPUが先行！');if(first){log('対戦開始！あなたが先行。モンスターを召喚しよう。')}else{log('対戦開始！CPUが先行。');setTimeout(cpuTurn,1200)}}
 function showBanner(t){let b=$('turnBanner');$('turnBannerText').textContent=t;b.classList.remove('hidden');setTimeout(()=>b.classList.add('hidden'),1400)}
 // ===== デッキ編集 =====
 // まずランダムでデッキ（前衛5+後衛5+マジック枠4）を決め、編集するか確認する。編集時のみモンスター10枚の前衛/後衛内訳は自由、同じキャラは2枚まで。
@@ -423,13 +463,26 @@ function pushForward(field,label){if(!field[0]&&field[1]){field[0]=field[1];fiel
 function cpuTurn(){
  if(ended)return;turn='cpu';cpu.forEach(m=>{if(m)m.shield=false});if(ruleMode==='new')cpuStone=cpuMax;pushForward(cpu,'CPUの');render();setTimeout(()=>{
   // CPU summons affordable monsters
-  let tries=0;while(alive(cpu).length<2&&tries++<3){let idx=cpuHand.findIndex(c=>c.type==='monster'&&c.cat!=='スーパー'&&(ruleMode==='new'||c.cost<=cpuStone)&&[0,1].some(p=>!cpu[p]&&canPlace(c,p)));if(idx<0)break;let c=cpuHand.splice(idx,1)[0];if(ruleMode!=='new')cpuStone-=c.cost;let pos=!cpu[0]&&canPlace(c,0)?0:1;cpu[pos]=clone(c);log(`CPUが${dn(c)}を${ROW[pos]}に召喚！`);}
+  let tries=0;while(alive(cpu).length<2&&tries++<3){let cands=cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=cpuStone)&&[0,1].some(p=>!cpu[p]&&canPlace(x.c,p)));if(!cands.length)break;let idx=(cpuLevel==='strong'?cands.sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?cands[Math.floor(Math.random()*cands.length)]:cands[0]).i;let c=cpuHand.splice(idx,1)[0];if(ruleMode!=='new')cpuStone-=c.cost;let pos=!cpu[0]&&canPlace(c,0)?0:1;cpu[pos]=clone(c);log(`CPUが${dn(c)}を${ROW[pos]}に召喚！`);}
   // CPU attacks weakest available target
-  for(let rep=0;rep<3;rep++)cpu.forEach((m,apos)=>{if(!m||m.attacked)return;let best=null,bestScore=-1;m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you);if(!ts.length)return;let score=ts.reduce((a,t)=>a+Math.min(t.power,you[t.pos].hp)+(t.power>=you[t.pos].hp?3:0),0)-mv.cost*0.5;if(score>bestScore){bestScore=score;best=mv}});if(best)execMove('cpu',apos,best,best.range==='どこでも'?(you[0]&&you[1]?(you[0].hp<=you[1].hp?0:1):(you[0]?0:1)):undefined)});
+  for(let rep=0;rep<3;rep++)cpu.forEach((m,apos)=>{if(!m||m.attacked)return;let scored=[];m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you);if(!ts.length)return;let score=ts.reduce((a,t)=>a+Math.min(t.power,you[t.pos].hp)+(t.power>=you[t.pos].hp?3:0),0)-mv.cost*0.5;scored.push({mv,score})});scored.sort((a,b)=>b.score-a.score);let best=null;if(scored.length){if(cpuLevel==='weak'){if(Math.random()<0.3)best=null;else best=scored[Math.floor(Math.random()*scored.length)].mv}else if(cpuLevel==='normal'){best=(scored.length>1&&Math.random()<0.25)?scored[1].mv:scored[0].mv}else best=scored[0].mv}if(best)execMove('cpu',apos,best,best.range==='どこでも'?(you[0]&&you[1]?(you[0].hp<=you[1].hp?0:1):(you[0]?0:1)):undefined)});
   if(!alive(you).length&&alive(cpu).length>=2)log('フィールドを立て直そう！');
   checkWin();waitForFx(()=>{if(!ended){turn='you';if(ruleMode==='new')youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0}});cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;m.canLevel=false;m.canSuper=false}});you.forEach(m=>{if(m)m.shield=false});[...you,...cpu].forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});if(ruleMode!=='new')youStone=Math.min(100,youStone+1);if(ruleMode!=='new')cpuStone=Math.min(100,cpuStone+1);draw('you');draw('cpu');usedMagic=false;selected=null;render();log(ruleMode==='new'?'あなたのターン！ダイヤが上限まで回復。':'あなたのターン！両者◆+1。')}});
  },650)}
-function checkWin(){if(ruleMode==='new'?(youMax>=6||cpuMax>=6):(youKills>=5||cpuKills>=5)){ended=true;let win=ruleMode==='new'?cpuMax>=6:youKills>=5;$('resultEmoji').textContent=win?'🏆':'💫';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?(onlineMode?'相手に勝利したよ！おめでとう！':'CPUに勝利したよ！おめでとう！'):'あと一歩！カードの組み合わせを変えて再挑戦しよう。';$('resultOverlay').classList.remove('hidden')}}
+
+// ===== 戦績・コイン・コレクション・難易度 =====
+let cpuLevel=localStorage.getItem('cb-cpu-level')||'normal';
+let resultRecorded=false;
+function loadRecord(){try{return JSON.parse(localStorage.getItem('cb-record'))||{win:0,lose:0,history:[]}}catch(e){return{win:0,lose:0,history:[]}}}
+function loadCoins(){return parseInt(localStorage.getItem('cb-coins')||'300',10)||0}
+function saveCoins(n){localStorage.setItem('cb-coins',String(Math.max(0,n)));renderMenuInfo()}
+function loadCollection(){try{return JSON.parse(localStorage.getItem('cb-collection'))||{}}catch(e){return{}}}
+function renderMenuInfo(){let r=loadRecord();let el=$('recordLine');if(el)el.textContent=`戦績 ${r.win}勝 ${r.lose}敗`+(r.history.length?`（直近: ${r.history.slice(0,5).map(h=>h.win?'○':'×').join(' ')}）`:'');let c=$('coinLine');if(c)c.textContent=`🪙 ${loadCoins()} コイン（勝利+100 / 敗北+30）`}
+function recordResult(win){if(resultRecorded)return;resultRecorded=true;let r=loadRecord();if(win)r.win++;else r.lose++;r.history.unshift({win:!!win,rule:ruleMode,online:!!onlineMode,at:Date.now()});r.history=r.history.slice(0,30);localStorage.setItem('cb-record',JSON.stringify(r));saveCoins(loadCoins()+(win?100:30));let rr=$('resultRecord');if(rr)rr.textContent=`戦績 ${r.win}勝 ${r.lose}敗 ／ 🪙+${win?100:30}コイン`;renderMenuInfo()}
+function confettiFx(){const colors=['#ffd36a','#7ee7ef','#ff8fb3','#8de0a5','#c6b9ef'];for(let i=0;i<50;i++){let d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=colors[i%colors.length];d.style.animationDuration=(1.4+Math.random()*1.4)+'s';d.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}}
+function openPack(){let coins=loadCoins();let area=$('packArea');if(coins<100){area.innerHTML='<p class="small">コインが足りないよ。対戦して貯めよう！</p>';return}saveCoins(coins-100);let col=loadCollection();let got=[];const weights=c=>Math.pow(0.55,c.rarity-1);for(let i=0;i<3;i++){let pool=cardDefs;let total=pool.reduce((a,c)=>a+weights(c),0);let x=Math.random()*total;let pick=pool[0];for(let c of pool){x-=weights(c);if(x<=0){pick=c;break}}let dup=!!col[pick.no];col[pick.no]=(col[pick.no]||0)+1;got.push({c:pick,dup})}localStorage.setItem('cb-collection',JSON.stringify(col));let refund=got.filter(g=>g.dup).length*10;if(refund)saveCoins(loadCoins()+refund);area.innerHTML='<div>'+got.map(g=>`<div class="packCard"><img src="${ART[g.c.no]}" alt=""><div>${dn(g.c)}</div><div>${'★'.repeat(g.c.rarity)} ${g.c.cat}</div><div>${g.dup?'重複 +10コイン':'NEW!'}</div></div>`).join('')+'</div>'+ownedHtml()}
+function ownedHtml(){let col=loadCollection();let owned=cardDefs.filter(c=>col[c.no]);if(!owned.length)return '<p class="small">所持カードはまだないよ</p>';return `<p class="small" style="margin:10px 0 4px">所持 ${owned.length} / 32種</p><div style="max-height:180px;overflow:auto">`+owned.map(c=>`<div class="ownedRow"><span>${dn(c)}（${c.cat} ★${c.rarity}）</span><b>×${col[c.no]}</b></div>`).join('')+'</div>'}
+function checkWin(){if(!ended&&(ruleMode==='new'?(youMax>=6||cpuMax>=6):(youKills>=5||cpuKills>=5))){ended=true;let win=ruleMode==='new'?cpuMax>=6:youKills>=5;$('resultEmoji').textContent=win?'🏆':'💫';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?(onlineMode?'相手に勝利したよ！おめでとう！':'CPUに勝利したよ！おめでとう！'):'あと一歩！カードの組み合わせを変えて再挑戦しよう。';let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add(win?'resultWin':'resultLose');recordResult(win);if(win)confettiFx();$('resultOverlay').classList.remove('hidden')}}
 $('moveArea').addEventListener('click',e=>onlineAction(()=>{if(turn!=='you'||ended||fxBusy)return;let ev=e.target.closest('[data-evolve]');if(ev&&selected&&typeof selected==='object'){let m=you[selected.unit];let hi=hand.findIndex(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name);if(m&&hi>=0&&youStone>=1){youStone--;let sup=clone(hand[hi]);hand.splice(hi,1);sup.invested=(m.invested||0)+1;sup.cost=m.cost;you[selected.unit]=sup;log(dn(m)+'は'+dn(sup)+'に進化した！ HP全回復');let wipeHits=[];cpu.forEach((em,p)=>{if(em){wipeHits.push({side:'cpu',pos:p,amount:null,died:true});log('スーパー召喚で'+dn(em)+'は倒れた！');if(ruleMode==='new')cpuMax=Math.min(6,cpuMax+1);else cpuStone=Math.min(100,cpuStone+(em.cost||0)+(em.invested||0));cpu[p]=null;youKills++}});if(wipeHits.length)pushFx({kind:'boom',icon:'💥',fromSide:'you',fromPos:selected.unit,moveName:'進化',hits:wipeHits});checkWin();render();playFx()}return}let lu=e.target.closest('[data-levelup]');if(lu&&selected&&typeof selected==='object'){let m=you[selected.unit];if(m&&m.canLevel&&youStone>=1&&m.lv<m.levels.length-1){youStone--;m.invested=(m.invested||0)+1;m.lv++;m.maxHp=m.levels[m.lv].hp;m.hp=m.maxHp;m.atk=m.levels[m.lv].atk;m.canLevel=false;m.powerDown=false;log(dn(m)+'はLv'+(m.lv+1)+'にレベルアップ！ HP全回復');render()}return}let r=e.target.closest('[data-relocate]');if(r&&selected&&typeof selected==='object'){let from=selected.unit,to=1-from;if(you[from]&&!you[to]){you[to]=you[from];you[from]=null;you[to].attacked=true;selected={unit:to};pendingMove=null;log(dn(you[to])+'が'+ROW[to]+'へ移動した（このターン攻撃不可）');render()}return}let b=e.target.closest('[data-move]');if(!b||!selected||typeof selected!=='object')return;let m=you[selected.unit];if(!m)return;let mv=m.levels[m.lv].moves[+b.dataset.move];if(mv.range==='どこでも'&&alive(cpu).length===2){pendingMove=+b.dataset.move;render();log('攻撃する相手をタップしてね');return}execMove('you',selected.unit,mv)}));
 $('cpuField').addEventListener('click',e=>onlineAction(()=>{if(turn!=='you'||ended||fxBusy||pendingMove===null||!selected||typeof selected!=='object')return;let unit=e.target.closest('[data-unit^="cpu-"]');if(!unit)return;let m=you[selected.unit];if(m)execMove('you',selected.unit,m.levels[m.lv].moves[pendingMove],+unit.dataset.unit.split('-')[1])}));
 $('hand').addEventListener('click',e=>{if(fxBusy)return;let el=e.target.closest('[data-card]');if(el)selectCard(+el.dataset.card)});
@@ -471,7 +524,7 @@ function startOnlineTurn(){pushForward(you,'');you.forEach(m=>{if(m){m.attacked=
  if(!myFirstTurn)draw('you');myFirstTurn=false;
  log(ruleMode==='new'?'あなたのターン！ダイヤが上限まで回復。':'あなたのターン！');showBanner('あなたのターン！')}
 function endOnlineTurn(){you.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});selected=null;pendingMove=null;turn='cpu';render();sendOnlineState();log('相手のターン…')}
-function initOnline(first,comp){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=comp?shuf([...comp.front,...comp.back]):deck();cpuDeck=[];youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;pendingMove=null;ended=false;usedMagic=false;myFirstTurn=true;onlineSeq=0;lastRemoteSeq=-1;pendingLogs=[];actionLogBuf=null;logIdSeq=0;lastRemoteLogId=0;pendingFx=[];fxIdSeq=0;lastRemoteFxId=0;fxQueue=[];oppHandCount=7;oppDeckCount=7;onlineFull=false;
+function initOnline(first,comp){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=comp?shuf([...comp.front,...comp.back]):deck();cpuDeck=[];youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;pendingMove=null;ended=false;usedMagic=false;resultRecorded=false;myFirstTurn=true;onlineSeq=0;lastRemoteSeq=-1;pendingLogs=[];actionLogBuf=null;logIdSeq=0;lastRemoteLogId=0;pendingFx=[];fxIdSeq=0;lastRemoteFxId=0;fxQueue=[];oppHandCount=7;oppDeckCount=7;onlineFull=false;
  for(let i=0;i<3;i++)draw('you');if(comp)hand.push(...comp.magic);else{let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys)}
  turn=first?'you':'cpu';onlineStarted=true;$('oppName').textContent='相手';$('oppFieldTitle').textContent='OPPONENT FIELD';
  $('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');render();
@@ -600,6 +653,7 @@ function bgmSyncVocal(){let want=bgmOn&&bgmCtx&&BGM_TRACKS[bgmTrack].choir;if(wa
 $('bgmBtn').onclick=()=>{bgmOn=!bgmOn;try{localStorage.setItem('cb-bgm-on',bgmOn?'1':'0')}catch(e){}bgmLabel();if(bgmOn)startBGM();bgmSyncVocal()};
 $('bgmTrackBtn').onclick=()=>{bgmTrack=(bgmTrack+1)%BGM_TRACKS.length;bgmStep=0;try{localStorage.setItem('cb-bgm-track',String(bgmTrack))}catch(e){}bgmLabel();if(bgmOn){startBGM();if(bgmCtx)bgmSchedule()}bgmSyncVocal()};
 bgmLabel();
+{let sel=$('cpuLevel');if(sel){sel.value=cpuLevel;sel.onchange=()=>{cpuLevel=sel.value;localStorage.setItem('cb-cpu-level',cpuLevel)}}let pb=$('packBtn');if(pb)pb.onclick=openPack;let md=$('menuDexBtn');if(md)md.onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};let rm=$('resultMenuBtn');if(rm)rm.onclick=()=>{if(onlineMode)cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()};renderMenuInfo();let pa=$('packArea');if(pa)pa.innerHTML=ownedHtml()}
 $('startBtn').onclick=()=>{startBGM();onlineMode=false;ruleMode='current';askDeckEdit(comp=>init(comp))};
 $('startBtnNew').onclick=()=>{startBGM();onlineMode=false;ruleMode='new';askDeckEdit(comp=>init(comp))};$('againBtn').onclick=()=>{if(onlineMode){cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden')}else askDeckEdit(comp=>init(comp))};$('restartBtn').onclick=()=>{if(onlineMode)cleanupOnline();ended=true;$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden')};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
