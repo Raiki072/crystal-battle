@@ -80,7 +80,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.7.1（特殊能力：複数回行動）</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">試作版 v0.7.2（先行表示・空フィールド終了不可）</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦専用 / オフライン対応</footer>
 <div class="overlay" id="startOverlay"><div class="modal">
@@ -91,6 +91,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   <p class="small">新規ルール：ダイヤ上限は1から始まり、自分のモンスターが倒されるたび上限+1（最大6）。技・マジック・レベルアップ・進化で使ったダイヤは、自分のターン開始時に上限まで回復。相手のダイヤ上限が6に届いたら勝利（自分の上限が6なら敗北）。</p>
   <p class="small">この試作版は基本ルールを確認するためのオリジナル簡易ルールです。</p>
 </div></div>
+<div id="turnBanner" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50"><div id="turnBannerText" style="background:rgba(0,0,0,.75);color:#fff;font-size:32px;font-weight:bold;padding:20px 36px;border-radius:16px"></div></div>
 <div class="overlay hidden" id="resultOverlay"><div class="modal">
   <div style="font-size:42px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><button id="againBtn">もう一度遊ぶ</button>
 </div></div>
@@ -113,7 +114,8 @@ function canPlace(c,pos){return true}
 function setLevel(m,lv){lv=Math.max(0,Math.min(m.levels.length-1,lv));let diff=m.levels[lv].hp-m.levels[m.lv].hp;m.lv=lv;m.maxHp=m.levels[lv].hp;m.hp=Math.max(1,Math.min(m.maxHp,m.hp+diff));m.atk=m.levels[lv].atk;m.powerDown=false}
 function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.filter(c=>c.type==='monster').length<4)h.push(d.pop())}
 let ruleMode='current',youMax=1,cpuMax=1;
-function init(){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys);let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');if(Math.random()<0.5){log('対戦開始！あなたが先行。モンスターを召喚しよう。')}else{log('対戦開始！CPUが先行。');cpuTurn()}}
+function init(){you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;turn='you';ended=false;usedMagic=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys);let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);render();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');let first=Math.random()<0.5;showBanner(first?'あなたが先行！':'CPUが先行！');if(first){log('対戦開始！あなたが先行。モンスターを召喚しよう。')}else{log('対戦開始！CPUが先行。');setTimeout(cpuTurn,1200)}}
+function showBanner(t){let b=$('turnBanner');$('turnBannerText').textContent=t;b.classList.remove('hidden');setTimeout(()=>b.classList.add('hidden'),1400)}
 function render(){
  $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=ruleMode==='new'?`ダイヤ上限 ${youMax} / 6`:`撃破 ${cpuKills} / 5`;$('cpuLife').textContent=ruleMode==='new'?`ダイヤ上限 ${cpuMax} / 6`:`撃破 ${youKills} / 5`;
  $('cpuField').innerHTML=[1,0].map(i=>`<div class="rowlabel">CPU ${ROW[i]}</div>`+(cpu[i]?monsterHTML(cpu[i],i,'cpu'):'<div class="slot"><span class="empty">空きフィールド</span></div>')).join('');
@@ -189,7 +191,7 @@ $('youField').addEventListener('click',e=>{let slot=e.target.closest('[data-empt
 $('summonBtn').onclick=()=>{if(typeof selected==='number')summon(selected)};
 $('magicBtn').onclick=()=>{if(typeof selected==='number')magic(selected)};
 $('attackBtn').onclick=()=>{if(selected&&typeof selected==='object'&&'unit'in selected)attack(selected.unit)};
-$('endBtn').onclick=()=>{if(turn==='you'&&!ended){you.forEach(m=>{if(m){m.canLevel=false;m.canSuper=false}});cpuTurn()}};
+$('endBtn').onclick=()=>{if(turn==='you'&&!ended&&!you[0]&&!you[1]){log('モンスターを召喚してからターン終了してね');return}if(turn==='you'&&!ended){you.forEach(m=>{if(m){m.canLevel=false;m.canSuper=false}});cpuTurn()}};
 $('startBtn').onclick=()=>{ruleMode='current';init()};
 $('startBtnNew').onclick=()=>{ruleMode='new';init()};$('againBtn').onclick=init;$('restartBtn').onclick=()=>{$('startOverlay').classList.remove('hidden');init()};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
