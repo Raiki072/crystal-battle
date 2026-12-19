@@ -196,6 +196,11 @@ button[data-deck] img{max-width:100%;height:auto}
 .packRareLabel{color:#b3005e;font-size:13px}
 .ownedOnlyRow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:8px 0;text-align:left}
 .ownedOnlyRow input{width:20px;height:20px}
+.savedDeckBox{border:2px solid var(--line,#334);border-radius:12px;padding:8px;margin:8px 0;text-align:left}
+.savedDeckRow{display:flex;align-items:center;gap:6px;margin:4px 0}
+.savedDeckRow .sdName{flex:1;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.savedDeckRow button{padding:6px 10px;font-size:13px}
+#savedDeckName{flex:1;min-width:0;padding:8px;border-radius:8px;font-size:14px}
 .rulesBody{text-align:left;font-size:13px;line-height:1.75;color:#d3e0ef}.rulesBody h2{color:var(--gold);font-size:16px;margin:16px 0 4px}.rulesBody h3{color:var(--cyan);font-size:14px;margin:12px 0 2px}.rulesBody p{margin:4px 0;text-align:left}.rulesBody ul{margin:4px 0;padding-left:20px}.rulesBody b{color:#ffe08b}
 </style>
 </head>
@@ -236,7 +241,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール</button><span class="small">v1.3.10</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール</button><span class="small">v1.4.0</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -292,11 +297,12 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.3.10</p>
+  <p class="small">v1.4.0</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
   <p id="deckEditMsg"></p><label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyChk"> 所持カードだけで編集（未所持は候補に出ない）</label><div style="text-align:right;margin:6px 0"><button class="secondary" id="deckBgmBtn">🔊 カード選択BGM</button></div>
+  <div id="savedDeckArea"></div>
   <div id="deckEditList"></div>
   <div id="deckEditPool"></div>
   <div class="actions" style="margin-top:14px">
@@ -361,7 +367,7 @@ button[data-deck] img{max-width:100%;height:auto}
       <li>爆裂特攻などの自爆系は、与えたダメージと同じ反動を受ける。HPが残れば生き残る。</li>
     </ul>
     <h2>🎁 コレクション</h2>
-    <p>対戦でコインが貯まる（勝利+100、敗北+30）。パックは100コインで5枚。重複カードは1枚+10コインに変換。「所持カードだけでデッキ編集」をオンにすると、集めたカードだけでデッキを組める。</p>
+    <p>対戦でコインが貯まる（勝利+100、敗北+30）。パックは100コインで5枚。重複カードは1枚+10コインに変換。「所持カードだけでデッキ編集」をオンにすると、集めたカードだけでデッキを組める。デッキ編集画面で名前を付けて保存すれば、次回の対戦（CPU・オンライン）で保存デッキをそのまま使い回せる。</p>
   </div>
   <button id="rulesCloseBtn" style="width:100%;margin-top:14px">閉じる</button>
 </div></div>
@@ -440,7 +446,30 @@ let deckComp=null,deckEditCb=null,deckEditSel=null,deckEditNote='';
 function genDeckComp(){const front=shuf(cardDefs.filter(c=>c.cat==='前衛')).slice(0,5);const back=shuf(cardDefs.filter(c=>c.cat==='後衛')).slice(0,5);const sup=superFor([...front,...back]);const magic=magicSet(sup?3:4);if(sup)magic.push(sup);return{front,back,magic}}
 function askDeckEdit(cb){try{bgmSetDeck(true)}catch(e){}resetFx();deckComp=genDeckComp();deckEditCb=cb;deckEditSel=null;deckEditNote='';if(ownedOnlyMode())sanitizeDeckComp();renderDeckEdit(false);$('deckEditOverlay').classList.remove('hidden')}
 function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div></button>`}
-function renderDeckEdit(editing){syncOwnedOnlyChecks();
+
+// ===== 保存デッキ =====
+let deckEditEditing=false;
+function escHtml(t){return String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function loadSavedDecks(){try{let a=JSON.parse(localStorage.getItem('cb-saved-decks'));if(Array.isArray(a))return a.filter(d=>d&&typeof d.name==='string'&&Array.isArray(d.front)&&Array.isArray(d.back)&&Array.isArray(d.magic)).slice(0,20)}catch(e){}return[]}
+function storeSavedDecks(a){try{localStorage.setItem('cb-saved-decks',JSON.stringify(a.slice(0,20)))}catch(e){}}
+function compToSaved(name){return{name:name,front:deckComp.front.map(c=>c.no),back:deckComp.back.map(c=>c.no),magic:deckComp.magic.map(c=>c.no),ts:Date.now()}}
+function savedToComp(d){const byNo=no=>cardDefs.find(c=>c.no===no);const front=d.front.map(byNo),back=d.back.map(byNo),magic=d.magic.map(byNo);
+ if(front.length!==5||back.length!==5||magic.length!==4)return null;
+ if([...front,...back].some(c=>!c||c.type!=='monster'||c.cat==='スーパー'))return null;
+ const cnt={};for(const c of[...front,...back]){cnt[c.no]=(cnt[c.no]||0)+1;if(cnt[c.no]>2)return null}
+ if(magic.some(c=>!c||(c.type!=='magic'&&c.cat!=='スーパー')))return null;
+ if(new Set(magic.map(c=>c.no)).size!==4)return null;
+ const supers=magic.filter(c=>c.cat==='スーパー');if(supers.length>1)return null;
+ if(supers.length){const bases=new Set([...front,...back].map(c=>BASE2SUPER[c.name]).filter(Boolean));if(!bases.has(supers[0].name))return null}
+ return{front,back,magic}}
+function renderSavedDecks(){const el=$('savedDeckArea');if(!el)return;const decks=loadSavedDecks();
+ el.innerHTML=`<div class="savedDeckBox"><p class="small" style="margin:0 0 6px"><b>💾 保存デッキ</b>（${decks.length}件）</p>`
+ +(decks.length?decks.map((d,i)=>`<div class="savedDeckRow"><span class="sdName">${escHtml(d.name)}</span><button data-sd-use="${i}">このデッキを使う</button><button class="secondary" data-sd-del="${i}">削除</button></div>`).join(''):'<p class="small" style="margin:0 0 6px">保存したデッキはまだないよ</p>')
+ +`<div class="savedDeckRow"><input id="savedDeckName" maxlength="20" placeholder="デッキ名（空欄なら自動）"><button class="secondary" id="savedDeckSaveBtn">今のデッキを保存</button></div></div>`;
+ el.querySelectorAll('[data-sd-use]').forEach(b=>b.onclick=()=>{const d=loadSavedDecks()[+b.dataset.sdUse];const comp=d&&savedToComp(d);if(!comp){deckEditNote=' 保存デッキを読み込めませんでした。';renderDeckEdit(deckEditEditing);return}deckComp=comp;deckEditSel=null;deckEditNote=' 保存デッキ「'+d.name+'」を読み込みました。そのまま開始か、編集してね。';renderDeckEdit(true)});
+ el.querySelectorAll('[data-sd-del]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks();const d=decks2[+b.dataset.sdDel];decks2.splice(+b.dataset.sdDel,1);storeSavedDecks(decks2);deckEditNote=d?' 保存デッキ「'+d.name+'」を削除しました。':'';renderDeckEdit(deckEditEditing)});
+ const sb=$('savedDeckSaveBtn');if(sb)sb.onclick=()=>{const decks2=loadSavedDecks();let name=($('savedDeckName').value||'').trim().slice(0,20);if(!name)name='デッキ'+(decks2.length+1);const entry=compToSaved(name);const ix=decks2.findIndex(d=>d.name===name);if(ix>=0)decks2[ix]=entry;else decks2.push(entry);storeSavedDecks(decks2);deckEditNote=' デッキ「'+name+'」を保存しました。次回から「このデッキを使う」で呼び出せるよ。';renderDeckEdit(deckEditEditing)}}
+function renderDeckEdit(editing){deckEditEditing=editing;syncOwnedOnlyChecks();renderSavedDecks();
  $('deckEditTitle').textContent=editing?'デッキ編集':'デッキが決まりました';
  const fc=[...deckComp.front,...deckComp.back].filter(c=>c.cat==='前衛').length,bc=10-fc;
  $('deckEditMsg').textContent=editing?('差し替えたいカードをタップして、下の候補から選んでね。モンスター10枚は前衛・後衛の内訳自由（現在 前衛'+fc+'枚・後衛'+bc+'枚）、同じキャラは2枚まで。マジック枠4（スーパーは進化元と紐づく1枚まで）。'+(ownedOnlyMode()?'（所持カードだけモード）':'')+deckEditNote):'ランダムでデッキを選びました。デッキを編集しますか？';
