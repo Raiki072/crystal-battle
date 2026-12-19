@@ -228,13 +228,14 @@ button[data-deck] img{max-width:100%;height:auto}
     <div class="actions">
       <button class="secondary" id="bgmBtn">🔊 BGM</button>
       <button class="secondary" id="bgmTrackBtn">🎵 疾走バトル</button>
+      <button class="secondary" id="seBtn">🔊 SE</button>
     </div>
     <p class="small" style="margin:10px 0 0">デッキはランダムで前衛5枚＋後衛5枚が選ばれ、開始前に編集できる（編集時はモンスター10枚の前衛・後衛内訳自由、同じキャラ2枚まで）。手札はモンスター3枚＋マジック4枚枠で、進化元と紐づくスーパーが入る場合はマジック3枚＋スーパー1枚。スーパーは直接召喚できず、進化元がLv2で敵を倒したターンに◆1で進化する（敵モンスターは全部倒れる）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。攻撃は相手の前衛を優先します。空きがあれば前衛・後衛へ移動でき（移動したモンスターはそのターン攻撃不可）、両方埋まっていれば前衛と後衛の入れ替えもできます（入れ替えた2匹ともそのターン行動不可。どちらかが行動済みの場合は入れ替え・移動できません）。マジックは対象が複数いれば、光っているモンスターをタップして対象を選べます（キャンセルも可能）。荒牛バイソンロードの「猛牛ホーン」を受けたモンスターは、次の攻撃1回だけパワーが1上がります。デッキ編集では「所持カードだけ」に切り替えると、パックで集めたカードだけで編集できます。対戦中は「🏳️ 投了」ボタンで投了でき、敗北として戦績に記録されます（オンラインでは相手の勝利になります）。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.0</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.1</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -285,7 +286,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.3.0</p>
+  <p class="small">v1.3.1</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -517,6 +518,7 @@ if(label!==null){let d=document.createElement('div');d.className=hit.label!==und
 if(hit.died){let d=document.createElement('div');d.className='fx fxLbl';d.textContent='撃破！';d.style.color='#ffd36a';d.style.left=c.x+'px';d.style.top=(c.y+30)+'px';layer.appendChild(d);setTimeout(()=>d.remove(),880)}
 }
 function playOneFx(ev,done){
+try{seFx(ev)}catch(e){}
 const layer=$('fxLayer');
 if(!layer||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){done();return}
 const fromSlot=ev.fromEl?null:fxSlotEl(ev.fromSide,ev.fromPos);
@@ -601,7 +603,7 @@ function render(){
 let prevUnits={you:{},cpu:{}},summonFxAt={};
 // 召喚演出は「その側に初めて現れた個体(uid)」と「レベルアップ」だけ。押し出し・移動・ワープ・レベルダウンでは再生しない。
 // 再描画でDOMが作り直されても、開始時刻から負のanimation-delayで途中から再開する。
-function applySummonFx(){const now=Date.now();[['you',you],['cpu',cpu]].forEach(([side,field])=>{const prev=prevUnits[side],cur={};field.forEach((m,i)=>{if(!m)return;const key=m.uid||('no'+m.no);cur[key]=m.lv;if(!(key in prev)||m.lv>prev[key])summonFxAt[side+':'+key]=now;const t=summonFxAt[side+':'+key];if(t&&now-t<900){const el=document.querySelector(`[data-unit="${side}-${i}"] .monster`);if(el){el.classList.add('summon3d');el.style.animationDelay='-'+(now-t)+'ms'}}});prevUnits[side]=cur});for(const k in summonFxAt)if(now-summonFxAt[k]>=900)delete summonFxAt[k]}
+function applySummonFx(){const now=Date.now();[['you',you],['cpu',cpu]].forEach(([side,field])=>{const prev=prevUnits[side],cur={};field.forEach((m,i)=>{if(!m)return;const key=m.uid||('no'+m.no);cur[key]=m.lv;if(!(key in prev)||m.lv>prev[key]){summonFxAt[side+':'+key]=now;try{sePlay(!(key in prev)?(m.cat==='スーパー'?'evolve':'summon'):'levelup')}catch(e){}}const t=summonFxAt[side+':'+key];if(t&&now-t<900){const el=document.querySelector(`[data-unit="${side}-${i}"] .monster`);if(el){el.classList.add('summon3d');el.style.animationDelay='-'+(now-t)+'ms'}}});prevUnits[side]=cur});for(const k in summonFxAt)if(now-summonFxAt[k]>=900)delete summonFxAt[k]}
 function cancelSummonFx(mon){if(!mon)return -1;const _had=mon.classList.contains('summon3d');const _elapsed=_had?Math.max(0,-(parseFloat(mon.style.animationDelay)||0)):-1;mon.classList.remove('summon3d');mon.style.animationDelay='';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)delete summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]}return _elapsed} function resumeSummonFx(mon,elapsed,delay){if(!mon||elapsed<0||elapsed>500)return;setTimeout(()=>{if(!document.contains(mon))return;mon.classList.remove('summon3d');void mon.offsetWidth;mon.classList.add('summon3d');mon.style.animationDelay='0ms';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]=Date.now()}},delay)}
 function monsterHTML(m,i,side){const sel=side==='you'&&selected&&typeof selected==='object'&&selected.unit===i;const tgt=(side==='cpu'&&pendingMove!==null)||(pendingMagic&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i));const tgtAlly=!!(pendingMagic&&side==='you'&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i));const idleDelay=-((Date.now()/1000)%2.6);return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}${sel?' selectedUnit':''}${tgt?' targetable':''}${tgtAlly?' targetable-ally':''}" ><div class="emoji"><img class="cardArt" style="animation-delay:${idleDelay.toFixed(2)}s" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}${m.powerDown?'　<span style="color:#b388ff">⬇弱体</span>':''}${m.powerUp?'　<span style="color:#ffb74d">⬆パワー+1</span>':''}</div></div></div>`}
 function selectCard(i){if(pendingMagic&&i!==pendingMagic.i)pendingMagic=null;selected=i;render()}
@@ -858,9 +860,9 @@ area.innerHTML=(maxR>=6?'<p style="font-size:20px;font-weight:900;color:#ffd36a;
 if(maxR>=5){packChime(maxR);if(maxR>=6)confettiFx()}}
 function ownedHtml(){let col=loadCollection();let owned=cardDefs.filter(c=>col[c.no]);if(!owned.length)return '<p class="small">所持カードはまだないよ</p>';return `<p class="small" style="margin:10px 0 4px">所持 ${owned.length} / 32種</p><div style="max-height:180px;overflow:auto">`+owned.map(c=>`<div class="ownedRow"><span>${dn(c)}（${c.cat} ★${c.rarity}）</span><b>×${col[c.no]}</b></div>`).join('')+'</div>'}
 function updateSurrenderBtn(){let b=$('surrenderBtn');if(!b)return;let active=!spectateMode&&!ended&&$('startOverlay').classList.contains('hidden')&&(!onlineMode||onlineStarted);b.classList.toggle('hidden',!active);b.disabled=!active||fxBusy}
-function finishSurrender(win){if(spectateMode||ended||resultRecorded)return false;ended=true;battleGen++;resetFx();selected=null;pendingMove=null;pendingMagic=null;log(win?'相手が投了しました。あなたの勝利！':'投了しました。');showBanner(win?'相手が投了！':'投了');$('resultEmoji').textContent=win?'🏆':'🏳️';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?'相手が投了したよ！おめでとう！':onlineMode?'投了したよ。カードの組み合わせを変えて再挑戦しよう。':cpuChar().name+'「'+cpuChar().win[0]+'」投了したよ。';$('againBtn').textContent='もう一度遊ぶ';recordResult(win);if(win)confettiFx();let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add(win?'resultWin':'resultLose');$('resultOverlay').classList.remove('hidden');render();return true}
+function finishSurrender(win){if(spectateMode||ended||resultRecorded)return false;ended=true;try{sePlay(win?'win':'lose',0.2)}catch(e){}battleGen++;resetFx();selected=null;pendingMove=null;pendingMagic=null;log(win?'相手が投了しました。あなたの勝利！':'投了しました。');showBanner(win?'相手が投了！':'投了');$('resultEmoji').textContent=win?'🏆':'🏳️';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?'相手が投了したよ！おめでとう！':onlineMode?'投了したよ。カードの組み合わせを変えて再挑戦しよう。':cpuChar().name+'「'+cpuChar().win[0]+'」投了したよ。';$('againBtn').textContent='もう一度遊ぶ';recordResult(win);if(win)confettiFx();let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add(win?'resultWin':'resultLose');$('resultOverlay').classList.remove('hidden');render();return true}
 function surrender(){if(spectateMode||ended||fxBusy||!$('startOverlay').classList.contains('hidden')||(onlineMode&&!onlineStarted))return;if(!confirm('投了しますか？\n敗北として戦績に記録されます。'))return;if(onlineMode){onlineSurrenderedBy=onlineRole;sendOnline({type:'surrender'})}finishSurrender(false)}
-function checkWin(){if((spectateMode?!ended:!resultRecorded)&&(ruleMode==='new'?(youMax>=6||cpuMax>=6):(youKills>=5||cpuKills>=5))){ended=true;let win=ruleMode==='new'?cpuMax>=6:youKills>=5;$('resultEmoji').textContent='🏆';if(spectateMode){$('resultTitle').textContent=(win?'AI1':'AI2')+'の勝利！';$('resultText').textContent='AI同士の対戦は'+(win?'AI1（下）':'AI2（上）')+'の勝ち。戦績・コインには入らないよ。';$('resultRecord').textContent='';$('againBtn').textContent='もう一度観戦';confettiFx()}else{$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?(onlineMode?'相手に勝利したよ！おめでとう！':cpuChar().name+'に勝利したよ！おめでとう！「'+cpuChar().lose[0]+'」'):onlineMode?'あと一歩！カードの組み合わせを変えて再挑戦しよう。':cpuChar().name+'「'+cpuChar().win[0]+'」';recordResult(win);if(win)confettiFx()}let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add('resultWin');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden')}}
+function checkWin(){if((spectateMode?!ended:!resultRecorded)&&(ruleMode==='new'?(youMax>=6||cpuMax>=6):(youKills>=5||cpuKills>=5))){ended=true;let win=ruleMode==='new'?cpuMax>=6:youKills>=5;try{sePlay(spectateMode?'win':(win?'win':'lose'),0.65)}catch(e){}$('resultEmoji').textContent='🏆';if(spectateMode){$('resultTitle').textContent=(win?'AI1':'AI2')+'の勝利！';$('resultText').textContent='AI同士の対戦は'+(win?'AI1（下）':'AI2（上）')+'の勝ち。戦績・コインには入らないよ。';$('resultRecord').textContent='';$('againBtn').textContent='もう一度観戦';confettiFx()}else{$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?(onlineMode?'相手に勝利したよ！おめでとう！':cpuChar().name+'に勝利したよ！おめでとう！「'+cpuChar().lose[0]+'」'):onlineMode?'あと一歩！カードの組み合わせを変えて再挑戦しよう。':cpuChar().name+'「'+cpuChar().win[0]+'」';recordResult(win);if(win)confettiFx()}let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add('resultWin');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden')}}
 $('moveArea').addEventListener('click',e=>onlineAction(()=>{if(e.target.closest('[data-cancelmagic]')){pendingMagic=null;log('マジックの対象選択をキャンセルした。');render();return}if(spectateMode||turn!=='you'||ended||fxBusy||pendingMagic)return;let ev=e.target.closest('[data-evolve]');if(ev&&selected&&typeof selected==='object'){let m=you[selected.unit];let hi=hand.findIndex(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name);if(m&&m.canSuper&&m.lv>=1&&hi>=0&&youStone>=1){youStone--;let sup=clone(hand[hi]);hand.splice(hi,1);sup.invested=(m.invested||0)+1;sup.cost=m.cost;sup.attacked=true;sup.actionsUsed=(m.actionsUsed||0)+1;you[selected.unit]=sup;log(dn(m)+'は'+dn(sup)+'に進化した！ HP全回復');let wipeHits=[];cpu.forEach((em,p)=>{if(em){wipeHits.push({side:'cpu',pos:p,amount:null,died:true});log('スーパー召喚で'+dn(em)+'は倒れた！');if(ruleMode==='new')cpuMax=Math.min(6,cpuMax+1);else cpuStone=Math.min(100,cpuStone+(em.cost||0)+(em.invested||0));cpu[p]=null;youKills++}});if(wipeHits.length){pushFx({kind:'boom',icon:'💥',fromSide:'you',fromPos:selected.unit,moveName:'進化',hits:wipeHits});fxBusy=true}checkWin();render();playFx()}return}let lu=e.target.closest('[data-levelup]');if(lu&&selected&&typeof selected==='object'){let m=you[selected.unit];if(m&&m.canLevel&&youStone>=1&&m.lv<m.levels.length-1){youStone--;m.invested=(m.invested||0)+1;m.lv++;m.maxHp=m.levels[m.lv].hp;m.hp=m.maxHp;m.atk=m.levels[m.lv].atk;m.canLevel=false;m.powerDown=false;log(dn(m)+'はLv'+(m.lv+1)+'にレベルアップ！ HP全回復');render()}return}let sw=e.target.closest('[data-swaprows]');if(sw&&selected&&typeof selected==='object'){let a=you[0],b2=you[1];if(a&&b2&&!a.attacked&&!b2.attacked&&!(a.actionsUsed>0)&&!(b2.actionsUsed>0)){you[0]=b2;you[1]=a;[a,b2].forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;m.canLevel=false;m.canSuper=false});selected={unit:1-selected.unit};pendingMove=null;log(dn(you[0])+'と'+dn(you[1])+'の前衛・後衛を入れ替えた（2匹ともこのターン行動不可）');pushFx({kind:'pop',icon:'🌀',fromSide:'you',fromPos:0,moveName:'入れ替え',hits:[{side:'you',pos:0,label:'入れ替え',color:'#7ee7ef'},{side:'you',pos:1,label:'入れ替え',color:'#7ee7ef'}]});fxBusy=true;render();playFx()}return}let r=e.target.closest('[data-relocate]');if(r&&selected&&typeof selected==='object'){let from=selected.unit,to=1-from;if(you[from]&&!you[to]&&!you[from].attacked&&!(you[from].actionsUsed>0)){you[to]=you[from];you[from]=null;you[to].attacked=true;you[to].actionsUsed=(you[to].actionsUsed||0)+1;you[to].canLevel=false;you[to].canSuper=false;selected={unit:to};pendingMove=null;log(dn(you[to])+'が'+ROW[to]+'へ移動した（このターン攻撃不可）');pushFx({kind:'pop',icon:'🌀',fromSide:'you',fromPos:to,moveName:'移動',hits:[{side:'you',pos:to,label:'移動',color:'#7ee7ef'}]});fxBusy=true;render();playFx()}return}let b=e.target.closest('[data-move]');if(!b||!selected||typeof selected!=='object')return;let m=you[selected.unit];if(!m)return;let mv=m.levels[m.lv].moves[+b.dataset.move];if(mv.range==='どこでも'&&alive(cpu).length===2){pendingMove=+b.dataset.move;render();log('攻撃する相手をタップしてね');return}execMove('you',selected.unit,mv)}));
 $('cpuField').addEventListener('click',e=>onlineAction(()=>{if(pendingMagic){if(turn!=='you'||ended||fxBusy)return;let unit=e.target.closest('[data-unit^="cpu-"]');if(!unit)return;let pos=+unit.dataset.unit.split('-')[1];if(pendingMagic.targets.some(t=>t.side==='cpu'&&t.pos===pos))magicInner(pendingMagic.i,{side:'cpu',pos});else log('そのモンスターは対象じゃないよ。光っているモンスターをタップしてね（キャンセルもできるよ）');return}if(turn!=='you'||ended||fxBusy||pendingMove===null||!selected||typeof selected!=='object')return;let unit=e.target.closest('[data-unit^="cpu-"]');if(!unit)return;let m=you[selected.unit];if(m)execMove('you',selected.unit,m.levels[m.lv].moves[pendingMove],+unit.dataset.unit.split('-')[1])}));
 $('hand').addEventListener('click',e=>{if(spectateMode||fxBusy)return;let el=e.target.closest('[data-card]');if(el)selectCard(+el.dataset.card)});
@@ -1059,6 +1061,70 @@ function bgmSyncVocal(){let want=bgmOn&&bgmCtx&&!document.hidden&&!bgmPaused&&BG
 $('bgmBtn').onclick=()=>{bgmOn=!bgmOn;try{localStorage.setItem('cb-bgm-on',bgmOn?'1':'0')}catch(e){}bgmLabel();if(bgmOn)startBGM();else bgmApplyGain(0.01);bgmSyncSilent();bgmSyncVocal()};
 $('bgmTrackBtn').onclick=()=>{bgmTrack=(bgmTrack+1)%BGM_TRACKS.length;bgmStep=0;try{localStorage.setItem('cb-bgm-track',String(bgmTrack))}catch(e){}bgmLabel();if(bgmOn)startBGM();else if(bgmCtx)bgmSchedule();if(bgmMaster&&bgmCtx&&bgmOn&&!bgmPaused){try{let now=bgmCtx.currentTime;bgmMaster.gain.cancelScheduledValues(now);bgmMaster.gain.setTargetAtTime(0,now,0.015);bgmMaster.gain.setTargetAtTime(1.7,now+0.12,0.03)}catch(e){}}bgmSyncVocal()};
 bgmLabel();
+
+// ===== 効果音 SE (v1.3.1) =====
+// 消したいときは SE_ENABLED を false にするだけ（呼び出し側はそのまま無音になる）。
+// 完全に消す場合はこのブロックと sePlay(...)/seFx(...) の呼び出し、seBtn ボタンを削除。
+const SE_ENABLED=true;
+let seOn=true;try{if(localStorage.getItem('cb-se-on')==='0')seOn=false}catch(e){}
+let seLastAt={};
+function seAllowed(){try{return SE_ENABLED&&seOn&&(typeof bgmOn==='undefined'||bgmOn)&&!document.hidden&&!(typeof bgmPaused!=='undefined'&&bgmPaused)}catch(e){return false}}
+function seAudioCtx(){try{
+ if(typeof bgmCtx!=='undefined'&&bgmCtx)return bgmCtx;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+ bgmCtx=new AC();return bgmCtx}catch(e){return null}}
+function seDest(ctx){try{if(!ctx._seMaster){ctx._seMaster=ctx.createGain();ctx._seMaster.gain.value=0.9;ctx._seMaster.connect(typeof bgmDest==='function'?bgmDest():ctx.destination)}return ctx._seMaster}catch(e){return ctx.destination}}
+function seTone(ctx,f0,f1,t,d,type,g){let o=ctx.createOscillator(),gn=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(gn);gn.connect(seDest(ctx));o.start(t);o.stop(t+d+0.02)}
+let seNoiseBuf=null;
+function seNoise(ctx,t,d,g,fType,f0,f1){if(!seNoiseBuf||seNoiseBuf.sampleRate!==ctx.sampleRate){seNoiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.7,ctx.sampleRate);let ch=seNoiseBuf.getChannelData(0);for(let k=0;k<ch.length;k++)ch[k]=Math.random()*2-1}
+ let src=ctx.createBufferSource();src.buffer=seNoiseBuf;let fl=ctx.createBiquadFilter();fl.type=fType;fl.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)fl.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+d);let gn=ctx.createGain();gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(0.001,t+d);src.connect(fl);fl.connect(gn);gn.connect(seDest(ctx));src.start(t);src.stop(t+d+0.02)}
+function seImpact(ctx,t,g){seNoise(ctx,t,0.13,g||0.28,'lowpass',900,200);seTone(ctx,170,55,t,0.16,'sine',0.32)}
+function seArp(ctx,notes,t,step,d,type,g){notes.forEach((f,i)=>seTone(ctx,f,f,t+i*step,d,type,g))}
+const SE_RECIPES={
+ tap(ctx,t){seTone(ctx,880,660,t,0.07,'square',0.05)},
+ summon(ctx,t){seArp(ctx,[523.25,659.25,783.99,1046.5],t,0.07,0.16,'triangle',0.14);seNoise(ctx,t+0.26,0.16,0.16,'lowpass',700,150);seTone(ctx,196,98,t+0.26,0.18,'sine',0.2)},
+ attack(ctx,t){seNoise(ctx,t,0.2,0.14,'bandpass',500,2600);seImpact(ctx,t+0.19,0.26)},
+ attackFly(ctx,t){seNoise(ctx,t,0.36,0.13,'bandpass',600,3000);seImpact(ctx,t+0.37,0.26)},
+ beam(ctx,t){seTone(ctx,1400,220,t,0.26,'sawtooth',0.1);seImpact(ctx,t+0.17,0.22)},
+ proj(ctx,t){seNoise(ctx,t,0.34,0.12,'bandpass',900,350);seTone(ctx,700,1200,t,0.3,'sine',0.05);seImpact(ctx,t+0.35,0.24)},
+ boom(ctx,t){seNoise(ctx,t,0.65,0.42,'lowpass',3200,90);seTone(ctx,130,34,t,0.65,'sine',0.42)},
+ hit(ctx,t){seImpact(ctx,t,0.24)},
+ ko(ctx,t){seArp(ctx,[659.25,523.25,392,261.63],t,0.09,0.18,'square',0.09);seNoise(ctx,t,0.3,0.14,'lowpass',1000,200)},
+ levelup(ctx,t){seArp(ctx,[659.25,783.99,987.77,1318.5],t,0.08,0.22,'triangle',0.15)},
+ evolve(ctx,t){seTone(ctx,220,880,t,0.45,'sawtooth',0.08);seArp(ctx,[523.25,659.25,783.99,1046.5],t+0.42,0.07,0.2,'triangle',0.15);seNoise(ctx,t+0.55,0.55,0.34,'lowpass',3000,90);seTone(ctx,120,36,t+0.55,0.55,'sine',0.36)},
+ magic(ctx,t){seArp(ctx,[880,1174.66,1567.98],t,0.09,0.28,'sine',0.13)},
+ magicBolt(ctx,t){seNoise(ctx,t,0.32,0.2,'highpass',2500,6000);seTone(ctx,1900,280,t,0.3,'sawtooth',0.09);seImpact(ctx,t+0.3,0.3)},
+ win(ctx,t){seArp(ctx,[523.25,659.25,783.99],t,0.14,0.24,'triangle',0.17);seTone(ctx,1046.5,1046.5,t+0.42,0.65,'triangle',0.2);seTone(ctx,523.25,523.25,t+0.42,0.65,'square',0.06);seTone(ctx,659.25,659.25,t+0.42,0.65,'square',0.05)},
+ lose(ctx,t){seArp(ctx,[392,369.99,349.23,311.13],t,0.24,0.34,'triangle',0.15)}
+};
+function sePlay(name,delay){try{
+ if(delay&&delay>0){setTimeout(()=>sePlay(name),delay*1000);return}
+ if(!seAllowed()||!SE_RECIPES[name])return;
+ const nowMs=Date.now();if(seLastAt[name]&&nowMs-seLastAt[name]<70)return;seLastAt[name]=nowMs;
+ const ctx=seAudioCtx();if(!ctx)return;
+ if(ctx.state!=='running'){try{let pr=ctx.resume();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
+ SE_RECIPES[name](ctx,ctx.currentTime+0.01);
+}catch(e){}}
+function seFx(ev){try{
+ if(!ev)return;
+ const died=(ev.hits||[]).some(h=>h.died);
+ const hitDelay={dash:0.19,fly:0.37,proj:0.35,beam:0.17,boom:0.14,bolt:0.34,pop:0.05}[ev.kind]||0.1;
+ if(ev.kind==='dash')sePlay('attack');
+ else if(ev.kind==='fly')sePlay('attackFly');
+ else if(ev.kind==='beam')sePlay('beam');
+ else if(ev.kind==='proj')sePlay('proj');
+ else if(ev.kind==='boom'){if(ev.moveName!=='進化')sePlay('boom')}
+ else if(ev.kind==='bolt')sePlay('magicBolt');
+ else if(ev.kind==='pop')sePlay('magic');
+ if(died&&ev.moveName!=='進化')sePlay('ko',hitDelay+0.18);
+}catch(e){}}
+function seLabel(){let b=$('seBtn');if(b)b.textContent=seOn?'🔊 SE':'🔇 SE'}
+{let b=$('seBtn');if(b)b.onclick=()=>{seOn=!seOn;try{localStorage.setItem('cb-se-on',seOn?'1':'0')}catch(e){}seLabel();if(seOn)sePlay('tap')};seLabel()}
+document.addEventListener('click',e=>{try{let b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
+ if(['bgmBtn','bgmTrackBtn','seBtn','summonBtn','attackBtn','magicBtn','packBtn'].includes(b.id))return;
+ if(b.closest('[data-move],[data-evolve],[data-levelup]'))return;
+ sePlay('tap')}catch(err){}},{passive:true});
+// ===== 効果音 SE ここまで =====
 {let sel=$('cpuLevel');if(sel){sel.value=cpuLevel;sel.onchange=()=>{cpuLevel=sel.value;localStorage.setItem('cb-cpu-level',cpuLevel);renderCpuCharPreview()}}let pb=$('packBtn');if(pb)pb.onclick=openPack;let md=$('menuDexBtn');if(md)md.onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};let rm=$('resultMenuBtn');if(rm)rm.onclick=()=>{spectateMode=false;$('specBar').classList.add('hidden');resetFx();battleGen++;if(onlineMode)cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()};renderMenuInfo();renderCpuCharPreview();syncOwnedOnlyChecks();['ownedOnlyChk','ownedOnlyMenu'].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{setOwnedOnlyMode(el.checked);if(id==='ownedOnlyChk'&&deckComp)renderDeckEdit(true)}});let pa=$('packArea');if(pa)pa.innerHTML=ownedHtml()}
 $('startBtn').onclick=()=>{startBGM();onlineMode=false;ruleMode='current';askDeckEdit(comp=>init(comp))};
 $('startBtnNew').onclick=()=>{startBGM();onlineMode=false;ruleMode='new';askDeckEdit(comp=>init(comp))};
