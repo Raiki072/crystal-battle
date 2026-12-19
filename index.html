@@ -130,9 +130,15 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 #fieldPanel .monster .name{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;white-space:nowrap}
 #fieldPanel .monster .stats{position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0;white-space:nowrap}
 #fieldPanel .monster.summon3d::after{bottom:14px}
-/* v1.1.7 コンパクト表示の自己点検修正: 台座の赤脈動は名前・攻/HPピルに隠れるため、攻撃対象は名前ピルにも赤枠+発光を出す。召喚リングはピルより手前に描く */
+/* v1.1.8 コンパクト表示の自己点検修正: 台座の赤脈動は名前・攻/HPピルに隠れるため、攻撃対象は名前ピルにも赤枠+発光を出す。召喚リングはピルより手前に描く */
 #fieldPanel .monster.targetable .name{outline:2px solid #ff6e6e;box-shadow:0 0 12px rgba(255,90,90,.85)}
 #fieldPanel .monster.summon3d::after{bottom:6px;z-index:3}
+
+/* v1.1.8 スロット高さをモンスターの高さに合わせる（待機モーションの浮き上がり分も含め見切れ防止） */
+#fieldPanel .slot{height:74px;min-height:74px;max-height:74px;padding:1px;overflow:visible}
+#fieldPanel .monster{height:72px;display:flex;align-items:flex-end;justify-content:center}
+#fieldPanel .monster .cardArt{width:64px;height:64px}
+#fieldPanel .monster .emoji{margin-top:8px}
 </style>
 </head>
 <body>
@@ -170,7 +176,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.7</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.8</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -221,7 +227,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.1.7</p>
+  <p class="small">v1.1.8</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
