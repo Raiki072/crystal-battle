@@ -180,6 +180,22 @@ button[data-deck] img{max-width:100%;height:auto}
 #fieldPanel .monster.enemy{grid-template-columns:160px 58px}
 #fieldPanel .monster.enemy.summon3d::after{left:calc(50% + 86px)}
 }
+
+/* v1.3.0 CPUキャラクター・パックレア演出・所持のみモード */
+.cpuFace{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:19px;vertical-align:-8px;margin-right:6px;border:2px solid #ffd36a;background:#3a2c5e}
+#cpuSpeech{margin:6px 0 2px;padding:8px 12px;background:#fff8e6;color:#333;border-radius:14px;font-weight:800;font-size:14px;position:relative;box-shadow:0 3px 10px #0007}
+#cpuSpeech:after{content:'';position:absolute;left:34px;top:-7px;border:8px solid transparent;border-top:0;border-bottom-color:#fff8e6}
+.cpuCharPreview{display:flex;align-items:center;gap:10px;background:#1d2c47;border-radius:12px;padding:8px 12px;margin:4px 0 8px;text-align:left}
+.cpuCharPreview.cpuFace{width:44px;height:44px;font-size:28px;flex:none}
+.packCard{animation:packReveal.55s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes packReveal{0%{transform:rotateY(90deg) scale(.6);opacity:0}100%{transform:rotateY(0) scale(1);opacity:1}}
+.packCard.packRare{background:linear-gradient(155deg,#fff3b0,#f4bd4c);box-shadow:0 0 18px 4px rgba(255,211,106,.85);animation:packReveal.55s cubic-bezier(.2,1.6,.4,1) backwards,rareGlow.8s ease-in-out infinite alternate}
+.packCard.packSuperRare{background:linear-gradient(155deg,#ffe3f3,#b8f1ff 45%,#fff3b0);box-shadow:0 0 26px 8px rgba(255,143,179,.95);animation:packReveal .7s cubic-bezier(.2,1.6,.4,1) backwards,superGlow.55s ease-in-out infinite alternate}
+@keyframes rareGlow{from{filter:brightness(1)}to{filter:brightness(1.18)}}
+@keyframes superGlow{from{filter:brightness(1) saturate(1.2);transform:scale(1)}to{filter:brightness(1.25) saturate(1.6);transform:scale(1.05)}}
+.packRareLabel{color:#b3005e;font-size:13px}
+.ownedOnlyRow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:8px 0;text-align:left}
+.ownedOnlyRow input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -192,7 +208,7 @@ button[data-deck] img{max-width:100%;height:auto}
     <div class="stones">◆ <span id="youStone">3</span></div>
   </div>
   <section class="panel" id="fieldPanel">
-    <p class="section-title" id="oppFieldTitle">CPU FIELD</p><div class="lanes" id="cpuField"></div>
+    <div id="cpuSpeech" class="hidden"></div><p class="section-title" id="oppFieldTitle">CPU FIELD</p><div class="lanes" id="cpuField"></div>
     <div style="height:6px"></div>
     <p class="section-title" id="youFieldTitle">YOUR FIELD</p><div id="emptyFieldMsg" class="emptyFieldMsg hidden">⚠️ モンスターが設定されていません、セットしてください</div><div class="lanes" id="youField"></div>
   </section>
@@ -213,12 +229,12 @@ button[data-deck] img{max-width:100%;height:auto}
       <button class="secondary" id="bgmBtn">🔊 BGM</button>
       <button class="secondary" id="bgmTrackBtn">🎵 疾走バトル</button>
     </div>
-    <p class="small" style="margin:10px 0 0">デッキはランダムで前衛5枚＋後衛5枚が選ばれ、開始前に編集できる（編集時はモンスター10枚の前衛・後衛内訳自由、同じキャラ2枚まで）。手札はモンスター3枚＋マジック4枚枠で、進化元と紐づくスーパーが入る場合はマジック3枚＋スーパー1枚。スーパーは直接召喚できず、進化元がLv2で敵を倒したターンに◆1で進化する（敵モンスターは全部倒れる）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。攻撃は相手の前衛を優先します。空きがあれば前衛・後衛へ移動でき（移動したモンスターはそのターン攻撃不可）、両方埋まっていれば前衛と後衛の入れ替えもできます（入れ替えた2匹ともそのターン行動不可。どちらかが行動済みの場合は入れ替え・移動できません）。マジックは対象が複数いれば、光っているモンスターをタップして対象を選べます（キャンセルも可能）。対戦中は「🏳️ 投了」ボタンで投了でき、敗北として戦績に記録されます（オンラインでは相手の勝利になります）。</p>
+    <p class="small" style="margin:10px 0 0">デッキはランダムで前衛5枚＋後衛5枚が選ばれ、開始前に編集できる（編集時はモンスター10枚の前衛・後衛内訳自由、同じキャラ2枚まで）。手札はモンスター3枚＋マジック4枚枠で、進化元と紐づくスーパーが入る場合はマジック3枚＋スーパー1枚。スーパーは直接召喚できず、進化元がLv2で敵を倒したターンに◆1で進化する（敵モンスターは全部倒れる）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。攻撃は相手の前衛を優先します。空きがあれば前衛・後衛へ移動でき（移動したモンスターはそのターン攻撃不可）、両方埋まっていれば前衛と後衛の入れ替えもできます（入れ替えた2匹ともそのターン行動不可。どちらかが行動済みの場合は入れ替え・移動できません）。マジックは対象が複数いれば、光っているモンスターをタップして対象を選べます（キャンセルも可能）。荒牛バイソンロードの「猛牛ホーン」を受けたモンスターは、次の攻撃1回だけパワーが1上がります。デッキ編集では「所持カードだけ」に切り替えると、パックで集めたカードだけで編集できます。対戦中は「🏳️ 投了」ボタンで投了でき、敗北として戦績に記録されます（オンラインでは相手の勝利になります）。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.2.11</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.0</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -234,7 +250,7 @@ button[data-deck] img{max-width:100%;height:auto}
       <option value="normal" selected>普通</option>
       <option value="strong">強い</option>
     </select>
-    <button id="startBtn">オリジナルで対戦</button>
+    <div class="cpuCharPreview" id="cpuCharPreview"></div><button id="startBtn">オリジナルで対戦</button>
     <button class="secondary" id="startBtnNew">スピードバトル（DS本家）で対戦（◆増加なし・召喚◆不要）</button>
     <p class="small" style="margin:8px 0 0">オリジナル：◆は毎ターン+1、倒れたモンスターの召喚◆とレベルアップ◆は戻る。スーパーは進化元がLv2で敵を倒したターンだけ◆1で進化でき、敵は全部倒れる。<br>スピードバトル（DS本家）：ダイヤ上限1から、自分のモンスターが倒されるたび上限+1（最大6）。使ったダイヤは自分のターン開始時に上限まで回復。相手の上限が6で勝利。</p>
   </div>
@@ -267,13 +283,13 @@ button[data-deck] img{max-width:100%;height:auto}
       <button id="packBtn">パック開封（100コイン）</button>
       <button class="secondary" id="menuDexBtn">📖 図鑑</button>
     </div>
-    <div id="packArea"></div>
+    <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.2.11</p>
+  <p class="small">v1.3.0</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
-  <p id="deckEditMsg"></p>
+  <p id="deckEditMsg"></p><label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyChk"> 所持カードだけで編集（未所持は候補に出ない）</label>
   <div id="deckEditList"></div>
   <div id="deckEditPool"></div>
   <div class="actions" style="margin-top:14px">
@@ -315,7 +331,46 @@ function canPlace(c,pos){return true}
 function setLevel(m,lv){lv=Math.max(0,Math.min(m.levels.length-1,lv));let diff=m.levels[lv].hp-m.levels[m.lv].hp;m.lv=lv;m.maxHp=m.levels[lv].hp;m.hp=Math.max(1,Math.min(m.maxHp,m.hp+diff));m.atk=m.levels[lv].atk;m.powerDown=false}
 function draw(side){let d=side==='you'?youDeck:cpuDeck,h=side==='you'?hand:cpuHand;if(d.length&&h.filter(c=>c.type==='monster').length<4)h.push(d.pop())}
 let ruleMode='current',youMax=1,cpuMax=1,battleGen=0;
-function init(comp){spectateMode=false;$('log').innerHTML='';$('specBar').classList.add('hidden');$('oppName').textContent='CPU';$('oppFieldTitle').textContent='CPU FIELD';$('youFieldTitle').textContent='YOUR FIELD';$('handTitle').textContent='YOUR HAND';$('againBtn').textContent='もう一度遊ぶ';resetFx();battleGen++;let gen=battleGen;you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=comp?shuf([...comp.front,...comp.back]):deck();cpuDeck=deck();youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;pendingMove=null;pendingMagic=null;turn='you';ended=false;usedMagic=false;resultRecorded=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}if(comp)hand.push(...comp.magic);else{let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys)}let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);$('roundLabel').textContent=ruleMode==='new'?'スピードバトル':'オリジナル';$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');let first=Math.random()<0.5;turn=first?'you':'cpu';render();showBanner(first?'あなたが先行！':'CPUが先行！');if(first){log('対戦開始！あなたが先行。モンスターを召喚しよう。')}else{log('対戦開始！CPUが先行。');setTimeout(()=>{if(gen===battleGen&&!ended)cpuTurn()},1200)}}
+
+// ===== CPUキャラクター（難易度別） =====
+const CPU_CHARS={
+weak:{face:'🐥',name:'ひよこ騎士ピヨ',title:'見習い騎士',color:'#8a6d1f',
+start:['よ、よろしくね！ぼく、まだ修行中なんだ…！','がんばるぞー！えいえいおー！'],
+kill:['やった！ぼくでも倒せた！','えへへ、偶然じゃないよ！'],
+hurt:['ひええ…！ぼくの仲間が…！','うう、まだ負けないもん！'],
+win:['か、勝てた…！？やったー！！'],lose:['負けちゃった…でも楽しかった！また戦おうね！']},
+normal:{face:'🦊',name:'狐策士コン',title:'読み合いの策士',color:'#7a3b12',
+start:['ふふ、君の手の内、読ませてもらうよ。','さて、どんな一手を見せてくれるかな？'],
+kill:['読み通り。そこが君の隙だね。','ふふ、計算通りさ。'],
+hurt:['おっと…やるじゃないか。','なるほど、その手があったか。'],
+win:['ふふ、策に溺れたね。また挑んでおいで。'],lose:['完敗だ。君の読み、見事だったよ。']},
+strong:{face:'🐲',name:'黒竜将軍ガルム',title:'無敗の将軍',color:'#2c2c54',
+start:['我が前に立つか。覚悟はできているな？','全力で来い。手加減はせん。'],
+kill:['脆い。次の獲物を出せ。','我が軍の進撃は止まらん。'],
+hurt:['ほう…少しは楽しませてくれるな。','その一撃、認めてやろう。'],
+win:['当然の結果だ。修行を積んで出直して来い。'],lose:['まさか我が敗れるとは…！見事だ、若き勇者よ。']}
+};
+function cpuChar(){return CPU_CHARS[cpuLevel]||CPU_CHARS.normal}
+let cpuSpeechTimer=null;
+function showCpuSpeech(kind){
+if(onlineMode||spectateMode)return;
+const ch=cpuChar(),lines=ch[kind];if(!lines||!lines.length)return;
+const el=$('cpuSpeech');if(!el)return;
+el.textContent=ch.face+' '+ch.name+'「'+lines[Math.floor(Math.random()*lines.length)]+'」';
+el.classList.remove('hidden');
+if(cpuSpeechTimer)clearTimeout(cpuSpeechTimer);
+cpuSpeechTimer=setTimeout(()=>el.classList.add('hidden'),3600);
+}
+function hideCpuSpeech(){const el=$('cpuSpeech');if(el)el.classList.add('hidden');if(cpuSpeechTimer)clearTimeout(cpuSpeechTimer)}
+function renderCpuCharPreview(){
+const el=$('cpuCharPreview');if(!el)return;const ch=cpuChar();
+el.innerHTML=`<span class="cpuFace" style="background:${ch.color}">${ch.face}</span><div><b>${ch.name}</b><div class="small">${ch.title}／「${ch.start[0]}」</div></div>`;
+}
+function ownedOnlyMode(){try{return localStorage.getItem('cb-owned-only')==='1'}catch(e){return false}}
+function setOwnedOnlyMode(on){try{localStorage.setItem('cb-owned-only',on?'1':'0')}catch(e){}syncOwnedOnlyChecks()}
+function syncOwnedOnlyChecks(){const on=ownedOnlyMode();['ownedOnlyChk','ownedOnlyMenu'].forEach(id=>{const el=$(id);if(el)el.checked=on})}
+function ownedCount(no){return loadCollection()[no]||0}
+function init(comp){{const ch=cpuChar();$('oppName').innerHTML=`<span class="cpuFace" style="background:${ch.color}">${ch.face}</span>${ch.name}`}$('oppFieldTitle').textContent='CPU FIELD';hideCpuSpeech();showCpuSpeech('start');$('youFieldTitle').textContent='YOUR FIELD';$('handTitle').textContent='YOUR HAND';$('againBtn').textContent='もう一度遊ぶ';resetFx();battleGen++;let gen=battleGen;you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=comp?shuf([...comp.front,...comp.back]):deck();cpuDeck=deck();youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;selected=null;pendingMove=null;pendingMagic=null;turn='you';ended=false;usedMagic=false;resultRecorded=false;for(let i=0;i<3;i++){draw('you');draw('cpu')}if(comp)hand.push(...comp.magic);else{let ys=superFor([...youDeck,...hand]);hand.push(...magicSet(ys?3:4));if(ys)hand.push(ys)}let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);$('roundLabel').textContent=ruleMode==='new'?'スピードバトル':'オリジナル';$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');let first=Math.random()<0.5;turn=first?'you':'cpu';render();showBanner(first?'あなたが先行！':'CPUが先行！');if(first){log('対戦開始！あなたが先行。モンスターを召喚しよう。')}else{log('対戦開始！CPUが先行。');setTimeout(()=>{if(gen===battleGen&&!ended)cpuTurn()},1200)}}
 function showBanner(t){let b=$('turnBanner');$('turnBannerText').textContent=t;b.classList.remove('hidden');setTimeout(()=>b.classList.add('hidden'),1400)}
 // ===== デッキ編集 =====
 // まずランダムでデッキ（前衛5+後衛5+マジック枠4）を決め、編集するか確認する。編集時のみモンスター10枚の前衛/後衛内訳は自由、同じキャラは2枚まで。
@@ -323,10 +378,10 @@ let deckComp=null,deckEditCb=null,deckEditSel=null,deckEditNote='';
 function genDeckComp(){const front=shuf(cardDefs.filter(c=>c.cat==='前衛')).slice(0,5);const back=shuf(cardDefs.filter(c=>c.cat==='後衛')).slice(0,5);const sup=superFor([...front,...back]);const magic=magicSet(sup?3:4);if(sup)magic.push(sup);return{front,back,magic}}
 function askDeckEdit(cb){resetFx();deckComp=genDeckComp();deckEditCb=cb;deckEditSel=null;deckEditNote='';renderDeckEdit(false);$('deckEditOverlay').classList.remove('hidden')}
 function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div></button>`}
-function renderDeckEdit(editing){
+function renderDeckEdit(editing){syncOwnedOnlyChecks();
  $('deckEditTitle').textContent=editing?'デッキ編集':'デッキが決まりました';
  const fc=[...deckComp.front,...deckComp.back].filter(c=>c.cat==='前衛').length,bc=10-fc;
- $('deckEditMsg').textContent=editing?('差し替えたいカードをタップして、下の候補から選んでね。モンスター10枚は前衛・後衛の内訳自由（現在 前衛'+fc+'枚・後衛'+bc+'枚）、同じキャラは2枚まで。マジック枠4（スーパーは進化元と紐づく1枚まで）。'+deckEditNote):'ランダムでデッキを選びました。デッキを編集しますか？';
+ $('deckEditMsg').textContent=editing?('差し替えたいカードをタップして、下の候補から選んでね。モンスター10枚は前衛・後衛の内訳自由（現在 前衛'+fc+'枚・後衛'+bc+'枚）、同じキャラは2枚まで。マジック枠4（スーパーは進化元と紐づく1枚まで）。'+(ownedOnlyMode()?'（所持カードだけモード）':'')+deckEditNote):'ランダムでデッキを選びました。デッキを編集しますか？';
  const sec=(title,group,arr)=>`<p class="small" style="text-align:left;margin:10px 0 4px">${title}</p><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${arr.map((c,i)=>deckCardBtn(c,group,i,deckEditSel&&deckEditSel.group===group&&deckEditSel.i===i)).join('')}</div>`;
  if(editing){
   const monBtns=[...deckComp.front.map((c,i)=>deckCardBtn(c,'front',i,deckEditSel&&deckEditSel.group==='front'&&deckEditSel.i===i)),...deckComp.back.map((c,i)=>deckCardBtn(c,'back',i,deckEditSel&&deckEditSel.group==='back'&&deckEditSel.i===i))].join('');
@@ -345,13 +400,13 @@ function deckPoolFor(group){
   const counts={};
   [...deckComp.front,...deckComp.back].forEach(c=>counts[c.no]=(counts[c.no]||0)+1);
   if(selNo!=null)counts[selNo]--;
-  return cardDefs.filter(c=>c.type==='monster'&&c.cat!=='スーパー'&&(counts[c.no]||0)<2);
+  return cardDefs.filter(c=>c.type==='monster'&&c.cat!=='スーパー'&&(counts[c.no]||0)<2&&(!ownedOnlyMode()||(counts[c.no]||0)<Math.min(2,ownedCount(c.no))));
  }
  const used=new Set(deckComp.magic.map(c=>c.no));
  if(deckEditSel&&deckEditSel.group==='magic')used.delete(selNo);
  const hasSuper=deckComp.magic.some((c,i)=>c.cat==='スーパー'&&!(deckEditSel&&deckEditSel.group==='magic'&&deckEditSel.i===i));
  const bases=new Set([...deckComp.front,...deckComp.back].map(c=>BASE2SUPER[c.name]).filter(Boolean));
- return cardDefs.filter(c=>!used.has(c.no)&&(c.type==='magic'||(!hasSuper&&c.cat==='スーパー'&&bases.has(c.name))));
+ return cardDefs.filter(c=>!used.has(c.no)&&(!ownedOnlyMode()||ownedCount(c.no)>0)&&(c.type==='magic'||(!hasSuper&&c.cat==='スーパー'&&bases.has(c.name))));
 }
 function renderDeckPool(editing){
  const el=$('deckEditPool');
@@ -371,7 +426,7 @@ function fixDeckSuper(){
   return c});
 }
 function swapDeckCard(no){
- const c=cardDefs.find(x=>x.no===no);if(!c||!deckEditSel)return;
+ const c=cardDefs.find(x=>x.no===no);if(!c||!deckEditSel)return;if(ownedOnlyMode()&&ownedCount(c.no)<=0){deckEditNote=' 未所持のカードは選べません。';renderDeckEdit(true);return}
  if(deckEditSel.group==='magic'){if(c.type==='monster'&&c.cat!=='スーパー')return}
  else{
   if(c.type!=='monster'||c.cat==='スーパー')return;
@@ -383,7 +438,25 @@ function swapDeckCard(no){
  fixDeckSuper();
  renderDeckEdit(true);
 }
-function sanitizeDeckComp(){const counts={};['front','back'].forEach(g=>{deckComp[g]=deckComp[g].map(c=>{if(c.type==='monster'&&c.cat!=='スーパー'&&(counts[c.no]||0)<2){counts[c.no]=(counts[c.no]||0)+1;return c}const cand=shuf(cardDefs.filter(x=>x.type==='monster'&&x.cat!=='スーパー'&&(counts[x.no]||0)<2));const r=cand[0];counts[r.no]=(counts[r.no]||0)+1;return r})});fixDeckSuper();let supSeen=false;deckComp.magic=deckComp.magic.map(c=>{if(c.cat==='スーパー'){if(supSeen){const used=new Set([...deckComp.front,...deckComp.back,...deckComp.magic].map(x=>x.no));const cand=cardDefs.filter(x=>x.type==='magic'&&!used.has(x.no));if(cand.length)return cand[Math.floor(Math.random()*cand.length)]}supSeen=true}return c})}
+function sanitizeDeckComp(){
+if(ownedOnlyMode()){
+const col=loadCollection(),usedCnt={};
+const takeOwned=(pred,limit)=>{const cand=shuf(cardDefs.filter(x=>pred(x)&&(usedCnt[x.no]||0)<Math.min(limit,col[x.no]||0)));if(!cand.length)return null;usedCnt[cand[0].no]=(usedCnt[cand[0].no]||0)+1;return cand[0]};
+['front','back'].forEach(g=>{deckComp[g]=deckComp[g].map(c=>{
+if(c.type==='monster'&&c.cat!=='スーパー'&&(usedCnt[c.no]||0)<Math.min(2,col[c.no]||0)){usedCnt[c.no]=(usedCnt[c.no]||0)+1;return c}
+return takeOwned(x=>x.type==='monster'&&x.cat!=='スーパー',2)||c})});
+const bases0=new Set([...deckComp.front,...deckComp.back].map(c=>BASE2SUPER[c.name]).filter(Boolean));
+let supUsed=false;
+deckComp.magic=deckComp.magic.map(c=>{
+const okMagic=c.type==='magic'&&(col[c.no]||0)>0&&!(usedCnt['m'+c.no]);
+const okSuper=c.cat==='スーパー'&&bases0.has(c.name)&&(col[c.no]||0)>0&&!supUsed;
+if(okMagic){usedCnt['m'+c.no]=1;return c}
+if(okSuper){supUsed=true;return c}
+const cand=shuf(cardDefs.filter(x=>x.type==='magic'&&(col[x.no]||0)>0&&!usedCnt['m'+x.no]));
+if(cand.length){usedCnt['m'+cand[0].no]=1;return cand[0]}
+return c});
+}
+const counts={};['front','back'].forEach(g=>{deckComp[g]=deckComp[g].map(c=>{if(c.type==='monster'&&c.cat!=='スーパー'&&(counts[c.no]||0)<2){counts[c.no]=(counts[c.no]||0)+1;return c}const cand=shuf(cardDefs.filter(x=>x.type==='monster'&&x.cat!=='スーパー'&&(counts[x.no]||0)<2));const r=cand[0];counts[r.no]=(counts[r.no]||0)+1;return r})});fixDeckSuper();let supSeen=false;deckComp.magic=deckComp.magic.map(c=>{if(c.cat==='スーパー'){if(supSeen){const used=new Set([...deckComp.front,...deckComp.back,...deckComp.magic].map(x=>x.no));const cand=cardDefs.filter(x=>x.type==='magic'&&!used.has(x.no));if(cand.length)return cand[Math.floor(Math.random()*cand.length)]}supSeen=true}return c})}
 function finishDeckEdit(){sanitizeDeckComp();$('deckEditOverlay').classList.add('hidden');const cb=deckEditCb,comp=deckComp;deckEditCb=null;if(cb)cb(comp)}
 $('deckEditYes').onclick=()=>renderDeckEdit(true);
 $('deckEditNo').onclick=finishDeckEdit;
@@ -515,7 +588,7 @@ function render(){
  $('emptyFieldMsg').classList.toggle('hidden',!(!spectateMode&&turn==='you'&&!ended&&!you[0]&&!you[1]));
  $('hand').innerHTML=hand.map((c,i)=>`<div class="card ${c.type==='magic'?'magic':''} ${selected===i?'selected':''}" data-card="${i}"><div class="emoji"><img class="cardArt" src="${ART[c.no]}" alt=""></div><div class="name">${dn(c)}</div><div class="desc">${c.type==='monster'?`${c.cat} · 攻 ${c.atk} / HP ${c.hp} · ${ruleMode==='new'?'召喚◆不要':'◆'+c.cost}`:`◆${c.cost} · ${c.desc}`}</div></div>`).join('')||'<div class="small">手札がありません</div>';
  const selUnit=(selected&&typeof selected==='object'&&'unit'in selected)?you[selected.unit]:null;
- $('moveArea').innerHTML=(!spectateMode&&turn==='you'&&pendingMagic)?('<div class="small">'+dn(hand[pendingMagic.i])+'の対象をタップしてね（光っているモンスター）</div><button class="secondary" data-cancelmagic="1">対象選択をキャンセル</button>'):(!spectateMode&&turn==='you'&&selUnit)?(selUnit.attacked?'':selUnit.levels[selUnit.lv].moves.map((mv,mi)=>{let ts=moveTargets(selected.unit,mv,cpu);let dis=fxBusy||youStone<mv.cost||!ts.length;return `<button class="secondary" data-move="${mi}" ${dis?'disabled':''}>${dmn(mv.name)} 威力${Math.max(0,mv.power-(selUnit.powerDown?1:0))}${mv.cost?' ◆'+mv.cost:''}${mv.range?' 【'+mv.range+'】':''}${(mv.name==='自爆'||mv.name==='大爆発')?'（自分も同ダメージ）':''}${!ts.length?'（届かない）':''}</button>`}).join('')+(!you[1-selected.unit]?`<button class="secondary" data-relocate="1" ${fxBusy||selUnit.actionsUsed>0?'disabled':''}>${ROW[1-selected.unit]}へ移動（移動後は攻撃不可）${selUnit.actionsUsed>0?'（行動済みのため不可）':''}</button>`:`<button class="secondary" data-swaprows="1" ${fxBusy||you[0].attacked||you[1].attacked||you[0].actionsUsed>0||you[1].actionsUsed>0?'disabled':''}>前衛と後衛を入れ替え（2匹ともこのターン行動不可）${you[0].attacked||you[1].attacked||you[0].actionsUsed>0||you[1].actionsUsed>0?'（行動済みのため不可）':''}</button>`)+(pendingMove!==null?'<div class="small">攻撃する相手をタップしてね</div>':''))+((selUnit.canSuper&&selUnit.lv>=1&&hand.some(c=>c.cat==='スーパー'&&BASE2SUPER[selUnit.name]===c.name))?`<button data-evolve="1" ${fxBusy||youStone<1?'disabled':''}>進化 ◆1（${dnByName(BASE2SUPER[selUnit.name])}）</button>`:'')+(selUnit.canLevel&&selUnit.lv<selUnit.levels.length-1?`<button data-levelup="1" ${fxBusy||youStone<1?'disabled':''}>レベルアップ ◆1（Lv${selUnit.lv+1}→${selUnit.lv+2}・HP全回復）</button>`:''):'';
+ $('moveArea').innerHTML=(!spectateMode&&turn==='you'&&pendingMagic)?('<div class="small">'+dn(hand[pendingMagic.i])+'の対象をタップしてね（光っているモンスター）</div><button class="secondary" data-cancelmagic="1">対象選択をキャンセル</button>'):(!spectateMode&&turn==='you'&&selUnit)?(selUnit.attacked?'':selUnit.levels[selUnit.lv].moves.map((mv,mi)=>{let ts=moveTargets(selected.unit,mv,cpu);let dis=fxBusy||youStone<mv.cost||!ts.length;return `<button class="secondary" data-move="${mi}" ${dis?'disabled':''}>${dmn(mv.name)} 威力${Math.max(0,mv.power-(selUnit.powerDown?1:0)+(selUnit.powerUp?1:0))}${selUnit.powerUp?'⬆':''}${mv.cost?' ◆'+mv.cost:''}${mv.range?' 【'+mv.range+'】':''}${(mv.name==='自爆'||mv.name==='大爆発')?'（自分も同ダメージ）':''}${!ts.length?'（届かない）':''}</button>`}).join('')+(!you[1-selected.unit]?`<button class="secondary" data-relocate="1" ${fxBusy||selUnit.actionsUsed>0?'disabled':''}>${ROW[1-selected.unit]}へ移動（移動後は攻撃不可）${selUnit.actionsUsed>0?'（行動済みのため不可）':''}</button>`:`<button class="secondary" data-swaprows="1" ${fxBusy||you[0].attacked||you[1].attacked||you[0].actionsUsed>0||you[1].actionsUsed>0?'disabled':''}>前衛と後衛を入れ替え（2匹ともこのターン行動不可）${you[0].attacked||you[1].attacked||you[0].actionsUsed>0||you[1].actionsUsed>0?'（行動済みのため不可）':''}</button>`)+(pendingMove!==null?'<div class="small">攻撃する相手をタップしてね</div>':''))+((selUnit.canSuper&&selUnit.lv>=1&&hand.some(c=>c.cat==='スーパー'&&BASE2SUPER[selUnit.name]===c.name))?`<button data-evolve="1" ${fxBusy||youStone<1?'disabled':''}>進化 ◆1（${dnByName(BASE2SUPER[selUnit.name])}）</button>`:'')+(selUnit.canLevel&&selUnit.lv<selUnit.levels.length-1?`<button data-levelup="1" ${fxBusy||youStone<1?'disabled':''}>レベルアップ ◆1（Lv${selUnit.lv+1}→${selUnit.lv+2}・HP全回復）</button>`:''):'';
  $('turnLabel').textContent=spectateMode?(turn==='you'?'👀 AI1のターン':'👀 AI2のターン'):(turn==='you'?'あなたのターン':(onlineMode?'相手のターン':'CPUのターン'));
  const c=selected===null?null:hand[selected];
  $('summonBtn').disabled=spectateMode||fxBusy||turn!=='you'||!c||c.type!=='monster'||c.cat==='スーパー'||(ruleMode!=='new'&&youStone<c.cost)||![0,1].some(p=>!you[p]&&canPlace(c,p));
@@ -530,7 +603,7 @@ let prevUnits={you:{},cpu:{}},summonFxAt={};
 // 再描画でDOMが作り直されても、開始時刻から負のanimation-delayで途中から再開する。
 function applySummonFx(){const now=Date.now();[['you',you],['cpu',cpu]].forEach(([side,field])=>{const prev=prevUnits[side],cur={};field.forEach((m,i)=>{if(!m)return;const key=m.uid||('no'+m.no);cur[key]=m.lv;if(!(key in prev)||m.lv>prev[key])summonFxAt[side+':'+key]=now;const t=summonFxAt[side+':'+key];if(t&&now-t<900){const el=document.querySelector(`[data-unit="${side}-${i}"] .monster`);if(el){el.classList.add('summon3d');el.style.animationDelay='-'+(now-t)+'ms'}}});prevUnits[side]=cur});for(const k in summonFxAt)if(now-summonFxAt[k]>=900)delete summonFxAt[k]}
 function cancelSummonFx(mon){if(!mon)return -1;const _had=mon.classList.contains('summon3d');const _elapsed=_had?Math.max(0,-(parseFloat(mon.style.animationDelay)||0)):-1;mon.classList.remove('summon3d');mon.style.animationDelay='';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)delete summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]}return _elapsed} function resumeSummonFx(mon,elapsed,delay){if(!mon||elapsed<0||elapsed>500)return;setTimeout(()=>{if(!document.contains(mon))return;mon.classList.remove('summon3d');void mon.offsetWidth;mon.classList.add('summon3d');mon.style.animationDelay='0ms';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]=Date.now()}},delay)}
-function monsterHTML(m,i,side){const sel=side==='you'&&selected&&typeof selected==='object'&&selected.unit===i;const tgt=(side==='cpu'&&pendingMove!==null)||(pendingMagic&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i));const tgtAlly=!!(pendingMagic&&side==='you'&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i));const idleDelay=-((Date.now()/1000)%2.6);return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}${sel?' selectedUnit':''}${tgt?' targetable':''}${tgtAlly?' targetable-ally':''}" ><div class="emoji"><img class="cardArt" style="animation-delay:${idleDelay.toFixed(2)}s" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}${m.powerDown?'　<span style="color:#b388ff">⬇弱体</span>':''}</div></div></div>`}
+function monsterHTML(m,i,side){const sel=side==='you'&&selected&&typeof selected==='object'&&selected.unit===i;const tgt=(side==='cpu'&&pendingMove!==null)||(pendingMagic&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i));const tgtAlly=!!(pendingMagic&&side==='you'&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i));const idleDelay=-((Date.now()/1000)%2.6);return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}${sel?' selectedUnit':''}${tgt?' targetable':''}${tgtAlly?' targetable-ally':''}" ><div class="emoji"><img class="cardArt" style="animation-delay:${idleDelay.toFixed(2)}s" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}${m.powerDown?'　<span style="color:#b388ff">⬇弱体</span>':''}${m.powerUp?'　<span style="color:#ffb74d">⬆パワー+1</span>':''}</div></div></div>`}
 function selectCard(i){if(pendingMagic&&i!==pendingMagic.i)pendingMagic=null;selected=i;render()}
 function summon(i,pos){return onlineAction(()=>summonInner(i,pos))}
 function summonInner(i,pos){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];if(!c||c.type!=='monster'||(ruleMode!=='new'&&youStone<c.cost))return;if(c.cat==='スーパー'){log('スーパーは直接召喚できない。進化元がLv2で敵を倒したターンに進化ボタンで進化してね！');return}if(pos===undefined)pos=canPlace(c,0)&&!you[0]?0:1;if(you[pos]){log(ROW[pos]+'は埋まっている！');return}if(!canPlace(c,pos)){log(dn(c)+'は'+c.cat+'なので'+ROW[pos]+'には置けない！');return}if(ruleMode!=='new')youStone-=c.cost;you[pos]=clone(c);hand.splice(i,1);selected=null;log(`${dn(c)}を${ROW[pos]}に召喚！`);checkWin();render()}
@@ -556,8 +629,9 @@ function execMoveInner(side,apos,move,chosenPos){
  else{if(cpuStone<move.cost)return false;cpuStone-=move.cost}
  m.attacked=true;
  const fxk=fxKind(move,m);currentFx={kind:fxk.kind,icon:fxk.icon,color:fxk.color,fromSide:side,fromPos:apos,moveName:move.name,selfBoom:(move.name==='自爆'||move.name==='大爆発'),hits:[]};log((spectateMode?(side==='you'?'AI1の':'AI2の'):(side==='cpu'?'CPUの':''))+dn(m)+'の'+dmn(move.name)+'！');
- targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power-(m.powerDown?1:0));log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(before>0&&target.hp<=0&&atkField[apos]===m){if(m.lv<m.levels.length-1)m.canLevel=true;if(m.lv>=1&&BASE2SUPER[m.name])m.canSuper=true}}});
- if(move.name==='自爆'||move.name==='大爆発'){let selfPw=Math.max(0,move.power-(m.powerDown?1:0));m.hp-=selfPw;if(currentFx)currentFx.hits.push({side:side,pos:apos,amount:selfPw,died:m.hp<=0});log(dn(m)+'は爆発の反動で自分も'+selfPw+'ダメージ！');if(m.hp<=0){atkField[apos]=null;m.canLevel=false;m.canSuper=false;if(ruleMode!=='new'){if(side==='you')youStone=Math.min(100,youStone+(m.cost||0)+(m.invested||0));else cpuStone=Math.min(100,cpuStone+(m.cost||0)+(m.invested||0))}log(dn(m)+'は爆発して倒れた！'+(ruleMode!=='new'&&((m.cost||0)+(m.invested||0))?' ◆'+((m.cost||0)+(m.invested||0))+'が戻った':''))}}
+ const hadPowerUp=!!m.powerUp;targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power-(m.powerDown?1:0)+(hadPowerUp?1:0));log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+(hadPowerUp?'（パワーアップ中+1）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m){if(m.lv<m.levels.length-1)m.canLevel=true;if(m.lv>=1&&BASE2SUPER[m.name])m.canSuper=true}}});
+ if(hadPowerUp)m.powerUp=false;
+ if(move.name==='自爆'||move.name==='大爆発'){let selfPw=Math.max(0,move.power-(m.powerDown?1:0)+(hadPowerUp?1:0));m.hp-=selfPw;if(currentFx)currentFx.hits.push({side:side,pos:apos,amount:selfPw,died:m.hp<=0});log(dn(m)+'は爆発の反動で自分も'+selfPw+'ダメージ！');if(m.hp<=0){atkField[apos]=null;m.canLevel=false;m.canSuper=false;if(ruleMode!=='new'){if(side==='you')youStone=Math.min(100,youStone+(m.cost||0)+(m.invested||0));else cpuStone=Math.min(100,cpuStone+(m.cost||0)+(m.invested||0))}log(dn(m)+'は爆発して倒れた！'+(ruleMode!=='new'&&((m.cost||0)+(m.invested||0))?' ◆'+((m.cost||0)+(m.invested||0))+'が戻った':''))}}
  let cpuWipeFx=null;
  if((side==='cpu'||spectateMode)&&atkField[apos]===m&&m.canSuper&&m.lv>=1&&(side==='you'?youStone:cpuStone)>=1){let atkHand=side==='you'?hand:cpuHand;let hi=atkHand.findIndex(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name);if(hi>=0){if(side==='you')youStone--;else cpuStone--;let sup=clone(atkHand[hi]);atkHand.splice(hi,1);sup.invested=(m.invested||0)+1;sup.cost=m.cost;sup.attacked=true;sup.actionsUsed=(m.actionsUsed||0)+1;atkField[apos]=sup;log((spectateMode?(side==='you'?'AI1の':'AI2の'):'CPUの')+dn(m)+'は'+dn(sup)+'に進化した！');let wipeHits=[];defField.forEach((em,p)=>{if(em){wipeHits.push({side:side==='you'?'cpu':'you',pos:p,amount:null,died:true});log('スーパー召喚で'+dn(em)+'は倒れた！');if(ruleMode==='new'){if(side==='you')cpuMax=Math.min(6,cpuMax+1);else youMax=Math.min(6,youMax+1)}else if(side==='you')cpuStone=Math.min(100,cpuStone+(em.cost||0)+(em.invested||0));else youStone=Math.min(100,youStone+(em.cost||0)+(em.invested||0));defField[p]=null;if(side==='you')youKills++;else cpuKills++}});if(wipeHits.length)cpuWipeFx={kind:'boom',icon:'💥',fromSide:side,fromPos:apos,moveName:'進化',hits:wipeHits}}}
  if((side==='cpu'||spectateMode)&&atkField[apos]===m&&m.canLevel&&(side==='you'?youStone:cpuStone)>=1&&m.lv<m.levels.length-1){if(side==='you')youStone--;else cpuStone--;m.invested=(m.invested||0)+1;m.lv++;m.maxHp=m.levels[m.lv].hp;m.hp=m.maxHp;m.atk=m.levels[m.lv].atk;m.canLevel=false;m.powerDown=false;log((spectateMode?(side==='you'?'AI1の':'AI2の'):'CPUの')+dn(m)+'はLv'+(m.lv+1)+'にレベルアップ！')}
@@ -565,7 +639,7 @@ function execMoveInner(side,apos,move,chosenPos){
  if(currentFx){if(currentFx.hits.length||currentFx.selfBoom)pushFx(currentFx);currentFx=null}if(cpuWipeFx)pushFx(cpuWipeFx);if(fxQueue.length)fxBusy=true;pendingMove=null;checkWin();render();playFx();return true;
 }
 function attack(i){if(turn!=='you'||ended||fxBusy)return;let m=you[i];if(!m||m.attacked)return;execMove('you',i,m.levels[m.lv].moves[0])}
-function damage(side,ti,amount){let f=side==='cpu'?cpu:you,m=f[ti];if(!m)return;if(m.shield){amount=Math.max(0,amount-1);log('盾がダメージを1減らした！')}m.hp-=amount;if(currentFx)currentFx.hits.push({side:side,pos:ti,amount:amount,died:m.hp<=0});if(m.hp<=0){f[ti]=null;if(side==='cpu'){youKills++;if(ruleMode==='new')cpuMax=Math.min(6,cpuMax+1);else cpuStone=Math.min(100,cpuStone+(m.cost||0)+(m.invested||0))}else{cpuKills++;if(ruleMode==='new')youMax=Math.min(6,youMax+1);else youStone=Math.min(100,youStone+(m.cost||0)+(m.invested||0))}log(dn(m)+'を撃破！'+(ruleMode==='new'?' 持ち主のダイヤ上限+1':(((m.cost||0)+(m.invested||0))?' ◆'+((m.cost||0)+(m.invested||0))+'が持ち主に戻った':'')))}}
+function damage(side,ti,amount){let f=side==='cpu'?cpu:you,m=f[ti];if(!m)return;if(m.shield){amount=Math.max(0,amount-1);log('盾がダメージを1減らした！')}m.hp-=amount;if(currentFx)currentFx.hits.push({side:side,pos:ti,amount:amount,died:m.hp<=0});if(m.hp<=0){f[ti]=null;if(side==='cpu'){youKills++;if(ruleMode==='new')cpuMax=Math.min(6,cpuMax+1);else cpuStone=Math.min(100,cpuStone+(m.cost||0)+(m.invested||0))}else{cpuKills++;if(ruleMode==='new')youMax=Math.min(6,youMax+1);else youStone=Math.min(100,youStone+(m.cost||0)+(m.invested||0))}if(!onlineMode&&!spectateMode)showCpuSpeech(side==='cpu'?'hurt':'kill');log(dn(m)+'を撃破！'+(ruleMode==='new'?' 持ち主のダイヤ上限+1':(((m.cost||0)+(m.invested||0))?' ◆'+((m.cost||0)+(m.invested||0))+'が持ち主に戻った':'')))}}
 function magicTargetList(c){
  const list=(side,field)=>field.map((m,pos)=>m?{side,pos}:null).filter(Boolean);
  if([24,25,28].includes(c.no))return list('you',you);
@@ -604,7 +678,7 @@ const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',f
 let specMagicUsed=false;
 function aiActor(side){return spectateMode?specName(side):'CPU'}
 function aiStoneOf(side){return side==='you'?youStone:cpuStone}
-function aiBestPower(m){return Math.max(0,...m.levels[m.lv].moves.map(mv=>Math.max(0,mv.power-(m.powerDown?1:0))))}
+function aiBestPower(m){return Math.max(0,...m.levels[m.lv].moves.map(mv=>Math.max(0,mv.power-(m.powerDown?1:0)+(m.powerUp?1:0))))}
 function aiActions(m){return m.name==='ポリスピナー'?2:m.name==='Ｔ３－００'?3:1}
 function aiMagicOptions(side,phase){
  const field=side==='you'?you:cpu,foe=side==='you'?cpu:you,myHand=side==='you'?hand:cpuHand,foeSide=side==='you'?'cpu':'you';
@@ -684,7 +758,7 @@ function pushForward(field,label){if(!field[0]&&field[1]){field[0]=field[1];fiel
 
 // ===== AI同士の自動対戦（観戦） =====
 function specName(side){return side==='you'?'AI1':'AI2'}
-function startSpectate(rule){startBGM();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
+function startSpectate(rule){startBGM();hideCpuSpeech();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
  you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();
  youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;
  selected=null;pendingMove=null;pendingMagic=null;ended=false;usedMagic=false;resultRecorded=false;specFirstTurn={you:true,cpu:true};specTurns=0;
@@ -777,12 +851,16 @@ function loadCollection(){try{let c=JSON.parse(localStorage.getItem('cb-collecti
 function renderMenuInfo(){let r=loadRecord();let el=$('recordLine');if(el)el.textContent=`戦績 ${r.win}勝 ${r.lose}敗`+(r.history.length?`（直近: ${r.history.slice(0,5).map(h=>h.win?'○':'×').join(' ')}）`:'');let c=$('coinLine');if(c)c.textContent=`🪙 ${loadCoins()} コイン（勝利+100 / 敗北+30）`}
 function recordResult(win){if(resultRecorded)return;resultRecorded=true;let r=loadRecord();if(win)r.win++;else r.lose++;r.history.unshift({win:!!win,rule:ruleMode,online:!!onlineMode,at:Date.now()});r.history=r.history.slice(0,30);localStorage.setItem('cb-record',JSON.stringify(r));saveCoins(loadCoins()+(win?100:30));let rr=$('resultRecord');if(rr)rr.textContent=`戦績 ${r.win}勝 ${r.lose}敗 ／ 🪙+${win?100:30}コイン`;renderMenuInfo()}
 function confettiFx(){const colors=['#ffd36a','#7ee7ef','#ff8fb3','#8de0a5','#c6b9ef'];for(let i=0;i<50;i++){let d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=colors[i%colors.length];d.style.animationDuration=(1.4+Math.random()*1.4)+'s';d.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}}
-function openPack(){let coins=loadCoins();let area=$('packArea');if(coins<100){area.innerHTML='<p class="small">コインが足りないよ。対戦して貯めよう！</p>';return}saveCoins(coins-100);let col=loadCollection();let got=[];const weights=c=>Math.pow(0.55,c.rarity-1);for(let i=0;i<3;i++){let pool=cardDefs;let total=pool.reduce((a,c)=>a+weights(c),0);let x=Math.random()*total;let pick=pool[0];for(let c of pool){x-=weights(c);if(x<=0){pick=c;break}}let dup=!!col[pick.no];col[pick.no]=(col[pick.no]||0)+1;got.push({c:pick,dup})}localStorage.setItem('cb-collection',JSON.stringify(col));let refund=got.filter(g=>g.dup).length*10;if(refund)saveCoins(loadCoins()+refund);area.innerHTML='<div>'+got.map(g=>`<div class="packCard"><img src="${ART[g.c.no]}" alt=""><div>${dn(g.c)}</div><div>${'★'.repeat(g.c.rarity)} ${g.c.cat}</div><div>${g.dup?'重複 +10コイン':'NEW!'}</div></div>`).join('')+'</div>'+ownedHtml()}
+function packChime(rarity){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=packChime.ctx||(packChime.ctx=new AC());if(ctx.state==='suspended')ctx.resume();const notes=rarity>=6?[523,659,784,1047,1319]:[659,784,1047];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;const t=ctx.currentTime+i*0.12;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.5)})}catch(e){}}
+function openPack(){let coins=loadCoins();let area=$('packArea');if(coins<100){area.innerHTML='<p class="small">コインが足りないよ。対戦して貯めよう！</p>';return}saveCoins(coins-100);let col=loadCollection();let got=[];const weights=c=>Math.pow(0.55,c.rarity-1);for(let i=0;i<3;i++){let pool=cardDefs;let total=pool.reduce((a,c)=>a+weights(c),0);let x=Math.random()*total;let pick=pool[0];for(let c of pool){x-=weights(c);if(x<=0){pick=c;break}}let dup=!!col[pick.no];col[pick.no]=(col[pick.no]||0)+1;got.push({c:pick,dup})}localStorage.setItem('cb-collection',JSON.stringify(col));let refund=got.filter(g=>g.dup).length*10;if(refund)saveCoins(loadCoins()+refund);const maxR=Math.max(...got.map(g=>g.c.rarity));
+area.innerHTML=(maxR>=6?'<p style="font-size:20px;font-weight:900;color:#ffd36a;margin:8px 0">🌈 激レア出現！！ 🌈</p>':maxR>=5?'<p style="font-size:17px;font-weight:900;color:#ffe08b;margin:8px 0">✨ レア出現！ ✨</p>':'')
++'<div>'+got.map((g,i)=>`<div class="packCard${g.c.rarity>=6?' packSuperRare':g.c.rarity>=5?' packRare':''}" style="animation-delay:${(i*0.35)+'s'}"><img src="${ART[g.c.no]}" alt=""><div>${dn(g.c)}</div><div>${'★'.repeat(g.c.rarity)} ${g.c.cat}</div>${g.c.rarity>=6?'<div class="packRareLabel">🌈 激レア！</div>':g.c.rarity>=5?'<div class="packRareLabel">✨ レア！</div>':''}<div>${g.dup?'重複 +10コイン':'NEW!'}</div></div>`).join('')+'</div>'+ownedHtml();
+if(maxR>=5){packChime(maxR);if(maxR>=6)confettiFx()}}
 function ownedHtml(){let col=loadCollection();let owned=cardDefs.filter(c=>col[c.no]);if(!owned.length)return '<p class="small">所持カードはまだないよ</p>';return `<p class="small" style="margin:10px 0 4px">所持 ${owned.length} / 32種</p><div style="max-height:180px;overflow:auto">`+owned.map(c=>`<div class="ownedRow"><span>${dn(c)}（${c.cat} ★${c.rarity}）</span><b>×${col[c.no]}</b></div>`).join('')+'</div>'}
 function updateSurrenderBtn(){let b=$('surrenderBtn');if(!b)return;let active=!spectateMode&&!ended&&$('startOverlay').classList.contains('hidden')&&(!onlineMode||onlineStarted);b.classList.toggle('hidden',!active);b.disabled=!active||fxBusy}
-function finishSurrender(win){if(spectateMode||ended||resultRecorded)return false;ended=true;battleGen++;resetFx();selected=null;pendingMove=null;pendingMagic=null;log(win?'相手が投了しました。あなたの勝利！':'投了しました。');showBanner(win?'相手が投了！':'投了');$('resultEmoji').textContent=win?'🏆':'🏳️';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?'相手が投了したよ！おめでとう！':'投了したよ。カードの組み合わせを変えて再挑戦しよう。';$('againBtn').textContent='もう一度遊ぶ';recordResult(win);if(win)confettiFx();let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add(win?'resultWin':'resultLose');$('resultOverlay').classList.remove('hidden');render();return true}
+function finishSurrender(win){if(spectateMode||ended||resultRecorded)return false;ended=true;battleGen++;resetFx();selected=null;pendingMove=null;pendingMagic=null;log(win?'相手が投了しました。あなたの勝利！':'投了しました。');showBanner(win?'相手が投了！':'投了');$('resultEmoji').textContent=win?'🏆':'🏳️';$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?'相手が投了したよ！おめでとう！':onlineMode?'投了したよ。カードの組み合わせを変えて再挑戦しよう。':cpuChar().name+'「'+cpuChar().win[0]+'」投了したよ。';$('againBtn').textContent='もう一度遊ぶ';recordResult(win);if(win)confettiFx();let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add(win?'resultWin':'resultLose');$('resultOverlay').classList.remove('hidden');render();return true}
 function surrender(){if(spectateMode||ended||fxBusy||!$('startOverlay').classList.contains('hidden')||(onlineMode&&!onlineStarted))return;if(!confirm('投了しますか？\n敗北として戦績に記録されます。'))return;if(onlineMode){onlineSurrenderedBy=onlineRole;sendOnline({type:'surrender'})}finishSurrender(false)}
-function checkWin(){if((spectateMode?!ended:!resultRecorded)&&(ruleMode==='new'?(youMax>=6||cpuMax>=6):(youKills>=5||cpuKills>=5))){ended=true;let win=ruleMode==='new'?cpuMax>=6:youKills>=5;$('resultEmoji').textContent='🏆';if(spectateMode){$('resultTitle').textContent=(win?'AI1':'AI2')+'の勝利！';$('resultText').textContent='AI同士の対戦は'+(win?'AI1（下）':'AI2（上）')+'の勝ち。戦績・コインには入らないよ。';$('resultRecord').textContent='';$('againBtn').textContent='もう一度観戦';confettiFx()}else{$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?(onlineMode?'相手に勝利したよ！おめでとう！':'CPUに勝利したよ！おめでとう！'):'あと一歩！カードの組み合わせを変えて再挑戦しよう。';recordResult(win);if(win)confettiFx()}let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add('resultWin');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden')}}
+function checkWin(){if((spectateMode?!ended:!resultRecorded)&&(ruleMode==='new'?(youMax>=6||cpuMax>=6):(youKills>=5||cpuKills>=5))){ended=true;let win=ruleMode==='new'?cpuMax>=6:youKills>=5;$('resultEmoji').textContent='🏆';if(spectateMode){$('resultTitle').textContent=(win?'AI1':'AI2')+'の勝利！';$('resultText').textContent='AI同士の対戦は'+(win?'AI1（下）':'AI2（上）')+'の勝ち。戦績・コインには入らないよ。';$('resultRecord').textContent='';$('againBtn').textContent='もう一度観戦';confettiFx()}else{$('resultTitle').textContent=win?'勝利！':'敗北…';$('resultText').textContent=win?(onlineMode?'相手に勝利したよ！おめでとう！':cpuChar().name+'に勝利したよ！おめでとう！「'+cpuChar().lose[0]+'」'):onlineMode?'あと一歩！カードの組み合わせを変えて再挑戦しよう。':cpuChar().name+'「'+cpuChar().win[0]+'」';recordResult(win);if(win)confettiFx()}let modal=$('resultOverlay').querySelector('.modal');modal.classList.remove('resultWin','resultLose');void modal.offsetWidth;modal.classList.add('resultWin');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden')}}
 $('moveArea').addEventListener('click',e=>onlineAction(()=>{if(e.target.closest('[data-cancelmagic]')){pendingMagic=null;log('マジックの対象選択をキャンセルした。');render();return}if(spectateMode||turn!=='you'||ended||fxBusy||pendingMagic)return;let ev=e.target.closest('[data-evolve]');if(ev&&selected&&typeof selected==='object'){let m=you[selected.unit];let hi=hand.findIndex(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name);if(m&&m.canSuper&&m.lv>=1&&hi>=0&&youStone>=1){youStone--;let sup=clone(hand[hi]);hand.splice(hi,1);sup.invested=(m.invested||0)+1;sup.cost=m.cost;sup.attacked=true;sup.actionsUsed=(m.actionsUsed||0)+1;you[selected.unit]=sup;log(dn(m)+'は'+dn(sup)+'に進化した！ HP全回復');let wipeHits=[];cpu.forEach((em,p)=>{if(em){wipeHits.push({side:'cpu',pos:p,amount:null,died:true});log('スーパー召喚で'+dn(em)+'は倒れた！');if(ruleMode==='new')cpuMax=Math.min(6,cpuMax+1);else cpuStone=Math.min(100,cpuStone+(em.cost||0)+(em.invested||0));cpu[p]=null;youKills++}});if(wipeHits.length){pushFx({kind:'boom',icon:'💥',fromSide:'you',fromPos:selected.unit,moveName:'進化',hits:wipeHits});fxBusy=true}checkWin();render();playFx()}return}let lu=e.target.closest('[data-levelup]');if(lu&&selected&&typeof selected==='object'){let m=you[selected.unit];if(m&&m.canLevel&&youStone>=1&&m.lv<m.levels.length-1){youStone--;m.invested=(m.invested||0)+1;m.lv++;m.maxHp=m.levels[m.lv].hp;m.hp=m.maxHp;m.atk=m.levels[m.lv].atk;m.canLevel=false;m.powerDown=false;log(dn(m)+'はLv'+(m.lv+1)+'にレベルアップ！ HP全回復');render()}return}let sw=e.target.closest('[data-swaprows]');if(sw&&selected&&typeof selected==='object'){let a=you[0],b2=you[1];if(a&&b2&&!a.attacked&&!b2.attacked&&!(a.actionsUsed>0)&&!(b2.actionsUsed>0)){you[0]=b2;you[1]=a;[a,b2].forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;m.canLevel=false;m.canSuper=false});selected={unit:1-selected.unit};pendingMove=null;log(dn(you[0])+'と'+dn(you[1])+'の前衛・後衛を入れ替えた（2匹ともこのターン行動不可）');pushFx({kind:'pop',icon:'🌀',fromSide:'you',fromPos:0,moveName:'入れ替え',hits:[{side:'you',pos:0,label:'入れ替え',color:'#7ee7ef'},{side:'you',pos:1,label:'入れ替え',color:'#7ee7ef'}]});fxBusy=true;render();playFx()}return}let r=e.target.closest('[data-relocate]');if(r&&selected&&typeof selected==='object'){let from=selected.unit,to=1-from;if(you[from]&&!you[to]&&!you[from].attacked&&!(you[from].actionsUsed>0)){you[to]=you[from];you[from]=null;you[to].attacked=true;you[to].actionsUsed=(you[to].actionsUsed||0)+1;you[to].canLevel=false;you[to].canSuper=false;selected={unit:to};pendingMove=null;log(dn(you[to])+'が'+ROW[to]+'へ移動した（このターン攻撃不可）');pushFx({kind:'pop',icon:'🌀',fromSide:'you',fromPos:to,moveName:'移動',hits:[{side:'you',pos:to,label:'移動',color:'#7ee7ef'}]});fxBusy=true;render();playFx()}return}let b=e.target.closest('[data-move]');if(!b||!selected||typeof selected!=='object')return;let m=you[selected.unit];if(!m)return;let mv=m.levels[m.lv].moves[+b.dataset.move];if(mv.range==='どこでも'&&alive(cpu).length===2){pendingMove=+b.dataset.move;render();log('攻撃する相手をタップしてね');return}execMove('you',selected.unit,mv)}));
 $('cpuField').addEventListener('click',e=>onlineAction(()=>{if(pendingMagic){if(turn!=='you'||ended||fxBusy)return;let unit=e.target.closest('[data-unit^="cpu-"]');if(!unit)return;let pos=+unit.dataset.unit.split('-')[1];if(pendingMagic.targets.some(t=>t.side==='cpu'&&t.pos===pos))magicInner(pendingMagic.i,{side:'cpu',pos});else log('そのモンスターは対象じゃないよ。光っているモンスターをタップしてね（キャンセルもできるよ）');return}if(turn!=='you'||ended||fxBusy||pendingMove===null||!selected||typeof selected!=='object')return;let unit=e.target.closest('[data-unit^="cpu-"]');if(!unit)return;let m=you[selected.unit];if(m)execMove('you',selected.unit,m.levels[m.lv].moves[pendingMove],+unit.dataset.unit.split('-')[1])}));
 $('hand').addEventListener('click',e=>{if(spectateMode||fxBusy)return;let el=e.target.closest('[data-card]');if(el)selectCard(+el.dataset.card)});
@@ -802,7 +880,7 @@ const MQTT_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:88
 let onlineMode=false,onlineStarted=false,onlineComp=null,onlineFirst=null,onlineMyReady=false,onlineOppReady=false,onlineEditPhase=false,onlineRole=null,onlineClient=null,onlineTopicIn=null,onlineTopicOut=null,onlineId=null,onlineGuestId=null,onlineTimers=[],oppHandCount=7,oppDeckCount=7,applyingRemote=false,myFirstTurn=true,onlineSeq=0,lastRemoteSeq=-1,pendingLogs=[],actionLogBuf=null,logIdSeq=0,lastRemoteLogId=0,onlineFull=false,onlineStartMsg=null,onlineSurrenderedBy=null;
 function onlineStatus(t){let e=$('onlineStatus');if(e)e.textContent=t;let h=$('hostStatus');if(h&&onlineRole==='host')h.textContent=t}
 function makeRoomCode(){let c='abcdefghjkmnpqrstuvwxyz23456789',r='';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return 'cb-'+r}
-function serMonster(m){if(!m)return null;return{no:m.no,lv:m.lv,hp:m.hp,maxHp:m.maxHp,atk:m.atk,shield:!!m.shield,powerDown:!!m.powerDown,attacked:!!m.attacked,actionsUsed:m.actionsUsed||0,canLevel:!!m.canLevel,canSuper:!!m.canSuper,invested:m.invested||0,cost:m.cost,uid:m.uid}}
+function serMonster(m){if(!m)return null;return{no:m.no,lv:m.lv,hp:m.hp,maxHp:m.maxHp,atk:m.atk,shield:!!m.shield,powerDown:!!m.powerDown,powerUp:!!m.powerUp,attacked:!!m.attacked,actionsUsed:m.actionsUsed||0,canLevel:!!m.canLevel,canSuper:!!m.canSuper,invested:m.invested||0,cost:m.cost,uid:m.uid}}
 function deMonster(o){if(!o)return null;let def=cardDefs.find(c=>c.no===o.no);if(!def)return null;return{...def,...o}}
 function buildOnlineState(){let me=onlineRole,op=me==='host'?'guest':'host';let st={type:'state',seq:++onlineSeq,turnOwner:turn==='you'?me:op,ended:ended,fields:{},stones:{},kills:{},maxes:{},handCount:hand.length,deckCount:youDeck.length,logs:pendingLogs,fx:pendingFx,surrenderedBy:onlineSurrenderedBy};st.fields[me]=you.map(serMonster);st.fields[op]=cpu.map(serMonster);st.stones[me]=youStone;st.stones[op]=cpuStone;st.kills[me]=youKills;st.kills[op]=cpuKills;st.maxes[me]=youMax;st.maxes[op]=cpuMax;return st}
 function sendOnline(obj){if(!onlineClient||!onlineTopicOut)return;obj.from=onlineRole;obj.fromId=onlineId;if(onlineRole==='host'&&onlineGuestId&&!obj.to)obj.to=onlineGuestId;try{onlineClient.publish(onlineTopicOut,JSON.stringify(obj),{qos:1})}catch(e){}}
@@ -981,7 +1059,7 @@ function bgmSyncVocal(){let want=bgmOn&&bgmCtx&&!document.hidden&&!bgmPaused&&BG
 $('bgmBtn').onclick=()=>{bgmOn=!bgmOn;try{localStorage.setItem('cb-bgm-on',bgmOn?'1':'0')}catch(e){}bgmLabel();if(bgmOn)startBGM();else bgmApplyGain(0.01);bgmSyncSilent();bgmSyncVocal()};
 $('bgmTrackBtn').onclick=()=>{bgmTrack=(bgmTrack+1)%BGM_TRACKS.length;bgmStep=0;try{localStorage.setItem('cb-bgm-track',String(bgmTrack))}catch(e){}bgmLabel();if(bgmOn)startBGM();else if(bgmCtx)bgmSchedule();if(bgmMaster&&bgmCtx&&bgmOn&&!bgmPaused){try{let now=bgmCtx.currentTime;bgmMaster.gain.cancelScheduledValues(now);bgmMaster.gain.setTargetAtTime(0,now,0.015);bgmMaster.gain.setTargetAtTime(1.7,now+0.12,0.03)}catch(e){}}bgmSyncVocal()};
 bgmLabel();
-{let sel=$('cpuLevel');if(sel){sel.value=cpuLevel;sel.onchange=()=>{cpuLevel=sel.value;localStorage.setItem('cb-cpu-level',cpuLevel)}}let pb=$('packBtn');if(pb)pb.onclick=openPack;let md=$('menuDexBtn');if(md)md.onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};let rm=$('resultMenuBtn');if(rm)rm.onclick=()=>{spectateMode=false;$('specBar').classList.add('hidden');resetFx();battleGen++;if(onlineMode)cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()};renderMenuInfo();let pa=$('packArea');if(pa)pa.innerHTML=ownedHtml()}
+{let sel=$('cpuLevel');if(sel){sel.value=cpuLevel;sel.onchange=()=>{cpuLevel=sel.value;localStorage.setItem('cb-cpu-level',cpuLevel);renderCpuCharPreview()}}let pb=$('packBtn');if(pb)pb.onclick=openPack;let md=$('menuDexBtn');if(md)md.onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};let rm=$('resultMenuBtn');if(rm)rm.onclick=()=>{spectateMode=false;$('specBar').classList.add('hidden');resetFx();battleGen++;if(onlineMode)cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()};renderMenuInfo();renderCpuCharPreview();syncOwnedOnlyChecks();['ownedOnlyChk','ownedOnlyMenu'].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{setOwnedOnlyMode(el.checked);if(id==='ownedOnlyChk'&&deckComp)renderDeckEdit(true)}});let pa=$('packArea');if(pa)pa.innerHTML=ownedHtml()}
 $('startBtn').onclick=()=>{startBGM();onlineMode=false;ruleMode='current';askDeckEdit(comp=>init(comp))};
 $('startBtnNew').onclick=()=>{startBGM();onlineMode=false;ruleMode='new';askDeckEdit(comp=>init(comp))};
 $('specBtn').onclick=()=>startSpectate('current');$('specBtnNew').onclick=()=>startSpectate('new');$('specStopBtn').onclick=()=>stopSpectate();$('specRestartBtn').onclick=()=>startSpectate(ruleMode);$('againBtn').onclick=()=>{if(spectateMode){startSpectate(ruleMode);return}resetFx();battleGen++;if(onlineMode){cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden')}else askDeckEdit(comp=>init(comp))};$('surrenderBtn').onclick=surrender;$('restartBtn').onclick=()=>{if(spectateMode){stopSpectate();return}resetFx();battleGen++;if(onlineMode)cleanupOnline();ended=true;updateSurrenderBtn();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden')};
@@ -1009,7 +1087,7 @@ function dexShow(no){
  const c=cardDefs.find(x=>x.no===no);if(!c)return;
  let h=`<h3 style="margin:4px 0">${c.emoji} No.${String(c.no).padStart(3,'0')} ${dn(c)}</h3><div class="small">モチーフ：${c.name}</div><div class="small">${c.cat}／レアリティ${c.rarity}／${c.type==='magic'?'◆'+c.cost:(ruleMode==='new'?'召喚◆不要（スピードバトル）':'召喚◆'+c.cost)}</div>`;
  if(c.type==='magic')h+=`<p>${c.desc}</p>`;
- else h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}（モチーフ技：${m.name}） 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}`).join('<br>')}</div>`).join('');
+ else{if(c.no===15)h+='<p><b>特技：</b>「猛牛ホーン」を受けたモンスターは、次の攻撃1回だけパワーが1上がる（レベルは上がらない）。</p>';h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}（モチーフ技：${m.name}） 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}`).join('<br>')}</div>`).join('')}
  h+='<div style="margin-top:14px"><b>攻撃モーション確認</b><div id="dexStage" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;padding:14px 10px;background:#141a33;border-radius:12px">'
 +'<div class="monster" id="dexAtk" style="flex:1 1 0;min-width:0;max-width:118px"><div class="emoji"><img class="cardArt" src="'+ART[c.no]+'" alt=""></div><div class="name">'+dn(c)+'</div></div>'
 +'<div style="font-size:22px">⚔️</div>'
