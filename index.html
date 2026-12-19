@@ -61,14 +61,41 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 @keyframes fxDmg{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-75%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
 .monster.fxShake{animation:fxShake.45s}
 @keyframes fxShake{20%{transform:translateX(9px) rotate(2deg);filter:brightness(1.9) sepia(1) hue-rotate(-45deg)}40%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
-.slot{perspective:700px}
-.monster{transform-style:preserve-3d;will-change:transform}
-.monster .cardArt{animation:idleFloat 2.6s ease-in-out infinite}
-@keyframes idleFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
-.monster.summon3d{animation:summon3d .85s cubic-bezier(.2,1.4,.4,1) both;z-index:6}
-.monster.summon3d::after{content:'';position:absolute;inset:-6px;border:3px solid #ffd94d;border-radius:16px;pointer-events:none;animation:summonRing .85s ease-out both}
-@keyframes summon3d{0%{opacity:0;transform:translateY(-46px) rotateY(100deg) rotateX(24deg) scale(.55);filter:brightness(2.2)}45%{opacity:1;transform:translateY(6px) rotateY(-16deg) rotateX(-6deg) scale(1.07);filter:brightness(1.35)}65%{transform:translateY(-9px) rotateY(8deg) scale(.98)}82%{transform:translateY(3px) rotateY(-3deg) scale(1.02)}100%{opacity:1;transform:translateY(0) rotateY(0) scale(1);filter:brightness(1)}}
-@keyframes summonRing{0%{opacity:0;transform:scale(.7)}35%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
+/* v1.1.2 奥行き表示：枠なしでキャラが地面に立つ */
+#fieldPanel{background:linear-gradient(180deg,#1d3350 0%,#16283f 46%,#101f33 100%)}
+.lanes{position:relative;max-width:360px;gap:0;padding:4px 8px 8px;border-radius:16px;background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(126,184,235,.28),rgba(20,38,61,0) 70%),linear-gradient(180deg,rgba(46,78,115,.55),rgba(16,30,49,.15) 55%,rgba(8,17,29,.45));box-shadow:inset 0 1px 0 rgba(160,205,245,.25),inset 0 -18px 28px rgba(0,0,0,.35)}
+.lanes::before{content:'';position:absolute;inset:38% 4% 4%;pointer-events:none;border-radius:50%;background:repeating-radial-gradient(ellipse at 50% 0%,rgba(150,200,240,.10) 0 2px,transparent 2px 26px);transform:perspective(320px) rotateX(58deg);transform-origin:50% 0}
+.rowlabel{position:relative;z-index:4;text-shadow:0 1px 3px #000}
+.slot{position:relative;border:0;background:transparent;perspective:620px;padding:2px 6px}
+.slot.row-back{min-height:96px;z-index:1}
+.slot.row-front{min-height:122px;z-index:3;margin-top:-16px}
+#youField .slot.row-front{margin-top:0}
+#youField .slot.row-back{margin-top:-18px}
+.slot .empty{position:relative;padding:16px 20px;color:#a9c2da;text-shadow:0 1px 3px #000}
+.slot .empty::before{content:'';position:absolute;left:50%;bottom:4px;width:118px;height:24px;transform:translateX(-50%);border:2px dashed rgba(150,190,225,.45);border-radius:50%;background:radial-gradient(ellipse at center,rgba(120,175,225,.20),rgba(120,175,225,0) 70%)}
+.slot.row-back .empty::before{width:88px;height:18px;opacity:.75}
+.monster{width:auto;min-height:0;background:transparent;border:0;box-shadow:none;padding:0;transform-style:preserve-3d;will-change:transform}
+.monster.enemy{background:transparent;border:0}
+.monster .emoji{position:relative;display:inline-block;transform:rotateX(9deg);transform-style:preserve-3d;line-height:0}
+.monster .emoji::before{content:'';position:absolute;left:50%;bottom:-4px;width:112%;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(190,225,255,.42) 0%,rgba(90,150,205,.28) 45%,rgba(60,110,165,0) 72%);box-shadow:0 0 18px rgba(110,180,240,.35)}
+.monster.enemy .emoji::before{background:radial-gradient(ellipse at center,rgba(255,205,225,.40) 0%,rgba(205,110,155,.26) 45%,rgba(165,70,115,0) 72%);box-shadow:0 0 18px rgba(240,140,185,.32)}
+.monster .emoji::after{content:'';position:absolute;left:50%;bottom:-7px;width:78%;height:15px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,0) 70%);animation:shadowPulse 2.6s ease-in-out infinite}
+.slot.row-back .monster .emoji::after{animation-duration:3.4s}
+.monster .cardArt{position:relative;z-index:1;border-radius:14px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));animation:idleFloat 2.6s ease-in-out infinite}
+.slot.row-front .monster .cardArt{width:92px;height:92px}
+.slot.row-back .monster .cardArt{width:64px;height:64px;filter:drop-shadow(0 7px 7px rgba(0,0,0,.45)) brightness(.92) saturate(.92);animation-name:idleFloatBack;animation-duration:3.4s}
+.monster .name,.monster .stats{position:relative;z-index:2;width:fit-content;margin-left:auto;margin-right:auto;padding:1px 10px;border-radius:99px;background:rgba(7,14,24,.58);text-shadow:0 1px 2px #000;backdrop-filter:blur(2px)}
+.monster .name{margin-top:5px}
+.slot.row-front .monster .name{font-size:15px}
+.slot.row-back .monster .name{font-size:12px}
+.slot.row-back .monster .stats{font-size:11px}
+@keyframes idleFloat{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}50%{transform:translateY(-7px) rotate(1.6deg) scale(1.02)}}
+@keyframes idleFloatBack{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes shadowPulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.95}50%{transform:translateX(-50%) scale(.82);opacity:.65}}
+.monster.summon3d{animation:summon3d .9s cubic-bezier(.18,1.35,.35,1) both;z-index:6}
+.monster.summon3d::after{content:'';position:absolute;left:50%;bottom:16px;width:150px;height:34px;margin-left:-75px;border:3px solid #ffd94d;border-radius:50%;pointer-events:none;transform:rotateX(64deg);animation:summonRing .9s ease-out both}
+@keyframes summon3d{0%{opacity:0;transform:translateY(-58px) translateZ(-190px) rotateY(105deg) rotateX(26deg) scale(.38);filter:brightness(2.3) blur(2px)}42%{opacity:1;transform:translateY(7px) translateZ(26px) rotateY(-15deg) rotateX(-5deg) scale(1.1);filter:brightness(1.35)}63%{transform:translateY(-10px) rotateY(8deg) scale(.97)}82%{transform:translateY(3px) rotateY(-3deg) scale(1.03)}100%{opacity:1;transform:translateY(0) rotateY(0) scale(1);filter:brightness(1)}}
+@keyframes summonRing{0%{opacity:0;transform:rotateX(64deg) scale(.45)}35%{opacity:1}100%{opacity:0;transform:rotateX(64deg) scale(1.35)}}
 
 .monster.fxLunge{transition:transform.18s ease-out;position:relative;z-index:5}
 
@@ -131,7 +158,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.1</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.2</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -182,7 +209,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.1.1</p>
+  <p class="small">v1.1.2</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -422,8 +449,8 @@ try{playOneFx(ev,done)}catch(e){done()}
 function waitForFx(cb){if(!fxPlaying&&!fxQueue.length)cb();else fxWaiters.push(cb)}
 function render(){
  $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=(ruleMode==='new'?`ダイヤ上限 ${youMax} / 6`:`撃破 ${cpuKills} / 5`)+(onlineMode?` ・デッキ ${youDeck.length}枚`:'');$('cpuLife').textContent=(ruleMode==='new'?`ダイヤ上限 ${cpuMax} / 6`:`撃破 ${youKills} / 5`)+(onlineMode?` ・相手手札 ${oppHandCount}枚・デッキ ${oppDeckCount}枚`:'');
- $('cpuField').innerHTML=[1,0].map(i=>`<div class="rowlabel">${onlineMode?'相手':'CPU'} ${ROW[i]}</div>`+(cpu[i]?monsterHTML(cpu[i],i,'cpu'):`<div class="slot" data-slot="cpu-${i}"><span class="empty">空きフィールド</span></div>`)).join('');
- $('youField').innerHTML=[0,1].map(i=>`<div class="rowlabel">${ROW[i]}</div>`+(you[i]?monsterHTML(you[i],i,'you'):`<div class="slot" data-empty="${i}" data-slot="you-${i}"><span class="empty">＋ ${ROW[i]}に召喚</span></div>`)).join('');
+ $('cpuField').innerHTML=[1,0].map(i=>`<div class="rowlabel">${onlineMode?'相手':'CPU'} ${ROW[i]}</div>`+(cpu[i]?monsterHTML(cpu[i],i,'cpu'):`<div class="slot ${i===0?'row-front':'row-back'}" data-slot="cpu-${i}"><span class="empty">空きフィールド</span></div>`)).join('');
+ $('youField').innerHTML=[0,1].map(i=>`<div class="rowlabel">${ROW[i]}</div>`+(you[i]?monsterHTML(you[i],i,'you'):`<div class="slot ${i===0?'row-front':'row-back'}" data-empty="${i}" data-slot="you-${i}"><span class="empty">＋ ${ROW[i]}に召喚</span></div>`)).join('');
  applySummonFx();
  $('emptyFieldMsg').classList.toggle('hidden',!(!spectateMode&&turn==='you'&&!ended&&!you[0]&&!you[1]));
  $('hand').innerHTML=hand.map((c,i)=>`<div class="card ${c.type==='magic'?'magic':''} ${selected===i?'selected':''}" data-card="${i}"><div class="emoji"><img class="cardArt" src="${ART[c.no]}" alt=""></div><div class="name">${dn(c)}</div><div class="desc">${c.type==='monster'?`${c.cat} · 攻 ${c.atk} / HP ${c.hp} · ${ruleMode==='new'?'召喚◆不要':'◆'+c.cost}`:`◆${c.cost} · ${c.desc}`}</div></div>`).join('')||'<div class="small">手札がありません</div>';
@@ -439,7 +466,7 @@ function render(){
 }
 let prevFieldSig={you:[null,null],cpu:[null,null]};
 function applySummonFx(){[['you',you],['cpu',cpu]].forEach(([side,field])=>{field.forEach((m,i)=>{const sig=m?m.no+'-'+m.lv:null;if(sig&&sig!==prevFieldSig[side][i]){const el=document.querySelector(`[data-unit="${side}-${i}"] .monster`);if(el)el.classList.add('summon3d')}prevFieldSig[side][i]=sig})})}
-function monsterHTML(m,i,side){return `<div class="slot" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}" ><div class="emoji"><img class="cardArt" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}</div></div></div>`}
+function monsterHTML(m,i,side){return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}" ><div class="emoji"><img class="cardArt" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}</div></div></div>`}
 function selectCard(i){selected=i;render()}
 function summon(i,pos){return onlineAction(()=>summonInner(i,pos))}
 function summonInner(i,pos){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];if(!c||c.type!=='monster'||(ruleMode!=='new'&&youStone<c.cost))return;if(c.cat==='スーパー'){log('スーパーは直接召喚できない。進化元がLv2で敵を倒したターンに進化ボタンで進化してね！');return}if(pos===undefined)pos=canPlace(c,0)&&!you[0]?0:1;if(you[pos]){log(ROW[pos]+'は埋まっている！');return}if(!canPlace(c,pos)){log(dn(c)+'は'+c.cat+'なので'+ROW[pos]+'には置けない！');return}if(ruleMode!=='new')youStone-=c.cost;you[pos]=clone(c);hand.splice(i,1);selected=null;log(`${dn(c)}を${ROW[pos]}に召喚！`);checkWin();render()}
