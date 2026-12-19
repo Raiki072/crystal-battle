@@ -112,6 +112,17 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 .emptyFieldMsg{margin:8px 0 4px;padding:10px 12px;border:2px solid #ffd36a;border-radius:12px;background:#4a3510;color:#ffe9a8;font-weight:900;font-size:14px;text-align:center;box-shadow:0 0 0 2px #0006,0 4px 14px #0008;animation:emptyPulse 1.1s ease-in-out infinite alternate}
 @keyframes emptyPulse{from{transform:scale(1)}to{transform:scale(1.02)}}
 .ownedRow{display:flex;justify-content:space-between;font-size:13px;padding:4px 2px;border-bottom:1px solid #2c425e}
+/* v1.1.5 フィールド縦幅をコンパクトに */
+#fieldPanel{padding:8px 10px;margin:6px 0}
+#fieldPanel .section-title{margin:0 0 4px}
+#fieldPanel .lanes{gap:4px}
+#fieldPanel .slot{min-height:70px;padding:3px}
+#fieldPanel .monster{padding:0}
+#fieldPanel .monster .cardArt{width:64px;height:64px}
+#fieldPanel .monster .name{margin-top:2px;font-size:13px;line-height:1.25}
+#fieldPanel .monster .stats{margin-top:1px;font-size:11px;line-height:1.25}
+#fieldPanel .rowlabel{margin:0}
+#fieldPanel .monster.summon3d::after{bottom:34px;width:104px;margin-left:-52px}
 </style>
 </head>
 <body>
@@ -125,7 +136,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </div>
   <section class="panel" id="fieldPanel">
     <p class="section-title" id="oppFieldTitle">CPU FIELD</p><div class="lanes" id="cpuField"></div>
-    <div style="height:12px"></div>
+    <div style="height:6px"></div>
     <p class="section-title" id="youFieldTitle">YOUR FIELD</p><div id="emptyFieldMsg" class="emptyFieldMsg hidden">⚠️ モンスターが設定されていません、セットしてください</div><div class="lanes" id="youField"></div>
   </section>
   <section class="panel" id="actionBar">
@@ -149,7 +160,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.4</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.5</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -200,7 +211,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.1.4</p>
+  <p class="small">v1.1.5</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
