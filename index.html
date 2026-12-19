@@ -139,6 +139,19 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 #fieldPanel .monster{height:72px;display:flex;align-items:flex-end;justify-content:center}
 #fieldPanel .monster .cardArt{width:64px;height:64px}
 #fieldPanel .monster .emoji{margin-top:8px}
+
+/* v1.1.9 自己点検修正: 演出中のスロットを手前に（上側の突進/飛翔/召喚/被弾が下のスロットやパネルの裏に潜らないように） */
+#fieldPanel .slot:has(>.monster.summon3d),#fieldPanel .slot:has(>.monster.fxLunge),#fieldPanel .slot:has(>.monster.fxShake){position:relative;z-index:8}
+/* 名前ピルの選択/対象枠の下辺が攻/HPピルに隠れないよう隙間を確保 */
+#fieldPanel .monster .name{bottom:19px}
+/* 小さい画面幅での横はみ出し防止（デッキ編集・パック・手札・図鑑ステージ） */
+button[data-deck]{min-width:0}
+button[data-deck] img{max-width:100%;height:auto}
+.packCard img{max-width:100%;height:auto;aspect-ratio:1}
+.card .cardArt{max-width:100%;height:auto;aspect-ratio:1}
+#dexStage .monster{min-width:0}
+#dexStage .cardArt{max-width:100%;height:auto;aspect-ratio:1}
+@media(max-width:380px){.overlay{padding:10px}.modal{padding:14px}}
 </style>
 </head>
 <body>
@@ -176,7 +189,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.8</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.9</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -227,7 +240,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.1.8</p>
+  <p class="small">v1.1.9</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -285,10 +298,10 @@ function renderDeckEdit(editing){
  $('deckEditTitle').textContent=editing?'デッキ編集':'デッキが決まりました';
  const fc=[...deckComp.front,...deckComp.back].filter(c=>c.cat==='前衛').length,bc=10-fc;
  $('deckEditMsg').textContent=editing?('差し替えたいカードをタップして、下の候補から選んでね。モンスター10枚は前衛・後衛の内訳自由（現在 前衛'+fc+'枚・後衛'+bc+'枚）、同じキャラは2枚まで。マジック枠4（スーパーは進化元と紐づく1枚まで）。'+deckEditNote):'ランダムでデッキを選びました。デッキを編集しますか？';
- const sec=(title,group,arr)=>`<p class="small" style="text-align:left;margin:10px 0 4px">${title}</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${arr.map((c,i)=>deckCardBtn(c,group,i,deckEditSel&&deckEditSel.group===group&&deckEditSel.i===i)).join('')}</div>`;
+ const sec=(title,group,arr)=>`<p class="small" style="text-align:left;margin:10px 0 4px">${title}</p><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${arr.map((c,i)=>deckCardBtn(c,group,i,deckEditSel&&deckEditSel.group===group&&deckEditSel.i===i)).join('')}</div>`;
  if(editing){
   const monBtns=[...deckComp.front.map((c,i)=>deckCardBtn(c,'front',i,deckEditSel&&deckEditSel.group==='front'&&deckEditSel.i===i)),...deckComp.back.map((c,i)=>deckCardBtn(c,'back',i,deckEditSel&&deckEditSel.group==='back'&&deckEditSel.i===i))].join('');
-  $('deckEditList').innerHTML=`<p class="small" style="text-align:left;margin:10px 0 4px">モンスター（10枚・前衛${fc}／後衛${bc}）</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${monBtns}</div>`+sec('マジック枠（4枚）','magic',deckComp.magic);
+  $('deckEditList').innerHTML=`<p class="small" style="text-align:left;margin:10px 0 4px">モンスター（10枚・前衛${fc}／後衛${bc}）</p><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${monBtns}</div>`+sec('マジック枠（4枚）','magic',deckComp.magic);
  }else{
   $('deckEditList').innerHTML=sec('前衛（5枚）','front',deckComp.front)+sec('後衛（5枚）','back',deckComp.back)+sec('マジック枠（4枚）','magic',deckComp.magic);
  }
@@ -315,7 +328,7 @@ function renderDeckPool(editing){
  const el=$('deckEditPool');
  if(!editing||!deckEditSel){el.innerHTML=editing?'<p class="small">上のカードをタップすると差し替え候補が出ます。</p>':'';return}
  const pool=deckPoolFor(deckEditSel.group);
- el.innerHTML=`<p class="small" style="text-align:left;margin:12px 0 4px">差し替え候補（${dn(deckComp[deckEditSel.group][deckEditSel.i])} →）</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${pool.map(c=>deckCardBtn(c,'pool',c.no,false)).join('')||'<p class="small">候補なし</p>'}</div>`;
+ el.innerHTML=`<p class="small" style="text-align:left;margin:12px 0 4px">差し替え候補（${dn(deckComp[deckEditSel.group][deckEditSel.i])} →）</p><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${pool.map(c=>deckCardBtn(c,'pool',c.no,false)).join('')||'<p class="small">候補なし</p>'}</div>`;
  el.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>swapDeckCard(+b.dataset.deck.split(':')[1]));
 }
 function fixDeckSuper(){
@@ -395,7 +408,7 @@ const layer=$('fxLayer');if(!layer)return;
 const slot=hit.el?null:fxSlotEl(hit.side,hit.pos);
 const mon=hit.el||(slot?slot.querySelector('.monster'):null);
 const c=fxCenter(mon||slot);if(!c)return;
-if(mon){cancelSummonFx(mon);mon.classList.remove('fxShake');void mon.offsetWidth;mon.classList.add('fxShake');setTimeout(()=>mon.classList.remove('fxShake'),480)}
+if(mon){const _se=cancelSummonFx(mon);mon.classList.remove('fxShake');void mon.offsetWidth;mon.classList.add('fxShake');setTimeout(()=>mon.classList.remove('fxShake'),480);resumeSummonFx(mon,_se,490)}
 if(icon){let d=document.createElement('div');d.className='fx fxHit';d.textContent=icon;d.style.left=c.x+'px';d.style.top=c.y+'px';layer.appendChild(d);setTimeout(()=>d.remove(),540)}
 let label=hit.label!==undefined?hit.label:(hit.amount!==undefined&&hit.amount!==null?(hit.amount===0?'0':'-'+hit.amount):null);
 if(label!==null){let d=document.createElement('div');d.className=hit.label!==undefined?'fx fxLbl':'fx fxDmg';d.textContent=label;if(hit.color)d.style.color=hit.color;d.style.left=c.x+'px';d.style.top=(c.y-34)+'px';layer.appendChild(d);setTimeout(()=>d.remove(),880)}
@@ -415,14 +428,14 @@ const h0=hits[0];const tSlot=h0&&!h0.el?fxSlotEl(h0.side,h0.pos):null;
 const tC=h0?fxCenter(h0.el||(tSlot?tSlot.querySelector('.monster'):null)||tSlot):null;
 if(fromMon&&fromC&&tC){
 const dx=(tC.x-fromC.x)*0.55,dy=(tC.y-fromC.y)*0.55;
-cancelSummonFx(fromMon);fromMon.classList.add('fxLunge');
+const _se=cancelSummonFx(fromMon);fromMon.classList.add('fxLunge');
 if(ev.kind==='fly'){fromMon.style.transform='translate('+(dx*0.45)+'px,'+(dy*0.45-52)+'px) rotate('+(dx>=0?12:-12)+'deg) scale(1.07)';
 setTimeout(()=>{fromMon.style.transform='translate('+dx+'px,'+dy+'px) rotate('+(dx>=0?-7:7)+'deg) scale(1.05)'},190);
 setTimeout(impact,370);setTimeout(()=>{fromMon.style.transform=''},430);
-setTimeout(()=>fromMon.classList.remove('fxLunge'),640);finish(760);return}
+setTimeout(()=>fromMon.classList.remove('fxLunge'),640);resumeSummonFx(fromMon,_se,470);finish(760);return}
 fromMon.style.transform='translate('+dx+'px,'+dy+'px) scale(1.06)';
 setTimeout(impact,190);setTimeout(()=>{fromMon.style.transform=''},300);
-setTimeout(()=>fromMon.classList.remove('fxLunge'),500);finish(700);return;
+setTimeout(()=>fromMon.classList.remove('fxLunge'),500);resumeSummonFx(fromMon,_se,340);finish(700);return;
 }
 impact();finish(650);return;
 }
@@ -486,7 +499,7 @@ let prevUnits={you:{},cpu:{}},summonFxAt={};
 // 召喚演出は「その側に初めて現れた個体(uid)」と「レベルアップ」だけ。押し出し・移動・ワープ・レベルダウンでは再生しない。
 // 再描画でDOMが作り直されても、開始時刻から負のanimation-delayで途中から再開する。
 function applySummonFx(){const now=Date.now();[['you',you],['cpu',cpu]].forEach(([side,field])=>{const prev=prevUnits[side],cur={};field.forEach((m,i)=>{if(!m)return;const key=m.uid||('no'+m.no);cur[key]=m.lv;if(!(key in prev)||m.lv>prev[key])summonFxAt[side+':'+key]=now;const t=summonFxAt[side+':'+key];if(t&&now-t<900){const el=document.querySelector(`[data-unit="${side}-${i}"] .monster`);if(el){el.classList.add('summon3d');el.style.animationDelay='-'+(now-t)+'ms'}}});prevUnits[side]=cur});for(const k in summonFxAt)if(now-summonFxAt[k]>=900)delete summonFxAt[k]}
-function cancelSummonFx(mon){if(!mon)return;mon.classList.remove('summon3d');mon.style.animationDelay='';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)delete summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]}}
+function cancelSummonFx(mon){if(!mon)return -1;const _had=mon.classList.contains('summon3d');const _elapsed=_had?Math.max(0,-(parseFloat(mon.style.animationDelay)||0)):-1;mon.classList.remove('summon3d');mon.style.animationDelay='';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)delete summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]}return _elapsed} function resumeSummonFx(mon,elapsed,delay){if(!mon||elapsed<0||elapsed>500)return;setTimeout(()=>{if(!document.contains(mon))return;mon.classList.remove('summon3d');void mon.offsetWidth;mon.classList.add('summon3d');mon.style.animationDelay='0ms';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]=Date.now()}},delay)}
 function monsterHTML(m,i,side){const sel=side==='you'&&selected&&typeof selected==='object'&&selected.unit===i;const tgt=side==='cpu'&&pendingMove!==null;const idleDelay=-((Date.now()/1000)%2.6);return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}${sel?' selectedUnit':''}${tgt?' targetable':''}" ><div class="emoji"><img class="cardArt" style="animation-delay:${idleDelay.toFixed(2)}s" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}${m.powerDown?'　<span style="color:#b388ff">⬇弱体</span>':''}</div></div></div>`}
 function selectCard(i){selected=i;render()}
 function summon(i,pos){return onlineAction(()=>summonInner(i,pos))}
@@ -914,9 +927,9 @@ function dexShow(no){
  if(c.type==='magic')h+=`<p>${c.desc}</p>`;
  else h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}（モチーフ技：${m.name}） 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}`).join('<br>')}</div>`).join('');
  h+='<div style="margin-top:14px"><b>攻撃モーション確認</b><div id="dexStage" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;padding:14px 10px;background:#141a33;border-radius:12px">'
-+'<div class="monster" id="dexAtk" style="width:118px;flex:none"><div class="emoji"><img class="cardArt" src="'+ART[c.no]+'" alt=""></div><div class="name">'+dn(c)+'</div></div>'
++'<div class="monster" id="dexAtk" style="flex:1 1 0;min-width:0;max-width:118px"><div class="emoji"><img class="cardArt" src="'+ART[c.no]+'" alt=""></div><div class="name">'+dn(c)+'</div></div>'
 +'<div style="font-size:22px">⚔️</div>'
-+'<div class="monster enemy" id="dexTgt" style="width:118px;flex:none"><div class="emoji" style="font-size:44px;line-height:72px">🎯</div><div class="name">ダミー</div><div class="stats"><span class="hp">HP 99</span></div></div></div>';
++'<div class="monster enemy" id="dexTgt" style="flex:1 1 0;min-width:0;max-width:118px"><div class="emoji" style="font-size:44px;line-height:72px">🎯</div><div class="name">ダミー</div><div class="stats"><span class="hp">HP 99</span></div></div></div>';
 if(c.type==='magic')h+='<button data-dexmagic="1">▶ '+dn(c)+'のモーション</button>';
 else{const seen={};c.levels.forEach(l=>l.moves.forEach(m=>{seen[m.name]=m}));
 h+=Object.values(seen).map(m=>'<button data-dexmove="'+m.name+'" style="margin:0 6px 6px 0">▶ '+dmn(m.name)+'</button>').join('');}
