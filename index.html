@@ -109,7 +109,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 @keyframes resultShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 .confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:80;pointer-events:none;animation:confFall linear forwards}
 @keyframes confFall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
-.packCard{display:inline-block;width:29%;margin:1.5%;vertical-align:top;background:linear-gradient(155deg,#e6d7ad,#9e875e);color:#252a32;border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800}
+.packCard{display:inline-block;width:17%;margin:1%;vertical-align:top;background:linear-gradient(155deg,#e6d7ad,#9e875e);color:#252a32;border-radius:12px;padding:6px 2px;font-size:11px;font-weight:800;word-break:break-all}
 .packCard img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .emptyFieldMsg{margin:8px 0 4px;padding:10px 12px;border:2px solid #ffd36a;border-radius:12px;background:#4a3510;color:#ffe9a8;font-weight:900;font-size:14px;text-align:center;box-shadow:0 0 0 2px #0006,0 4px 14px #0008;animation:emptyPulse 1.1s ease-in-out infinite alternate}
 @keyframes emptyPulse{from{transform:scale(1)}to{transform:scale(1.02)}}
@@ -235,7 +235,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.2</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.3</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -281,12 +281,12 @@ button[data-deck] img{max-width:100%;height:auto}
     <h2>🎁 コレクション</h2>
     <div class="recordLine" id="coinLine"></div>
     <div class="menuGrid">
-      <button id="packBtn">パック開封（100コイン）</button>
+      <button id="packBtn">パック開封（100コイン・5枚）</button>
       <button class="secondary" id="menuDexBtn">📖 図鑑</button>
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.3.2</p>
+  <p class="small">v1.3.3</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -854,9 +854,9 @@ function renderMenuInfo(){let r=loadRecord();let el=$('recordLine');if(el)el.tex
 function recordResult(win){if(resultRecorded)return;resultRecorded=true;let r=loadRecord();if(win)r.win++;else r.lose++;r.history.unshift({win:!!win,rule:ruleMode,online:!!onlineMode,at:Date.now()});r.history=r.history.slice(0,30);localStorage.setItem('cb-record',JSON.stringify(r));saveCoins(loadCoins()+(win?100:30));let rr=$('resultRecord');if(rr)rr.textContent=`戦績 ${r.win}勝 ${r.lose}敗 ／ 🪙+${win?100:30}コイン`;renderMenuInfo()}
 function confettiFx(){const colors=['#ffd36a','#7ee7ef','#ff8fb3','#8de0a5','#c6b9ef'];for(let i=0;i<50;i++){let d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=colors[i%colors.length];d.style.animationDuration=(1.4+Math.random()*1.4)+'s';d.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}}
 function packChime(rarity){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=packChime.ctx||(packChime.ctx=new AC());if(ctx.state==='suspended')ctx.resume();const notes=rarity>=6?[523,659,784,1047,1319]:[659,784,1047];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;const t=ctx.currentTime+i*0.12;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.5)})}catch(e){}}
-function openPack(){let coins=loadCoins();let area=$('packArea');if(coins<100){area.innerHTML='<p class="small">コインが足りないよ。対戦して貯めよう！</p>';return}saveCoins(coins-100);let col=loadCollection();let got=[];const weights=c=>Math.pow(0.55,c.rarity-1);for(let i=0;i<3;i++){let pool=cardDefs;let total=pool.reduce((a,c)=>a+weights(c),0);let x=Math.random()*total;let pick=pool[0];for(let c of pool){x-=weights(c);if(x<=0){pick=c;break}}let dup=!!col[pick.no];col[pick.no]=(col[pick.no]||0)+1;got.push({c:pick,dup})}localStorage.setItem('cb-collection',JSON.stringify(col));let refund=got.filter(g=>g.dup).length*10;if(refund)saveCoins(loadCoins()+refund);const maxR=Math.max(...got.map(g=>g.c.rarity));
+function openPack(){let coins=loadCoins();let area=$('packArea');if(coins<100){area.innerHTML='<p class="small">コインが足りないよ。対戦して貯めよう！</p>';return}saveCoins(coins-100);let col=loadCollection();let got=[];const weights=c=>Math.pow(0.55,c.rarity-1);for(let i=0;i<5;i++){let pool=cardDefs;let total=pool.reduce((a,c)=>a+weights(c),0);let x=Math.random()*total;let pick=pool[0];for(let c of pool){x-=weights(c);if(x<=0){pick=c;break}}let dup=!!col[pick.no];col[pick.no]=(col[pick.no]||0)+1;got.push({c:pick,dup})}localStorage.setItem('cb-collection',JSON.stringify(col));let refund=got.filter(g=>g.dup).length*10;if(refund)saveCoins(loadCoins()+refund);const maxR=Math.max(...got.map(g=>g.c.rarity));
 area.innerHTML=(maxR>=6?'<p style="font-size:20px;font-weight:900;color:#ffd36a;margin:8px 0">🌈 激レア出現！！ 🌈</p>':maxR>=5?'<p style="font-size:17px;font-weight:900;color:#ffe08b;margin:8px 0">✨ レア出現！ ✨</p>':'')
-+'<div>'+got.map((g,i)=>`<div class="packCard${g.c.rarity>=6?' packSuperRare':g.c.rarity>=5?' packRare':''}" style="animation-delay:${(i*0.35)+'s'}"><img src="${ART[g.c.no]}" alt=""><div>${dn(g.c)}</div><div>${'★'.repeat(g.c.rarity)} ${g.c.cat}</div>${g.c.rarity>=6?'<div class="packRareLabel">🌈 激レア！</div>':g.c.rarity>=5?'<div class="packRareLabel">✨ レア！</div>':''}<div>${g.dup?'重複 +10コイン':'NEW!'}</div></div>`).join('')+'</div>'+ownedHtml();
++'<div>'+got.map((g,i)=>`<div class="packCard${g.c.rarity>=6?' packSuperRare':g.c.rarity>=5?' packRare':''}" style="animation-delay:${(i*0.28)+'s'}"><img src="${ART[g.c.no]}" alt=""><div>${dn(g.c)}</div><div>${'★'.repeat(g.c.rarity)} ${g.c.cat}</div>${g.c.rarity>=6?'<div class="packRareLabel">🌈 激レア！</div>':g.c.rarity>=5?'<div class="packRareLabel">✨ レア！</div>':''}<div>${g.dup?'重複 +10コイン':'NEW!'}</div></div>`).join('')+'</div>'+ownedHtml();
 if(maxR>=5){packChime(maxR);if(maxR>=6)confettiFx()}}
 function ownedHtml(){let col=loadCollection();let owned=cardDefs.filter(c=>col[c.no]);if(!owned.length)return '<p class="small">所持カードはまだないよ</p>';return `<p class="small" style="margin:10px 0 4px">所持 ${owned.length} / 32種</p><div style="max-height:180px;overflow:auto">`+owned.map(c=>`<div class="ownedRow"><span>${dn(c)}（${c.cat} ★${c.rarity}）</span><b>×${col[c.no]}</b></div>`).join('')+'</div>'}
 function updateSurrenderBtn(){let b=$('surrenderBtn');if(!b)return;let active=!spectateMode&&!ended&&$('startOverlay').classList.contains('hidden')&&(!onlineMode||onlineStarted);b.classList.toggle('hidden',!active);b.disabled=!active||fxBusy}
