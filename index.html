@@ -214,7 +214,7 @@ button[data-deck] img{max-width:100%;height:auto}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.2.2</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.2.3</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -265,7 +265,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.2.2</p>
+  <p class="small">v1.2.3</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -689,10 +689,12 @@ function aiTurn(side,gen){
  log('―― '+specName(side)+'のターン ――');render();
  setTimeout(()=>{if(!spectateMode||gen!==battleGen||ended)return;pushForward(field,specName(side)+'の');specSummon(side,gen,0)},900)}
 function aiSummonPick(cands,field){let empty=[0,1].filter(p=>!field[p]);let match=cands.filter(x=>empty.some(p=>x.c.cat===ROW[p]));let pool=(match.length&&(cpuLevel!=='weak'||Math.random()<0.5))?match:cands;let pick=cpuLevel==='strong'?[...pool].sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?pool[Math.floor(Math.random()*pool.length)]:pool[0];let pos=empty.find(p=>pick.c.cat===ROW[p]);if(pos===undefined)pos=empty[0];return{idx:pick.i,pos}}
+function aiReposition(field,cands,label){if(cpuLevel==='weak'&&Math.random()<0.5)return false;for(let pos=0;pos<2;pos++){let m=field[pos],to=1-pos;if(m&&m.cat!==ROW[pos]&&!field[to]&&cands.some(x=>x.c.cat===ROW[pos])){field[to]=m;field[pos]=null;m.attacked=true;log(label+dn(m)+'を'+ROW[to]+'へ移動した（このターン攻撃不可）');return true}}return false}
 function specSummon(side,gen,tries){
  if(!spectateMode||gen!==battleGen||ended)return;
  const field=side==='you'?you:cpu,myHand=side==='you'?hand:cpuHand,stone=side==='you'?youStone:cpuStone;
  let cands=myHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=stone)&&[0,1].some(p=>!field[p]));
+ if(alive(field).length<2&&tries<3&&cands.length&&aiReposition(field,cands,specName(side)+'の')){render();setTimeout(()=>specSummon(side,gen,tries),800);return}
  if(alive(field).length<2&&tries<3&&cands.length){
   let pick=aiSummonPick(cands,field);
   let c=myHand.splice(pick.idx,1)[0];if(ruleMode!=='new'){if(side==='you')youStone-=c.cost;else cpuStone-=c.cost}
@@ -728,6 +730,7 @@ function specEndTurn(side,gen){
 function cpuTurn(){
  if(ended)return;let gen=battleGen;turn='cpu';cpu.forEach(m=>{if(m)m.shield=false});if(ruleMode==='new')cpuStone=cpuMax;pushForward(cpu,'CPUの');render();setTimeout(()=>{if(gen!==battleGen||ended)return;pushForward(cpu,'CPUの');
   // CPU summons affordable monsters
+  aiReposition(cpu,cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=cpuStone)),'CPUの');
   let tries=0;while(alive(cpu).length<2&&tries++<3){let cands=cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=cpuStone)&&[0,1].some(p=>!cpu[p]&&canPlace(x.c,p)));if(!cands.length)break;let pick=aiSummonPick(cands,cpu);let c=cpuHand.splice(pick.idx,1)[0];if(ruleMode!=='new')cpuStone-=c.cost;let pos=pick.pos;cpu[pos]=clone(c);log(`CPUが${dn(c)}を${ROW[pos]}に召喚！`);}
   let cpuMagicUsed=tryAiMagic('cpu','pre');
   // CPU attacks weakest available target
