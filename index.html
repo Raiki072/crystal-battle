@@ -196,6 +196,7 @@ button[data-deck] img{max-width:100%;height:auto}
 .packRareLabel{color:#b3005e;font-size:13px}
 .ownedOnlyRow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:8px 0;text-align:left}
 .ownedOnlyRow input{width:20px;height:20px}
+.rulesBody{text-align:left;font-size:13px;line-height:1.75;color:#d3e0ef}.rulesBody h2{color:var(--gold);font-size:16px;margin:16px 0 4px}.rulesBody h3{color:var(--cyan);font-size:14px;margin:12px 0 2px}.rulesBody p{margin:4px 0;text-align:left}.rulesBody ul{margin:4px 0;padding-left:20px}.rulesBody b{color:#ffe08b}
 </style>
 </head>
 <body>
@@ -235,7 +236,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.9</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール</button><span class="small">v1.3.10</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -278,6 +279,11 @@ button[data-deck] img{max-width:100%;height:auto}
     <p class="small" style="margin:8px 0 0">AI1（下）とAI2（上）が自動で戦うよ。強さは上のCPUの強さ設定を使う。マジックも使うよ。戦績・コインには入らない。</p>
   </div>
   <div class="menuSec">
+    <h2>📜 ルール説明</h2>
+    <button class="secondary" id="menuRulesBtn">ルールを見る（オリジナル／スピードバトル）</button>
+    <p class="small" style="margin:8px 0 0">勝敗条件、◆（ダイヤ）の使い方、レベルアップ・進化・マジックまでまとめてあるよ。</p>
+  </div>
+  <div class="menuSec">
     <h2>🎁 コレクション</h2>
     <div class="recordLine" id="coinLine"></div>
     <div class="menuGrid">
@@ -286,7 +292,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.3.9</p>
+  <p class="small">v1.3.10</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -303,6 +309,61 @@ button[data-deck] img{max-width:100%;height:auto}
 <div id="turnBanner" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50"><div id="turnBannerText" style="background:rgba(0,0,0,.75);color:#fff;font-size:32px;font-weight:bold;padding:20px 36px;border-radius:16px"></div></div>
 <div class="overlay hidden" id="resultOverlay"><div class="modal">
   <div style="font-size:56px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><p class="recordLine" id="resultRecord"></p><button id="againBtn">もう一度遊ぶ</button> <button class="secondary" id="resultMenuBtn">メニューへ</button>
+</div></div>
+<div class="overlay hidden" id="rulesOverlay" style="z-index:70"><div class="modal menuModal">
+  <h1 class="menuTitle" style="font-size:26px">📜 ルール説明</h1>
+  <div class="rulesBody">
+    <h2>🎯 勝敗条件</h2>
+    <p><b>オリジナル：</b>相手モンスターを合計<b>5体</b>倒したら勝利。</p>
+    <p><b>スピードバトル（DS本家）：</b>相手のダイヤ上限が<b>6</b>になったら勝利（自分の上限が6になったら敗北）。</p>
+    <p>先行・後行はランダム。投了ボタンで負けとして終了もできる。</p>
+    <h2>🃏 対戦の流れ</h2>
+    <ul>
+      <li>デッキはモンスター10枚＋マジック4枚。開始前に「デッキを編集しますか？」で入れ替えできる（同じモンスターは2枚まで）。</li>
+      <li>手札はモンスター3枚＋マジック4枚で開始。毎ターン開始時にモンスターを1枚引く。手札上限はマジック込みで7枚。</li>
+      <li>フィールドは前衛1枠・後衛1枠。どのモンスターも前衛・後衛どちらにも置ける。</li>
+      <li>攻撃は基本、敵の前衛に当たる。技の射程によっては後衛も狙える。</li>
+      <li>ターン開始時、前衛が空で後衛だけいたら自動で前衛へ押し出される。</li>
+      <li>自分のフィールドが空のままではターン終了できない（出せるモンスターが手札にない場合を除く）。</li>
+    </ul>
+    <h2>🔀 移動・入れ替え</h2>
+    <ul>
+      <li>空き枠へ前衛⇔後衛の移動ができる。移動したモンスターはそのターン攻撃できない。</li>
+      <li>両枠にいるときは前衛と後衛を入れ替えできる。その場合2匹ともそのターンは行動できない。どちらかが行動済みだと入れ替えできない。</li>
+    </ul>
+    <h2>💎 ◆（ダイヤ）</h2>
+    <h3>オリジナル</h3>
+    <ul>
+      <li>◆3で開始し、自分のターン開始時に+1（最大100）。</li>
+      <li>召喚コストはレアリティで決まる（★1〜2：◆0、★3〜4：◆1、★5〜6：◆2）。技やマジックにも◆がかかるものがある。</li>
+      <li>モンスターが倒れたら、その召喚◆とレベルアップ◆は持ち主に戻る。技・マジックで使った◆は戻らない。</li>
+      <li>敵を倒しても◆は増えない。</li>
+    </ul>
+    <h3>スピードバトル（DS本家）</h3>
+    <ul>
+      <li>召喚に◆は不要。◆はターンで増えない。</li>
+      <li>ダイヤ上限は1から開始し、<b>自分のモンスターが敵に倒されるたび上限+1</b>（最大6）。</li>
+      <li>技・マジック・レベルアップ・進化で使ったダイヤは、次の自分のターン開始時に上限まで回復する。</li>
+    </ul>
+    <h2>⬆️ レベルアップ</h2>
+    <p>敵モンスターを倒したモンスターは、<b>そのターンの間だけ</b>◆1でレベルアップできる。HPは全回復し、技も強くなる。ターンを終えると権利は消える。</p>
+    <h2>🌟 進化（スーパー）</h2>
+    <ul>
+      <li>デッキに進化元モンスターがいる場合、対応するスーパーカードをマジック枠1枚分として1枚入れられる（マジック3枚＋スーパー1枚）。</li>
+      <li>直接召喚はできない。<b>進化元がLv2の状態で敵モンスターを倒したターン</b>に◆1で進化できる。</li>
+      <li>進化すると敵モンスターは全部倒れる。進化したターンは行動できない。</li>
+    </ul>
+    <h2>✨ マジック</h2>
+    <ul>
+      <li>手札のマジックを選んで「マジック使用」。対象が2体いるときは、光っているモンスターをタップして対象を選ぶ（味方は青緑、敵は赤）。キャンセルしても◆やカードは消費しない。</li>
+      <li>盾（鋼の守り／双盾の守り）はダメージ-1が次の自分のターン開始時まで続く。</li>
+      <li>弱体化の霧は相手の技の威力を1ターン下げる。</li>
+      <li>爆裂特攻などの自爆系は、与えたダメージと同じ反動を受ける。HPが残れば生き残る。</li>
+    </ul>
+    <h2>🎁 コレクション</h2>
+    <p>対戦でコインが貯まる（勝利+100、敗北+30）。パックは100コインで5枚。重複カードは1枚+10コインに変換。「所持カードだけでデッキ編集」をオンにすると、集めたカードだけでデッキを組める。</p>
+  </div>
+  <button id="rulesCloseBtn" style="width:100%;margin-top:14px">閉じる</button>
 </div></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
@@ -1195,7 +1256,7 @@ pushFx(ev);playFx();
 }
 ['summonBtn','attackBtn','magicBtn'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.getElementById('fieldPanel').scrollIntoView({behavior:'smooth',block:'start'})));
 document.getElementById('moveArea').addEventListener('click',e=>{if(e.target.closest('button'))document.getElementById('fieldPanel').scrollIntoView({behavior:'smooth',block:'start'})});
-document.getElementById('dexBtn').onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};
+document.getElementById('dexBtn').onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};{let openRules=()=>$('rulesOverlay').classList.remove('hidden');let rb=$('rulesBtn');if(rb)rb.onclick=openRules;let mb=$('menuRulesBtn');if(mb)mb.onclick=openRules;let rc=$('rulesCloseBtn');if(rc)rc.onclick=()=>$('rulesOverlay').classList.add('hidden');$('rulesOverlay').addEventListener('click',e=>{if(e.target.id==='rulesOverlay')$('rulesOverlay').classList.add('hidden')})}
 document.getElementById('dexClose').onclick=()=>{fxQueue=fxQueue.filter(e=>!e.local);document.getElementById('dex').style.display='none'};
 document.getElementById('dexSearch').oninput=dexRender;
 document.getElementById('dexFilters').onclick=e=>{let b=e.target.closest('[data-dexf]');if(b){dexFilter=b.dataset.dexf;dexRender()}};
