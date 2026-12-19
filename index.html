@@ -61,11 +61,22 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 @keyframes fxDmg{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-75%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
 .monster.fxShake{animation:fxShake.45s}
 @keyframes fxShake{20%{transform:translateX(9px) rotate(2deg);filter:brightness(1.9) sepia(1) hue-rotate(-45deg)}40%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
-/* v1.1.3 フィールド配置は従来型に戻し、キャラは枠なし・白背景なし */
+/* v1.1.4 フィールド配置は従来型に戻し、キャラは枠なし・白背景なし */
 .slot{perspective:700px}
 .monster{width:auto;min-height:0;background:transparent;border:0;box-shadow:none;padding:2px 0;transform-style:preserve-3d;will-change:transform}
 .monster.enemy{background:transparent;border:0}
+.monster{text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.monster .cardArt{-webkit-user-drag:none}
+.rowlabel{pointer-events:none}
 .monster .emoji{position:relative;display:inline-block;line-height:0}
+.monster .emoji::before{content:'';position:absolute;left:50%;bottom:-4px;width:108%;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(190,225,255,.38) 0%,rgba(90,150,205,.24) 45%,rgba(60,110,165,0) 72%);box-shadow:0 0 16px rgba(110,180,240,.30)}
+.monster.enemy .emoji::before{background:radial-gradient(ellipse at center,rgba(255,205,225,.36) 0%,rgba(205,110,155,.22) 45%,rgba(165,70,115,0) 72%);box-shadow:0 0 16px rgba(240,140,185,.28)}
+.monster.selectedUnit .emoji::before{background:radial-gradient(ellipse at center,rgba(190,250,255,.75) 0%,rgba(90,200,230,.45) 45%,rgba(60,160,200,0) 72%);box-shadow:0 0 0 3px rgba(126,231,239,.9),0 0 24px rgba(126,231,239,.8)}
+.monster.selectedUnit .name{outline:2px solid var(--cyan)}
+.monster.targetable{cursor:pointer}
+.monster.targetable .emoji::before{background:radial-gradient(ellipse at center,rgba(255,215,215,.75) 0%,rgba(230,110,110,.45) 45%,rgba(200,60,60,0) 72%);box-shadow:0 0 0 3px rgba(255,110,110,.95),0 0 24px rgba(255,90,90,.85);animation:targetPulse .7s ease-in-out infinite alternate}
+@keyframes targetPulse{from{opacity:.6}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.monster .cardArt,.monster .emoji::after,.monster.summon3d,.monster.summon3d::after,.monster.targetable .emoji::before,.emptyFieldMsg{animation:none!important}}
 .monster .emoji::after{content:'';position:absolute;left:50%;bottom:-5px;width:74%;height:13px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);animation:shadowPulse 2.6s ease-in-out infinite}
 .monster .cardArt{position:relative;z-index:1;width:78px;height:78px;object-fit:contain;border-radius:0;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));animation:idleFloat 2.6s ease-in-out infinite}
 .cardArt{object-fit:contain}
@@ -74,7 +85,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 @keyframes idleFloat{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}50%{transform:translateY(-6px) rotate(1.6deg) scale(1.02)}}
 @keyframes shadowPulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.95}50%{transform:translateX(-50%) scale(.84);opacity:.68}}
 .monster.summon3d{animation:summon3d .9s cubic-bezier(.18,1.35,.35,1) both;z-index:6}
-.monster.summon3d::after{content:'';position:absolute;left:50%;bottom:14px;width:140px;height:32px;margin-left:-70px;border:3px solid #ffd94d;border-radius:50%;pointer-events:none;transform:rotateX(64deg);animation:summonRing .9s ease-out both}
+.monster.summon3d::after{content:'';position:absolute;left:50%;bottom:40px;width:124px;height:30px;margin-left:-62px;border:3px solid #ffd94d;border-radius:50%;pointer-events:none;transform:rotateX(64deg);animation:summonRing .9s ease-out both}
 @keyframes summon3d{0%{opacity:0;transform:translateY(-52px) translateZ(-160px) rotateY(105deg) rotateX(26deg) scale(.42);filter:brightness(2.3) blur(2px)}42%{opacity:1;transform:translateY(7px) translateZ(24px) rotateY(-15deg) rotateX(-5deg) scale(1.1);filter:brightness(1.35)}63%{transform:translateY(-10px) rotateY(8deg) scale(.97)}82%{transform:translateY(3px) rotateY(-3deg) scale(1.03)}100%{opacity:1;transform:translateY(0) rotateY(0) scale(1);filter:brightness(1)}}
 @keyframes summonRing{0%{opacity:0;transform:rotateX(64deg) scale(.45)}35%{opacity:1}100%{opacity:0;transform:rotateX(64deg) scale(1.35)}}
 .monster.fxLunge{transition:transform.18s ease-out;position:relative;z-index:5}
@@ -138,7 +149,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.3</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.1.4</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -189,7 +200,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.1.3</p>
+  <p class="small">v1.1.4</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -357,7 +368,7 @@ const layer=$('fxLayer');if(!layer)return;
 const slot=hit.el?null:fxSlotEl(hit.side,hit.pos);
 const mon=hit.el||(slot?slot.querySelector('.monster'):null);
 const c=fxCenter(mon||slot);if(!c)return;
-if(mon){mon.classList.remove('fxShake');void mon.offsetWidth;mon.classList.add('fxShake');setTimeout(()=>mon.classList.remove('fxShake'),480)}
+if(mon){cancelSummonFx(mon);mon.classList.remove('fxShake');void mon.offsetWidth;mon.classList.add('fxShake');setTimeout(()=>mon.classList.remove('fxShake'),480)}
 if(icon){let d=document.createElement('div');d.className='fx fxHit';d.textContent=icon;d.style.left=c.x+'px';d.style.top=c.y+'px';layer.appendChild(d);setTimeout(()=>d.remove(),540)}
 let label=hit.label!==undefined?hit.label:(hit.amount!==undefined&&hit.amount!==null?(hit.amount===0?'0':'-'+hit.amount):null);
 if(label!==null){let d=document.createElement('div');d.className=hit.label!==undefined?'fx fxLbl':'fx fxDmg';d.textContent=label;if(hit.color)d.style.color=hit.color;d.style.left=c.x+'px';d.style.top=(c.y-34)+'px';layer.appendChild(d);setTimeout(()=>d.remove(),880)}
@@ -377,7 +388,7 @@ const h0=hits[0];const tSlot=h0&&!h0.el?fxSlotEl(h0.side,h0.pos):null;
 const tC=h0?fxCenter(h0.el||(tSlot?tSlot.querySelector('.monster'):null)||tSlot):null;
 if(fromMon&&fromC&&tC){
 const dx=(tC.x-fromC.x)*0.55,dy=(tC.y-fromC.y)*0.55;
-fromMon.classList.add('fxLunge');
+cancelSummonFx(fromMon);fromMon.classList.add('fxLunge');
 if(ev.kind==='fly'){fromMon.style.transform='translate('+(dx*0.45)+'px,'+(dy*0.45-52)+'px) rotate('+(dx>=0?12:-12)+'deg) scale(1.07)';
 setTimeout(()=>{fromMon.style.transform='translate('+dx+'px,'+dy+'px) rotate('+(dx>=0?-7:7)+'deg) scale(1.05)'},190);
 setTimeout(impact,370);setTimeout(()=>{fromMon.style.transform=''},430);
@@ -444,9 +455,12 @@ function render(){
   $('endBtn').disabled=spectateMode||fxBusy||turn!=='you'||ended;
  if(onlineMode&&onlineStarted&&!applyingRemote&&(turn==='you'||ended))sendOnlineState();
 }
-let prevFieldSig={you:[null,null],cpu:[null,null]};
-function applySummonFx(){[['you',you],['cpu',cpu]].forEach(([side,field])=>{field.forEach((m,i)=>{const sig=m?m.no+'-'+m.lv:null;if(sig&&sig!==prevFieldSig[side][i]){const el=document.querySelector(`[data-unit="${side}-${i}"] .monster`);if(el)el.classList.add('summon3d')}prevFieldSig[side][i]=sig})})}
-function monsterHTML(m,i,side){return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}" ><div class="emoji"><img class="cardArt" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}</div></div></div>`}
+let prevUnits={you:{},cpu:{}},summonFxAt={};
+// 召喚演出は「その側に初めて現れた個体(uid)」と「レベルアップ」だけ。押し出し・移動・ワープ・レベルダウンでは再生しない。
+// 再描画でDOMが作り直されても、開始時刻から負のanimation-delayで途中から再開する。
+function applySummonFx(){const now=Date.now();[['you',you],['cpu',cpu]].forEach(([side,field])=>{const prev=prevUnits[side],cur={};field.forEach((m,i)=>{if(!m)return;const key=m.uid||('no'+m.no);cur[key]=m.lv;if(!(key in prev)||m.lv>prev[key])summonFxAt[side+':'+key]=now;const t=summonFxAt[side+':'+key];if(t&&now-t<900){const el=document.querySelector(`[data-unit="${side}-${i}"] .monster`);if(el){el.classList.add('summon3d');el.style.animationDelay='-'+(now-t)+'ms'}}});prevUnits[side]=cur});for(const k in summonFxAt)if(now-summonFxAt[k]>=900)delete summonFxAt[k]}
+function cancelSummonFx(mon){if(!mon)return;mon.classList.remove('summon3d');mon.style.animationDelay='';const slot=mon.closest?mon.closest('[data-unit]'):null;if(slot){const parts=slot.dataset.unit.split('-'),m=(parts[0]==='you'?you:cpu)[+parts[1]];if(m)delete summonFxAt[parts[0]+':'+(m.uid||('no'+m.no))]}}
+function monsterHTML(m,i,side){const sel=side==='you'&&selected&&typeof selected==='object'&&selected.unit===i;const tgt=side==='cpu'&&pendingMove!==null;const idleDelay=-((Date.now()/1000)%2.6);return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}${sel?' selectedUnit':''}${tgt?' targetable':''}" ><div class="emoji"><img class="cardArt" style="animation-delay:${idleDelay.toFixed(2)}s" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}</div></div></div>`}
 function selectCard(i){selected=i;render()}
 function summon(i,pos){return onlineAction(()=>summonInner(i,pos))}
 function summonInner(i,pos){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];if(!c||c.type!=='monster'||(ruleMode!=='new'&&youStone<c.cost))return;if(c.cat==='スーパー'){log('スーパーは直接召喚できない。進化元がLv2で敵を倒したターンに進化ボタンで進化してね！');return}if(pos===undefined)pos=canPlace(c,0)&&!you[0]?0:1;if(you[pos]){log(ROW[pos]+'は埋まっている！');return}if(!canPlace(c,pos)){log(dn(c)+'は'+c.cat+'なので'+ROW[pos]+'には置けない！');return}if(ruleMode!=='new')youStone-=c.cost;you[pos]=clone(c);hand.splice(i,1);selected=null;log(`${dn(c)}を${ROW[pos]}に召喚！`);checkWin();render()}
