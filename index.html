@@ -153,7 +153,7 @@ button[data-deck] img{max-width:100%;height:auto}
 #dexStage .cardArt{max-width:100%;height:auto;aspect-ratio:1}
 @media(max-width:380px){.overlay{padding:10px}.modal{padding:14px}}
 
-/* v1.2.1 名前・攻/HPをキャラの右横に配置し、キャラ画像と重ならないように（スロット高さ74pxは維持） */
+/* v1.2.2 名前・攻/HPをキャラの右横に配置し、キャラ画像と重ならないように（スロット高さ74pxは維持） */
 #fieldPanel .monster{display:grid;grid-template-columns:64px 184px;grid-template-rows:1fr 1fr;column-gap:10px;justify-content:center;align-items:center;height:72px}
 #fieldPanel .monster .emoji{grid-row:1/3;align-self:end;justify-self:center;margin-top:8px}
 #fieldPanel .monster .name{position:static;transform:none;justify-self:start;align-self:end;margin:0 0 3px;text-align:left}
@@ -167,7 +167,7 @@ button[data-deck] img{max-width:100%;height:auto}
 #fieldPanel .monster.summon3d::after{left:calc(50% - 86px)}
 }
 
-/* v1.2.1 敵側（上側・AI観戦のAI2含む）は自分側と真反対の鏡像配置（名前左・キャラ右） */
+/* v1.2.2 敵側（上側・AI観戦のAI2含む）は自分側と真反対の鏡像配置（名前左・キャラ右） */
 #fieldPanel .monster.enemy{grid-template-columns:184px 64px}
 #fieldPanel .monster.enemy .emoji{grid-column:2}
 #fieldPanel .monster.enemy .name{grid-column:1;grid-row:1;justify-self:end;text-align:right}
@@ -214,7 +214,7 @@ button[data-deck] img{max-width:100%;height:auto}
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.2.1</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.2.2</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -265,7 +265,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <div id="packArea"></div>
   </div>
-  <p class="small">v1.2.1</p>
+  <p class="small">v1.2.2</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -688,14 +688,15 @@ function aiTurn(side,gen){
  pushForward(field,specName(side)+'の');
  log('―― '+specName(side)+'のターン ――');render();
  setTimeout(()=>{if(!spectateMode||gen!==battleGen||ended)return;pushForward(field,specName(side)+'の');specSummon(side,gen,0)},900)}
+function aiSummonPick(cands,field){let empty=[0,1].filter(p=>!field[p]);let match=cands.filter(x=>empty.some(p=>x.c.cat===ROW[p]));let pool=(match.length&&(cpuLevel!=='weak'||Math.random()<0.5))?match:cands;let pick=cpuLevel==='strong'?[...pool].sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?pool[Math.floor(Math.random()*pool.length)]:pool[0];let pos=empty.find(p=>pick.c.cat===ROW[p]);if(pos===undefined)pos=empty[0];return{idx:pick.i,pos}}
 function specSummon(side,gen,tries){
  if(!spectateMode||gen!==battleGen||ended)return;
  const field=side==='you'?you:cpu,myHand=side==='you'?hand:cpuHand,stone=side==='you'?youStone:cpuStone;
  let cands=myHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=stone)&&[0,1].some(p=>!field[p]));
  if(alive(field).length<2&&tries<3&&cands.length){
-  let idx=(cpuLevel==='strong'?cands.sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?cands[Math.floor(Math.random()*cands.length)]:cands[0]).i;
-  let c=myHand.splice(idx,1)[0];if(ruleMode!=='new'){if(side==='you')youStone-=c.cost;else cpuStone-=c.cost}
-  let pos=!field[0]?0:1;field[pos]=clone(c);log(specName(side)+'が'+dn(c)+'を'+ROW[pos]+'に召喚！');render();
+  let pick=aiSummonPick(cands,field);
+  let c=myHand.splice(pick.idx,1)[0];if(ruleMode!=='new'){if(side==='you')youStone-=c.cost;else cpuStone-=c.cost}
+  let pos=pick.pos;field[pos]=clone(c);log(specName(side)+'が'+dn(c)+'を'+ROW[pos]+'に召喚！');render();
   setTimeout(()=>specSummon(side,gen,tries+1),800);return}
  specMagicPhase(side,gen,'pre',()=>specAttack(side,gen,[0,1,0,1,0,1]))}
 function specAttack(side,gen,queue){
@@ -727,7 +728,7 @@ function specEndTurn(side,gen){
 function cpuTurn(){
  if(ended)return;let gen=battleGen;turn='cpu';cpu.forEach(m=>{if(m)m.shield=false});if(ruleMode==='new')cpuStone=cpuMax;pushForward(cpu,'CPUの');render();setTimeout(()=>{if(gen!==battleGen||ended)return;pushForward(cpu,'CPUの');
   // CPU summons affordable monsters
-  let tries=0;while(alive(cpu).length<2&&tries++<3){let cands=cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=cpuStone)&&[0,1].some(p=>!cpu[p]&&canPlace(x.c,p)));if(!cands.length)break;let idx=(cpuLevel==='strong'?cands.sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?cands[Math.floor(Math.random()*cands.length)]:cands[0]).i;let c=cpuHand.splice(idx,1)[0];if(ruleMode!=='new')cpuStone-=c.cost;let pos=!cpu[0]&&canPlace(c,0)?0:1;cpu[pos]=clone(c);log(`CPUが${dn(c)}を${ROW[pos]}に召喚！`);}
+  let tries=0;while(alive(cpu).length<2&&tries++<3){let cands=cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=cpuStone)&&[0,1].some(p=>!cpu[p]&&canPlace(x.c,p)));if(!cands.length)break;let pick=aiSummonPick(cands,cpu);let c=cpuHand.splice(pick.idx,1)[0];if(ruleMode!=='new')cpuStone-=c.cost;let pos=pick.pos;cpu[pos]=clone(c);log(`CPUが${dn(c)}を${ROW[pos]}に召喚！`);}
   let cpuMagicUsed=tryAiMagic('cpu','pre');
   // CPU attacks weakest available target
   for(let rep=0;rep<3;rep++)cpu.forEach((m,apos)=>{if(ended||!m||m.attacked)return;let scored=[];m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you);if(!ts.length)return;let score=ts.reduce((a,t)=>{let pw=Math.max(0,t.power-(m.powerDown?1:0));return a+Math.min(pw,you[t.pos].hp)+(pw>=you[t.pos].hp?3:0)},0)-mv.cost*0.5;scored.push({mv,score})});scored.sort((a,b)=>b.score-a.score);let best=null;if(scored.length){if(cpuLevel==='weak'){if(Math.random()<0.3){best=null;m.attacked=true}else best=scored[Math.floor(Math.random()*scored.length)].mv}else if(cpuLevel==='normal'){best=(scored.length>1&&Math.random()<0.25)?scored[1].mv:scored[0].mv}else best=scored[0].mv}if(best)execMove('cpu',apos,best,best.range==='どこでも'?(you[0]&&you[1]?(you[0].hp<=you[1].hp?0:1):(you[0]?0:1)):undefined)});
