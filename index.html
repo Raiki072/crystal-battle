@@ -186,7 +186,7 @@ button[data-deck] img{max-width:100%;height:auto}
 #cpuSpeech{margin:6px 0 2px;padding:8px 12px;background:#fff8e6;color:#333;border-radius:14px;font-weight:800;font-size:14px;position:relative;box-shadow:0 3px 10px #0007}
 #cpuSpeech:after{content:'';position:absolute;left:34px;top:-7px;border:8px solid transparent;border-top:0;border-bottom-color:#fff8e6}
 .cpuCharPreview{display:flex;align-items:center;gap:10px;background:#1d2c47;border-radius:12px;padding:8px 12px;margin:4px 0 8px;text-align:left}
-.cpuCharPreview.cpuFace{width:44px;height:44px;font-size:28px;flex:none}
+.cpuCharPreview .cpuFace{width:44px;height:44px;font-size:28px;flex:none}
 .packCard{animation:packReveal.55s cubic-bezier(.2,1.6,.4,1) backwards}
 @keyframes packReveal{0%{transform:rotateY(90deg) scale(.6);opacity:0}100%{transform:rotateY(0) scale(1);opacity:1}}
 .packCard.packRare{background:linear-gradient(155deg,#fff3b0,#f4bd4c);box-shadow:0 0 18px 4px rgba(255,211,106,.85);animation:packReveal.55s cubic-bezier(.2,1.6,.4,1) backwards,rareGlow.8s ease-in-out infinite alternate}
@@ -235,7 +235,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.6</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><span class="small">v1.3.7</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -286,7 +286,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.3.6</p>
+  <p class="small">v1.3.7</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -760,7 +760,7 @@ function pushForward(field,label){if(!field[0]&&field[1]){field[0]=field[1];fiel
 
 // ===== AI同士の自動対戦（観戦） =====
 function specName(side){return side==='you'?'AI1':'AI2'}
-function startSpectate(rule){bgmSetBattle(true);hideCpuSpeech();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
+function startSpectate(rule){cleanupOnline();bgmSetBattle(true);hideCpuSpeech();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
  you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck();cpuDeck=deck();
  youStone=ruleMode==='new'?1:3;cpuStone=ruleMode==='new'?1:3;youMax=1;cpuMax=1;youKills=0;cpuKills=0;
  selected=null;pendingMove=null;pendingMagic=null;ended=false;usedMagic=false;resultRecorded=false;specFirstTurn={you:true,cpu:true};specTurns=0;
@@ -918,8 +918,8 @@ function clearOnlineTimers(){onlineTimers.forEach(t=>{clearTimeout(t);clearInter
 function beginOnlineDeckEdit(){onlineEditPhase=true;onlineMyReady=false;onlineOppReady=false;askDeckEdit(comp=>{onlineComp=comp;onlineMyReady=true;sendOnline({type:'ready'});onlineStatus('相手の準備を待っています…');maybeStartOnline()})}
 function maybeStartOnline(){if(onlineMyReady&&onlineOppReady&&!onlineStarted){onlineEditPhase=false;initOnline(onlineFirst,onlineComp)}}
 function cleanupOnline(){resetFx();clearOnlineTimers();if(onlineClient){if(onlineStarted||onlineEditPhase)sendOnline({type:'leave'});try{onlineClient.end(true)}catch(e){}onlineClient=null}onlineStarted=false;onlineMode=false;onlineGuestId=null;onlineEditPhase=false;onlineMyReady=false;onlineOppReady=false;onlineComp=null;onlineSurrenderedBy=null;deckEditCb=null;try{bgmSetDeck(false)}catch(e){}$('deckEditOverlay').classList.add('hidden');$('oppName').textContent='CPU';$('oppFieldTitle').textContent='CPU FIELD';$('roomCodeArea').classList.add('hidden')}
-function onOpponentLeave(){if(onlineEditPhase&&!onlineStarted){onlineEditPhase=false;deckEditCb=null;try{bgmSetDeck(false)}catch(e){}$('deckEditOverlay').classList.add('hidden');onlineStatus('相手との接続が切れました');return}if(onlineStarted&&!ended){ended=true;bgmSetBattle(false);showBanner('相手が退出しました');log('相手が退出しました。対戦を終了します。');$('resultEmoji').textContent='💫';$('resultTitle').textContent='対戦終了';$('resultText').textContent='相手との接続が切れました。';$('resultRecord').textContent='';let _m=$('resultOverlay').querySelector('.modal');_m.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');render()}if(!onlineFull)onlineStatus('相手との接続が切れました')}
-function onOnlineData(d){if(!d||!d.type||d.from===onlineRole)return;
+function onOpponentLeave(){if(onlineEditPhase&&!onlineStarted){onlineEditPhase=false;deckEditCb=null;cleanupOnline();onlineStatus('相手との接続が切れました');return}if(onlineStarted&&!ended){ended=true;bgmSetBattle(false);showBanner('相手が退出しました');log('相手が退出しました。対戦を終了します。');$('resultEmoji').textContent='💫';$('resultTitle').textContent='対戦終了';$('resultText').textContent='相手との接続が切れました。';$('resultRecord').textContent='';let _m=$('resultOverlay').querySelector('.modal');_m.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');render()}if(!onlineFull)onlineStatus('相手との接続が切れました')}
+function onOnlineData(d){if(!onlineMode||!d||!d.type||d.from===onlineRole)return;
  if(onlineRole==='guest'&&d.to&&d.to!==onlineId)return;
  if(onlineRole==='host'&&onlineGuestId&&d.fromId&&d.fromId!==onlineGuestId){if(d.type==='join')sendOnline({type:'full',to:d.fromId});return}
  if(d.type==='join'&&onlineRole==='host'){if(onlineStarted||onlineEditPhase){if(onlineStartMsg)sendOnline(onlineStartMsg);return}onlineGuestId=d.fromId;ruleMode=$('onlineRule').value;let hostFirst=Math.random()<0.5;onlineFirst=hostFirst;onlineStartMsg={type:'start',rule:ruleMode,hostFirst:hostFirst,to:d.fromId};sendOnline(onlineStartMsg);onlineStatus('相手が参加しました。デッキを確認してね');beginOnlineDeckEdit()}
@@ -1117,7 +1117,7 @@ const SE_RECIPES={
  lose(ctx,t){seArp(ctx,[392,369.99,349.23,311.13],t,0.24,0.34,'triangle',0.15)}
 };
 function sePlay(name,delay){try{
- if(delay&&delay>0){setTimeout(()=>sePlay(name),delay*1000);return}
+ if(delay&&delay>0){const gen=battleGen;setTimeout(()=>{if(gen===battleGen)sePlay(name)},delay*1000);return}
  if(!seAllowed()||!SE_RECIPES[name])return;
  const nowMs=Date.now();if(seLastAt[name]&&nowMs-seLastAt[name]<70)return;seLastAt[name]=nowMs;
  const ctx=seAudioCtx();if(!ctx)return;
@@ -1140,13 +1140,13 @@ function seFx(ev){try{
 function seLabel(){let b=$('seBtn');if(b)b.textContent=seOn?'🔊 SE':'🔇 SE'}
 {let b=$('seBtn');if(b)b.onclick=()=>{seOn=!seOn;try{localStorage.setItem('cb-se-on',seOn?'1':'0')}catch(e){}seLabel();if(seOn)sePlay('tap')};seLabel()}
 document.addEventListener('click',e=>{try{let b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
- if(['bgmBtn','bgmTrackBtn','deckBgmBtn','seBtn','summonBtn','attackBtn','magicBtn','packBtn'].includes(b.id))return;
+ if(['bgmBtn','bgmTrackBtn','deckBgmBtn','seBtn','summonBtn','attackBtn','magicBtn','packBtn','surrenderBtn'].includes(b.id))return;
  if(b.closest('[data-move],[data-evolve],[data-levelup]'))return;
  sePlay('tap')}catch(err){}},{passive:true});
 // ===== 効果音 SE ここまで =====
 {let sel=$('cpuLevel');if(sel){sel.value=cpuLevel;sel.onchange=()=>{cpuLevel=sel.value;localStorage.setItem('cb-cpu-level',cpuLevel);renderCpuCharPreview()}}let pb=$('packBtn');if(pb)pb.onclick=openPack;let md=$('menuDexBtn');if(md)md.onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};let rm=$('resultMenuBtn');if(rm)rm.onclick=()=>{bgmSetBattle(false);spectateMode=false;$('specBar').classList.add('hidden');resetFx();battleGen++;if(onlineMode)cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()};renderMenuInfo();renderCpuCharPreview();syncOwnedOnlyChecks();['ownedOnlyChk','ownedOnlyMenu'].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{setOwnedOnlyMode(el.checked);if(id==='ownedOnlyChk'&&deckComp){if(el.checked)sanitizeDeckComp();renderDeckEdit(true)}}});let pa=$('packArea');if(pa)pa.innerHTML=ownedHtml()}
-$('startBtn').onclick=()=>{startBGM();onlineMode=false;ruleMode='current';askDeckEdit(comp=>init(comp))};
-$('startBtnNew').onclick=()=>{startBGM();onlineMode=false;ruleMode='new';askDeckEdit(comp=>init(comp))};
+$('startBtn').onclick=()=>{startBGM();cleanupOnline();ruleMode='current';askDeckEdit(comp=>init(comp))};
+$('startBtnNew').onclick=()=>{startBGM();cleanupOnline();ruleMode='new';askDeckEdit(comp=>init(comp))};
 $('specBtn').onclick=()=>startSpectate('current');$('specBtnNew').onclick=()=>startSpectate('new');$('specStopBtn').onclick=()=>stopSpectate();$('specRestartBtn').onclick=()=>startSpectate(ruleMode);$('againBtn').onclick=()=>{if(spectateMode){startSpectate(ruleMode);return}resetFx();battleGen++;if(onlineMode){cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden')}else askDeckEdit(comp=>init(comp))};$('surrenderBtn').onclick=surrender;$('restartBtn').onclick=()=>{bgmSetBattle(false);if(spectateMode){stopSpectate();return}resetFx();battleGen++;if(onlineMode)cleanupOnline();ended=true;updateSurrenderBtn();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden')};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
