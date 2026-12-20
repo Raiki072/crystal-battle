@@ -39,7 +39,7 @@ document.querySelectorAll('#simControls [data-simfield]').forEach(b=>b.onclick=(
 const dummy=(pos)=>{const present=simDummyField()[pos];return `<div class="rowlabel">ダミー ${ROW[pos]}</div>`+(present?`<div class="slot ${pos===0?'row-front':'row-back'}"><div class="monster enemy" id="simTgt${pos}"><div class="emoji"><span style="display:block;width:58px;height:58px;font-size:44px;line-height:58px;text-align:center">🎯</span></div><div class="name">ダミー${ROW[pos]}</div><div class="stats"><span class="hp">HP 99/99</span></div></div></div>`:`<div class="slot ${pos===0?'row-front':'row-back'}"><span class="empty">空きフィールド</span></div>`)};
 document.getElementById('simDummyField').innerHTML=[1,0].map(dummy).join('');
 const atkHp=c.type==='magic'?'':`HP ${c.levels[simLv].hp}/${c.levels[simLv].hp}`;
-document.getElementById('simYourField').innerHTML=[0,1].map(pos=>`<div class="rowlabel">${ROW[pos]}</div>`+(pos===simPos?`<div class="slot ${pos===0?'row-front':'row-back'}"><div class="monster selectedUnit" id="simAtk"><div class="emoji"><img class="cardArt" src="${ART[c.no]}" alt=""></div><div class="name">${dn(c)}${c.type==='magic'?'':' Lv'+(simLv+1)}</div><div class="stats">${c.type==='magic'?'マジック ◆'+c.cost:`<span class="atk">攻 ${c.atk}</span>　<span class="hp">${atkHp}</span>`}</div></div></div>`:`<div class="slot ${pos===0?'row-front':'row-back'}"><span class="empty">空きフィールド</span></div>`)).join('');
+document.getElementById('simYourField').innerHTML=[0,1].map(pos=>`<div class="rowlabel">${ROW[pos]}</div>`+(pos===simPos?`<div class="slot ${pos===0?'row-front':'row-back'}"><div class="monster selectedUnit" id="simAtk"><div class="emoji"><img class="cardArt" src="${ART[c.no]}" alt=""></div><div class="name">${dn(c)}${c.type==='magic'?'':' Lv'+(simLv+1)}</div><div class="stats">${c.type==='magic'?'マジック ◆'+c.cost:`<span class="atk">攻 ${c.levels[simLv].atk}</span>　<span class="hp">${atkHp}</span>`}</div></div></div>`:`<div class="slot ${pos===0?'row-front':'row-back'}"><span class="empty">空きフィールド</span></div>`)).join('');
 const movesBox=document.getElementById('simMoves');const tableBox=document.getElementById('simTable');
 if(c.type==='magic'){
 const dmg=c.no===26?1:c.no===32?3:null;
@@ -51,14 +51,14 @@ const moves=c.levels[simLv].moves;
 movesBox.innerHTML=moves.map((m,mi)=>{
 const df=simDamage(simPos,m,0),db=simDamage(simPos,m,1);
 const badge=(label,d)=>label+(d===null?'届かない':d);
-return `<button class="secondary" data-simmove="${mi}" style="text-align:left">▶ ${dmn(m.name)} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' ':''}<br><span class="small">${ROW[simPos]}から → 前衛ダミー ${badge('',df)} ／ 後衛ダミー ${badge('',db)}</span></button>`;
+return `<button class="secondary" data-simmove="${mi}" style="text-align:left">▶ ${dmn(m.name)} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}<br><span class="small">${ROW[simPos]}から → 前衛ダミー ${badge('',df)} ／ 後衛ダミー ${badge('',db)}</span></button>`;
 }).join('');
 const cell=(apos,m,pos)=>{const d=simDamage(apos,m,pos);return `<td style="padding:6px 4px;text-align:center;${apos===simPos?'background:#3a2f10;':''}">${d===null?'<span class="small">届かない</span>':'<b style="font-size:18px;color:'+(d>0?'#ffd54d':'#9aa3c7')+'">'+d+'</b>'}</td>`};
-tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:340px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛／後衛</th></tr>'
+tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:340px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛から／後衛から</th></tr>'
 +moves.map(m=>{
 const totals=[0,1].map(apos=>{const ts=moveTargets(apos,m,simDummyField());if(!ts.length)return '—';if(isSelectRange(m.range))return '単体';return ts.reduce((a,t)=>a+t.power,0)});
-const note=isSelectRange(m.range)?'単体選択':(m.range?'全体':'前衛優先');
-const recoil=(m.name==='自爆'||m.name==='大爆発')?'・反動あり':'';
+const note=isSelectRange(m.range)?'単体選択':(['まっすぐ','貫通','一直線','減るまっすぐ'].includes(m.range)?'全体':(m.range?'単体':'前衛優先'));
+const recoil=(m.name==='自爆'||m.name==='大爆発')?'・反動'+m.power:'';
 return `<tr><td style="padding:6px 4px"><b>${dmn(m.name)}</b><div class="small">${note}${recoil}</div></td><td style="padding:6px 4px;text-align:center;${simPos===0?'outline:2px solid #ffd54d':''}">${cell(0,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(0,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center;${simPos===1?'outline:2px solid #ffd54d':''}">${cell(1,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(1,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center">${totals[0]} ／ ${totals[1]}</td></tr>`;
 }).join('')+'</table></div><p class="small">素のダメージ（盾・弱体なし）。金枠が選択中の攻撃側の位置。</p>';
 }
