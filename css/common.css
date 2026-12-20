@@ -1,0 +1,18 @@
+/* 共通デザイン */
+:root{--bg:#101827;--panel:#1b2940;--panel2:#243650;--gold:#ffd36a;--cyan:#7ee7ef;--red:#ff7777;--green:#8de0a5;--ink:#f4f6fb}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#263d5c 0,#101827 65%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);touch-action:manipulation}
+button{font:inherit;cursor:pointer;border:0;color:#182235;background:linear-gradient(#ffe49a,#f4bd4c);font-weight:800;border-radius:12px;padding:11px 14px;box-shadow:0 3px 0 #9b6824}
+button:disabled{opacity:.45;filter:grayscale(.85);cursor:not-allowed;box-shadow:none}
+button.secondary{background:linear-gradient(#ffe49a,#f4bd4c);color:#182235;box-shadow:0 3px 0 #9b6824}button[data-deck],button[data-dex],button[data-dexf],button[data-move],button[data-relocate],button[data-swaprows]{background:#344b68;color:white;box-shadow:0 3px 0 #17283d}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #9b6824}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 8px}
+.logo{font-weight:900;letter-spacing:.08em;color:var(--gold);font-size:19px;text-shadow:0 2px #573b1a}
+.pill{background:#263a54;border:1px solid #4b6687;padding:6px 10px;border-radius:99px;font-size:12px}
+main{max-width:620px;margin:auto}
+.panel{background:linear-gradient(145deg,rgba(37,57,83,.96),rgba(23,36,56,.98));border:1px solid #45617e;border-radius:17px;padding:12px;margin:9px 0;box-shadow:0 8px 24px #07101e88}
+.status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.stones{color:var(--gold);font-weight:900;font-size:16px}
+.section-title{font-size:12px;color:#b8cbe0;letter-spacing:.12em;margin:0 0 8px}
+.hidden{display:none!important}
+.small{font-size:11px;color:#a8bbd0}

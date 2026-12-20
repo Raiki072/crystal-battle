@@ -1,0 +1,30 @@
+/* カード・モンスター */
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.card{border-radius:12px;padding:8px 6px;background:linear-gradient(155deg,#e6d7ad,#9e875e);color:#252a32;min-height:112px;border:2px solid #fff0c5;text-align:center;box-shadow:0 3px 0 #66553b}
+.card.magic{background:linear-gradient(155deg,#c6b9ef,#7564a7);border-color:#e4dcff}
+.card.selected{outline:3px solid var(--cyan);transform:translateY(-3px)}
+.card .emoji{font-size:25px}.card .name{font-size:12px;font-weight:900}.card .desc{font-size:10px;line-height:1.3;margin-top:4px}
+@media(min-width:500px){.hand{grid-template-columns:repeat(4,minmax(0,1fr))}.card{min-height:120px}}
+.cardArt{width:72px;height:72px;object-fit:cover;border-radius:12px}
+/* v1.1.4 フィールド配置は従来型に戻し、キャラは枠なし・白背景なし */
+.monster{width:auto;min-height:0;background:transparent;border:0;box-shadow:none;padding:2px 0;transform-style:preserve-3d;will-change:transform}
+.monster.enemy{background:transparent;border:0}
+.monster{text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.monster .cardArt{-webkit-user-drag:none}
+.monster .emoji{position:relative;display:inline-block;line-height:0}
+.monster .emoji::before{content:'';position:absolute;left:50%;bottom:-4px;width:108%;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(190,225,255,.38) 0%,rgba(90,150,205,.24) 45%,rgba(60,110,165,0) 72%);box-shadow:0 0 16px rgba(110,180,240,.30)}
+.monster.enemy .emoji::before{background:radial-gradient(ellipse at center,rgba(255,205,225,.36) 0%,rgba(205,110,155,.22) 45%,rgba(165,70,115,0) 72%);box-shadow:0 0 16px rgba(240,140,185,.28)}
+.monster.selectedUnit .emoji::before{background:radial-gradient(ellipse at center,rgba(190,250,255,.75) 0%,rgba(90,200,230,.45) 45%,rgba(60,160,200,0) 72%);box-shadow:0 0 0 3px rgba(126,231,239,.9),0 0 24px rgba(126,231,239,.8)}
+.monster.selectedUnit .name{outline:2px solid var(--cyan)}
+.monster.targetable{cursor:pointer}
+.monster.targetable .emoji::before{background:radial-gradient(ellipse at center,rgba(255,215,215,.75) 0%,rgba(230,110,110,.45) 45%,rgba(200,60,60,0) 72%);box-shadow:0 0 0 3px rgba(255,110,110,.95),0 0 24px rgba(255,90,90,.85);animation:targetPulse .7s ease-in-out infinite alternate}
+/* v1.2.11 味方対象（回復・盾・レベルチェンジ等）は青緑、敵対象は赤 */
+.monster.targetable-ally .emoji::before{background:radial-gradient(ellipse at center,rgba(205,255,240,.75) 0%,rgba(80,220,190,.45) 45%,rgba(30,170,150,0) 72%);box-shadow:0 0 0 3px rgba(70,230,195,.95),0 0 24px rgba(60,220,185,.85)}
+.monster .emoji::after{content:'';position:absolute;left:50%;bottom:-5px;width:74%;height:13px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);animation:shadowPulse 2.6s ease-in-out infinite}
+.monster .cardArt{position:relative;z-index:1;width:78px;height:78px;object-fit:contain;border-radius:0;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));animation:idleFloat 2.6s ease-in-out infinite}
+.cardArt{object-fit:contain}
+.monster .name,.monster .stats{position:relative;z-index:2;width:fit-content;margin-left:auto;margin-right:auto;padding:1px 10px;border-radius:99px;background:rgba(7,14,24,.58);text-shadow:0 1px 2px #000}
+.monster .name{margin-top:5px}
+button[data-deck]{min-width:0}
+button[data-deck] img{max-width:100%;height:auto}
+.card .cardArt{max-width:100%;height:auto;aspect-ratio:1}

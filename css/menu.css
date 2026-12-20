@@ -1,0 +1,18 @@
+/* メニュー・モーダル */
+.overlay{position:fixed;inset:0;background:#07101ddd;display:flex;align-items:center;justify-content:center;padding:22px;z-index:5}
+.modal{max-width:420px;width:100%;background:#20334d;border:1px solid #718ca9;border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 70px #000a}
+.modal h1{color:var(--gold);font-size:25px}.modal p{font-size:13px;line-height:1.7;color:#d3e0ef}
+
+/* v0.9.7 操作バーをフィールド直下へ */
+.menuModal{max-width:520px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+.menuTitle{font-size:34px;margin:2px 0 4px;color:var(--gold);text-shadow:0 3px #573b1a}
+.menuSub{font-size:13px;color:#c4d4e6;margin:0 0 12px;line-height:1.6}
+.menuSec{background:#16263d;border:1px solid #45617e;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
+.menuSec h2{font-size:15px;margin:0 0 8px}
+.menuSec button{width:100%;margin:5px 0;padding:13px}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menuGrid button{margin:0}
+.menuSel{width:100%;padding:11px;border-radius:10px;border:1px solid #4b6687;background:#263a54;color:#fff;margin:4px 0 8px}
+.recordLine{font-size:13px;color:#ffe08b;text-align:center;margin:6px 0}
+@media(max-width:380px){.overlay{padding:10px}.modal{padding:14px}}
+.rulesBody{text-align:left;font-size:13px;line-height:1.75;color:#d3e0ef}.rulesBody h2{color:var(--gold);font-size:16px;margin:16px 0 4px}.rulesBody h3{color:var(--cyan);font-size:14px;margin:12px 0 2px}.rulesBody p{margin:4px 0;text-align:left}.rulesBody ul{margin:4px 0;padding-left:20px}.rulesBody b{color:#ffe08b}

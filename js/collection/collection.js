@@ -1,0 +1,3 @@
+// コレクション表示
+function renderMenuInfo(){let r=loadRecord();let el=$('recordLine');if(el)el.textContent=`戦績 ${r.win}勝 ${r.lose}敗`+(r.history.length?`（直近: ${r.history.slice(0,5).map(h=>h.win?'○':'×').join(' ')}）`:'');let c=$('coinLine');if(c)c.textContent=`🪙 ${loadCoins()} コイン（勝利+100 / 敗北+30）`}
+function ownedHtml(){let col=loadCollection();let owned=cardDefs.filter(c=>col[c.no]);if(!owned.length)return '<p class="small">所持カードはまだないよ</p>';return `<p class="small" style="margin:10px 0 4px">所持 ${owned.length} / 32種</p><div style="max-height:180px;overflow:auto">`+owned.map(c=>`<div class="ownedRow"><span>${dn(c)}（${c.cat} ★${c.rarity}）</span><b>×${col[c.no]}</b></div>`).join('')+'</div>'}
