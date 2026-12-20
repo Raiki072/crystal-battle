@@ -192,6 +192,13 @@
   </div>
   <button id="rulesCloseBtn" style="width:100%;margin-top:14px">閉じる</button>
 </div></div>
+<div id="dex" style="display:none;position:fixed;inset:0;background:rgba(10,12,30,.97);z-index:50;overflow:auto;padding:14px;color:#fff">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:4px 0">カード図鑑（WQ全32枚）</h2><button id="dexClose" class="secondary">閉じる</button></div>
+ <input id="dexSearch" placeholder="名前で検索" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1b1f3a;color:#fff;margin:8px 0">
+ <div id="dexFilters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+ <div id="dexGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px"></div>
+ <div id="dexDetail" style="margin-top:12px;background:#1b1f3a;border-radius:12px;padding:12px"></div>
+</div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/data/cards.js"></script>
