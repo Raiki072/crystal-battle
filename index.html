@@ -283,7 +283,7 @@ button[data-deck] img{max-width:100%;height:auto}
     <h2>🃏 デッキ編集</h2>
     <button id="menuDeckCurrentBtn">オリジナル用デッキを編集</button>
     <button class="secondary" id="menuDeckNewBtn">スピードバトル用デッキを編集</button>
-    <p class="small" style="margin:8px 0 0">対戦を始めなくても、ここからデッキを作れる。作ったデッキは名前を付けて保存してね。対戦開始時の画面で、そのルール用の保存デッキから「使う」を選ぶと使えるよ（保存していない編集中デッキは対戦では使われない）。保存デッキはルール毎に分かれる。</p>
+    <p class="small" style="margin:8px 0 0">対戦を始めなくても、ここからデッキを作れる。編集中デッキはルール毎に自動でキャッシュされて、閉じても・再読み込みしても残り、対戦開始時にもそのまま出てくるよ。複数残したいときは名前を付けて保存してね。保存デッキもルール毎に分かれる。</p>
   </div>
   <div class="menuSec">
     <h2>🌐 オンライン対戦（2人）</h2>
@@ -316,13 +316,13 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.11</p>
+  <p class="small">v1.4.12</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
   <div class="deckRuleTabs"><button id="deckTabCurrent" type="button">オリジナル</button><button id="deckTabNew" type="button">スピードバトル</button></div>
   <p id="deckEditMsg"></p>
-  <div class="deckChips"><label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyChk"> 所持カードだけ</label><button class="secondary" id="deckBgmBtn">🔊 カード選択BGM</button></div>
+  <div class="deckChips"><label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyChk"> 所持カードだけ</label><button class="secondary" id="deckBgmBtn">🔊 カード選択BGM</button><button class="secondary" id="deckRandomBtn" title="ランダムなデッキに作り直す">🎲 ランダム</button></div>
   <div class="deckSec"><div id="savedDeckArea"></div></div>
   <div class="deckSec"><p class="deckSecTitle">🂡 今のデッキ</p><div id="deckEditList"></div></div>
   <div class="deckSec"><p class="deckSecTitle">🔁 差し替え候補</p><div id="deckEditPool"></div></div>
@@ -348,7 +348,7 @@ button[data-deck] img{max-width:100%;height:auto}
     <p>先行・後行はランダム。投了ボタンで負けとして終了もできる。</p>
     <h2>🃏 対戦の流れ</h2>
     <ul>
-      <li>デッキはモンスター10枚＋マジック4枚。開始前の画面で入れ替えできる（同じモンスターは2枚まで）。メニューで作って保存したデッキは、この画面でそのルール用の中から選んで使える（保存していない編集中デッキは対戦では使われない）。</li>
+      <li>デッキはモンスター10枚＋マジック4枚。開始前の画面で入れ替えできる（同じモンスターは2枚まで）。編集中デッキはルール毎に自動でキャッシュされ、対戦開始時にそのまま出てくる（🎲ランダムで作り直しもできる）。メニューで作って名前を付けて保存したデッキは、この画面でそのルール用の中から選んで使える。</li>
       <li>手札はモンスター3枚＋マジック4枚で開始。毎ターン開始時にモンスターを1枚引く。手札上限はマジック込みで7枚。</li>
       <li>フィールドは前衛1枠・後衛1枠。どのモンスターも前衛・後衛どちらにも置ける。</li>
       <li>攻撃は基本、敵の前衛に当たる。技の射程によっては後衛も狙える。</li>
@@ -467,12 +467,12 @@ function showBanner(t){let b=$('turnBanner');$('turnBannerText').textContent=t;b
 // ===== デッキ編集 =====
 // まずランダムでデッキ（前衛5+後衛5+マジック枠4）を決め、編集するか確認する。編集時のみモンスター10枚の前衛/後衛内訳は自由、同じキャラは2枚まで。
 let deckComp=null,deckEditCb=null,deckEditSel=null,deckEditNote='';
-let deckEditRule='current',deckEditFromMenu=false;const deckEditComps={current:null,new:null};
+let deckEditRule='current',deckEditFromMenu=false,deckCompFromDraft=false;const deckEditComps={current:null,new:null};
 const deckRuleName=r=>r==='new'?'スピードバトル':'オリジナル';
 function genDeckComp(){const front=shuf(cardDefs.filter(c=>c.cat==='前衛')).slice(0,5);const back=shuf(cardDefs.filter(c=>c.cat==='後衛')).slice(0,5);const sup=superFor([...front,...back]);const magic=magicSet(sup?3:4);if(sup)magic.push(sup);return{front,back,magic}}
-function askDeckEdit(cb){try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=false;deckEditRule=ruleMode==='new'?'new':'current';deckComp=genDeckComp();deckEditCb=cb;deckEditSel=null;deckEditNote='';if(ownedOnlyMode())sanitizeDeckComp();renderDeckEdit(false);$('deckEditOverlay').classList.remove('hidden')}
-function openMenuDeckEdit(rule){try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=true;deckEditRule=rule==='new'?'new':'current';deckEditCb=null;deckEditSel=null;deckEditNote='';const fresh=!deckEditComps[deckEditRule];deckComp=deckEditComps[deckEditRule]||genDeckComp();deckEditComps[deckEditRule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();renderDeckEdit(true);$('deckEditOverlay').classList.remove('hidden')}
-function switchDeckEditRule(rule){if(!deckEditFromMenu||rule===deckEditRule)return;deckEditComps[deckEditRule]=deckComp;deckEditRule=rule;deckEditSel=null;deckEditNote='';const fresh=!deckEditComps[rule];deckComp=deckEditComps[rule]||genDeckComp();deckEditComps[rule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();renderDeckEdit(true)}
+function askDeckEdit(cb){try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=false;deckEditRule=ruleMode==='new'?'new':'current';const draft=restoreDeckDraft(deckEditRule);deckCompFromDraft=!!draft;deckComp=draft||deckEditComps[deckEditRule]||genDeckComp();deckEditComps[deckEditRule]=deckComp;deckEditCb=cb;deckEditSel=null;deckEditNote='';if(ownedOnlyMode())sanitizeDeckComp();renderDeckEdit(false);$('deckEditOverlay').classList.remove('hidden')}
+function openMenuDeckEdit(rule){try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=true;deckEditRule=rule==='new'?'new':'current';deckEditCb=null;deckEditSel=null;deckEditNote='';const draft=restoreDeckDraft(deckEditRule);deckCompFromDraft=!!draft;const fresh=!draft&&!deckEditComps[deckEditRule];deckComp=draft||deckEditComps[deckEditRule]||genDeckComp();deckEditComps[deckEditRule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();renderDeckEdit(true);$('deckEditOverlay').classList.remove('hidden')}
+function switchDeckEditRule(rule){if(!deckEditFromMenu||rule===deckEditRule)return;cacheDeckDraft();deckEditRule=rule;deckEditSel=null;deckEditNote='';const draft=restoreDeckDraft(rule);deckCompFromDraft=!!draft;const fresh=!draft&&!deckEditComps[rule];deckComp=draft||deckEditComps[rule]||genDeckComp();deckEditComps[rule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();renderDeckEdit(true)}
 function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div></button>`}
 
 // ===== 保存デッキ =====
@@ -481,9 +481,9 @@ function escHtml(t){return String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&
 const validSavedDeck=d=>d&&typeof d.name==='string'&&Array.isArray(d.front)&&Array.isArray(d.back)&&Array.isArray(d.magic);
 function loadSavedDecksByRule(){try{let raw=localStorage.getItem('cb-saved-decks-by-rule');let o=JSON.parse(raw);if(raw&&!(o&&typeof o==='object'&&!Array.isArray(o))){try{if(!localStorage.getItem('cb-saved-decks-by-rule-backup'))localStorage.setItem('cb-saved-decks-by-rule-backup',raw)}catch(e){}}if(o&&typeof o==='object'&&!Array.isArray(o))return{current:(Array.isArray(o.current)?o.current.filter(validSavedDeck):[]).slice(0,20),new:(Array.isArray(o.new)?o.new.filter(validSavedDeck):[]).slice(0,20)}}catch(e){try{let raw=localStorage.getItem('cb-saved-decks-by-rule');if(raw&&!localStorage.getItem('cb-saved-decks-by-rule-backup'))localStorage.setItem('cb-saved-decks-by-rule-backup',raw)}catch(_){}}
  let legacy=[];try{let a=JSON.parse(localStorage.getItem('cb-saved-decks'));if(Array.isArray(a))legacy=a.filter(validSavedDeck).slice(0,20)}catch(e){}
- const migrated={current:legacy.slice(),new:legacy.slice()};try{localStorage.setItem('cb-saved-decks-by-rule',JSON.stringify(migrated))}catch(e){}return migrated}
+ const migrated={current:legacy.slice(),new:legacy.slice()};let rawExists=false;try{rawExists=localStorage.getItem('cb-saved-decks-by-rule')!==null}catch(e){}if(!rawExists){try{localStorage.setItem('cb-saved-decks-by-rule',JSON.stringify(migrated))}catch(e){}}return migrated}
 function loadSavedDecks(rule){return loadSavedDecksByRule()[rule==='new'?'new':'current']}
-function storeSavedDecks(a,rule){const all=loadSavedDecksByRule();all[rule==='new'?'new':'current']=a.slice(0,20);try{localStorage.setItem('cb-saved-decks-by-rule',JSON.stringify(all))}catch(e){}}
+function storeSavedDecks(a,rule){const all=loadSavedDecksByRule();all[rule==='new'?'new':'current']=a.slice(0,20);try{localStorage.setItem('cb-saved-decks-by-rule',JSON.stringify(all));const back=JSON.parse(localStorage.getItem('cb-saved-decks-by-rule'));return !!(back&&Array.isArray(back[rule==='new'?'new':'current'])&&back[rule==='new'?'new':'current'].length===all[rule==='new'?'new':'current'].length)}catch(e){return false}}
 function compToSaved(name){return{name:name,front:deckComp.front.map(c=>c.no),back:deckComp.back.map(c=>c.no),magic:deckComp.magic.map(c=>c.no),ts:Date.now()}}
 function savedToComp(d){const byNo=no=>cardDefs.find(c=>c.no===no);const front=d.front.map(byNo),back=d.back.map(byNo),magic=d.magic.map(byNo);
  if(front.length!==5||back.length!==5||magic.length!==4)return null;
@@ -494,6 +494,10 @@ function savedToComp(d){const byNo=no=>cardDefs.find(c=>c.no===no);const front=d
  const supers=magic.filter(c=>c.cat==='スーパー');if(supers.length>1)return null;
  if(supers.length){const bases=new Set([...front,...back].map(c=>BASE2SUPER[c.name]).filter(Boolean));if(!bases.has(supers[0].name))return null}
  return{front,back,magic}}
+function loadDeckDrafts(){try{const o=JSON.parse(localStorage.getItem('cb-deck-draft-by-rule'));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch(e){}return{}}
+function cacheDeckDraft(){if(!deckComp)return false;deckEditComps[deckEditRule]=deckComp;try{const all=loadDeckDrafts();all[deckEditRule]={front:deckComp.front.map(c=>c.no),back:deckComp.back.map(c=>c.no),magic:deckComp.magic.map(c=>c.no),ts:Date.now()};localStorage.setItem('cb-deck-draft-by-rule',JSON.stringify(all));return true}catch(e){return false}}
+function restoreDeckDraft(rule){const d=loadDeckDrafts()[rule==='new'?'new':'current'];if(!d||!Array.isArray(d.front)||!Array.isArray(d.back)||!Array.isArray(d.magic))return null;return savedToComp({name:'編集中デッキ',front:d.front,back:d.back,magic:d.magic})}
+function randomizeDeckComp(){deckComp=genDeckComp();deckCompFromDraft=false;deckEditSel=null;if(ownedOnlyMode())sanitizeDeckComp();cacheDeckDraft();deckEditNote=' ランダムなデッキにしました（編集中デッキとしてキャッシュ済み）。';renderDeckEdit(deckEditEditing)}
 function ownedDeckBad(comp){const col=loadCollection(),cnt={},bases=new Set([...comp.front,...comp.back].map(c=>BASE2SUPER[c.name]).filter(Boolean));let sup=0,bad=false;[...comp.front,...comp.back].forEach(c=>{cnt[c.no]=(cnt[c.no]||0)+1;if(cnt[c.no]>Math.min(2,col[c.no]||0))bad=true});if(new Set(comp.magic.map(c=>c.no)).size!==comp.magic.length)bad=true;comp.magic.forEach(c=>{if(c.cat==='スーパー'){sup++;if(!bases.has(c.name)||!(col[c.no]>0))bad=true}else if(!(col[c.no]>0))bad=true});if(sup>1)bad=true;return bad}
 function renameSavedDeck(decks,idx,input){const d=decks[idx];if(!d)return{ok:false,msg:''};if(d.locked)return{ok:false,msg:' 「'+d.name+'」はロック中なので名前を変更できません。先に🔒解除してね。'};if(input===null||input===undefined)return{ok:false,msg:''};const name=String(input).trim().slice(0,20);if(!name)return{ok:false,msg:' 名前が空欄なので変更しませんでした。'};if(name===d.name)return{ok:false,msg:' 名前は今と同じなので変更しませんでした。'};if(decks.some((x,j)=>j!==idx&&x.name===name))return{ok:false,msg:' 「'+name+'」という名前の保存デッキが既にあるよ。別の名前にしてね。'};const old=d.name;d.name=name;return{ok:true,msg:' 保存デッキ「'+old+'」の名前を「'+name+'」に変更しました。'}}
 function renderSavedDecks(){const el=$('savedDeckArea');if(!el)return;const decks=loadSavedDecks(deckEditRule);
@@ -505,14 +509,14 @@ function renderSavedDecks(){const el=$('savedDeckArea');if(!el)return;const deck
  el.querySelectorAll('[data-sd-rename]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);const idx=+b.dataset.sdRename;const d=decks2[idx];if(!d)return;if(d.locked){deckEditNote=' 「'+d.name+'」はロック中なので名前を変更できません。先に🔒解除してね。';renderDeckEdit(deckEditEditing);return}const r=renameSavedDeck(decks2,idx,prompt('新しいデッキ名を入力してね（20文字まで）',d.name));if(r.ok)storeSavedDecks(decks2,deckEditRule);if(r.msg)deckEditNote=r.msg;if(r.ok||r.msg)renderDeckEdit(deckEditEditing)});
  el.querySelectorAll('[data-sd-lock]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);const d=decks2[+b.dataset.sdLock];if(!d)return;d.locked=!d.locked;storeSavedDecks(decks2,deckEditRule);deckEditNote=' 保存デッキ「'+d.name+'」を'+(d.locked?'ロックしました。削除・上書きできなくなります。':'ロック解除しました。');renderDeckEdit(deckEditEditing)});
   el.querySelectorAll('[data-sd-del]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);const d=decks2[+b.dataset.sdDel];if(!d)return;if(d.locked){deckEditNote=' 「'+d.name+'」はロック中なので削除できません。先に🔒解除してね。';renderDeckEdit(deckEditEditing);return}if(!confirm('保存デッキ「'+d.name+'」を削除しますか？'))return;decks2.splice(+b.dataset.sdDel,1);storeSavedDecks(decks2,deckEditRule);deckEditNote=' 保存デッキ「'+d.name+'」を削除しました。';renderDeckEdit(deckEditEditing)});
- const sb=$('savedDeckSaveBtn');if(sb)sb.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);let name=($('savedDeckName').value||'').trim().slice(0,20);if(!name){let n=1;while(decks2.some(d=>d.name==='デッキ'+n))n++;name='デッキ'+n}const entry=compToSaved(name);if(!savedToComp(entry)){deckEditNote=' このデッキは保存できません。マジック枠は重複なしで、スーパーは進化元と紐づく1枚までだよ。進化元を入れるか、マジック枠を差し替えてね。';renderDeckEdit(deckEditEditing);return}if(ownedOnlyMode()&&ownedDeckBad(deckComp)){deckEditNote=' 所持カードが足りないため保存できません。未所持カードを差し替えるか、「所持カードだけ」をオフにしてね。';renderDeckEdit(deckEditEditing);return}const ix=decks2.findIndex(d=>d.name===name);if(ix>=0&&decks2[ix].locked){deckEditNote=' 「'+name+'」はロック中なので上書きできません。先に🔒解除するか、別の名前で保存してね。';renderDeckEdit(deckEditEditing);return}if(ix>=0&&!confirm('保存デッキ「'+name+'」を上書きしますか？'))return;if(ix<0&&decks2.length>=20){deckEditNote=' 保存デッキは'+deckRuleName(deckEditRule)+'用で上限20件だよ。どれか削除するか、同じ名前で上書きしてね。';renderDeckEdit(deckEditEditing);return}if(ix>=0)decks2[ix]=entry;else decks2.push(entry);storeSavedDecks(decks2,deckEditRule);deckEditNote=' デッキ「'+name+'」を'+deckRuleName(deckEditRule)+'用に保存しました。対戦開始時の画面で「使う」で呼び出せるよ。';renderDeckEdit(deckEditEditing)}}
-function renderDeckEdit(editing){deckEditEditing=editing;syncOwnedOnlyChecks();renderSavedDecks();
+ const sb=$('savedDeckSaveBtn');if(sb)sb.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);let name=($('savedDeckName').value||'').trim().slice(0,20);if(!name){let n=1;while(decks2.some(d=>d.name==='デッキ'+n))n++;name='デッキ'+n}const entry=compToSaved(name);if(!savedToComp(entry)){deckEditNote=' このデッキは保存できません。マジック枠は重複なしで、スーパーは進化元と紐づく1枚までだよ。進化元を入れるか、マジック枠を差し替えてね。';renderDeckEdit(deckEditEditing);return}if(ownedOnlyMode()&&ownedDeckBad(deckComp)){deckEditNote=' 所持カードが足りないため保存できません。未所持カードを差し替えるか、「所持カードだけ」をオフにしてね。';renderDeckEdit(deckEditEditing);return}const ix=decks2.findIndex(d=>d.name===name);if(ix>=0&&decks2[ix].locked){deckEditNote=' 「'+name+'」はロック中なので上書きできません。先に🔒解除するか、別の名前で保存してね。';renderDeckEdit(deckEditEditing);return}if(ix>=0&&!confirm('保存デッキ「'+name+'」を上書きしますか？'))return;if(ix<0&&decks2.length>=20){deckEditNote=' 保存デッキは'+deckRuleName(deckEditRule)+'用で上限20件だよ。どれか削除するか、同じ名前で上書きしてね。';renderDeckEdit(deckEditEditing);return}if(ix>=0)decks2[ix]=entry;else decks2.push(entry);if(!storeSavedDecks(decks2,deckEditRule)){deckEditNote=' 保存できませんでした。ブラウザの保存容量やプライベートモードを確認してね（編集中デッキ自体はキャッシュに残ります）。';renderDeckEdit(deckEditEditing);return}deckEditNote=' デッキ「'+name+'」を'+deckRuleName(deckEditRule)+'用に保存しました。対戦開始時の画面で「使う」で呼び出せるよ。';renderDeckEdit(deckEditEditing)}}
+function renderDeckEdit(editing){deckEditEditing=editing;if(editing)cacheDeckDraft();syncOwnedOnlyChecks();renderSavedDecks();
  $('deckEditTitle').textContent=editing?('デッキ編集（'+deckRuleName(deckEditRule)+'）'):('デッキが決まりました（'+deckRuleName(deckEditRule)+'）');
  const tabC=$('deckTabCurrent'),tabN=$('deckTabNew');
  if(tabC&&tabN){tabC.classList.toggle('on',deckEditRule==='current');tabN.classList.toggle('on',deckEditRule==='new');tabC.disabled=!deckEditFromMenu&&deckEditRule!=='current';tabN.disabled=!deckEditFromMenu&&deckEditRule!=='new';tabC.onclick=()=>switchDeckEditRule('current');tabN.onclick=()=>switchDeckEditRule('new')}
  $('deckEditDone').textContent=deckEditFromMenu?'編集完了してメニューへ':'編集完了して開始';
  const fc=[...deckComp.front,...deckComp.back].filter(c=>c.cat==='前衛').length,bc=10-fc;
- $('deckEditMsg').textContent=editing?('カードをタップ→候補から差し替え。モンスター10枚（前衛'+fc+'・後衛'+bc+'、同じキャラ2枚まで）＋マジック枠4。'+(ownedOnlyMode()?'（所持カードだけ）':'')+(deckEditFromMenu?' 作ったら保存してね。':'') ):'ランダムで選びました。編集しますか？ 保存デッキは「使う」から。';
+ $('deckEditMsg').textContent=editing?('カードをタップ→候補から差し替え。モンスター10枚（前衛'+fc+'・後衛'+bc+'、同じキャラ2枚まで）＋マジック枠4。'+(ownedOnlyMode()?'（所持カードだけ）':'')+(deckEditFromMenu?' 編集中デッキは自動でキャッシュされるよ。複数残すなら名前を付けて保存してね。':'') ):(deckCompFromDraft?'前回の編集中デッキです。編集しますか？ 保存デッキは「使う」から、ランダムにしたいときは🎲ボタンから。':'ランダムで選びました。編集しますか？ 保存デッキは「使う」から。');
  const sec=(title,group,arr)=>`<p class="small" style="text-align:left;margin:10px 0 4px">${title}</p><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${arr.map((c,i)=>deckCardBtn(c,group,i,deckEditSel&&deckEditSel.group===group&&deckEditSel.i===i)).join('')}</div>`;
  if(editing){
   const monBtns=[...deckComp.front.map((c,i)=>deckCardBtn(c,'front',i,deckEditSel&&deckEditSel.group==='front'&&deckEditSel.i===i)),...deckComp.back.map((c,i)=>deckCardBtn(c,'back',i,deckEditSel&&deckEditSel.group==='back'&&deckEditSel.i===i))].join('');
@@ -592,13 +596,13 @@ if(supCand.length){supUsed=true;return supCand[0]}
 return c});
 }
 const counts={};['front','back'].forEach(g=>{deckComp[g]=deckComp[g].map(c=>{if(c.type==='monster'&&c.cat!=='スーパー'&&(counts[c.no]||0)<2){counts[c.no]=(counts[c.no]||0)+1;return c}const cand=shuf(cardDefs.filter(x=>x.type==='monster'&&x.cat!=='スーパー'&&(counts[x.no]||0)<2));const r=cand[0];counts[r.no]=(counts[r.no]||0)+1;return r})});fixDeckSuper();let supSeen=false;deckComp.magic=deckComp.magic.map(c=>{if(c.cat==='スーパー'){if(supSeen){const used=new Set([...deckComp.front,...deckComp.back,...deckComp.magic].map(x=>x.no));const cand=cardDefs.filter(x=>x.type==='magic'&&!used.has(x.no)&&(!ownedOnlyMode()||ownedCount(x.no)>0));if(cand.length)return cand[Math.floor(Math.random()*cand.length)]}supSeen=true}return c})}
-function finishDeckEdit(){if(deckEditFromMenu){deckEditComps[deckEditRule]=deckComp;$('deckEditOverlay').classList.add('hidden');try{bgmSetDeck(false)}catch(e){}$('startOverlay').classList.remove('hidden');renderMenuInfo();return}
+function finishDeckEdit(){if(deckEditFromMenu){cacheDeckDraft();$('deckEditOverlay').classList.add('hidden');try{bgmSetDeck(false)}catch(e){}$('startOverlay').classList.remove('hidden');renderMenuInfo();return}
  const blockNote=' 所持カードが足りないため開始できません。未所持・重複カードや、進化元のいないスーパーが入っていないか確認してね。パックで集めるか「所持カードだけ」をオフにしてね。';
  if(ownedOnlyMode()&&ownedDeckBad(deckComp)){deckEditNote=blockNote;renderDeckEdit(true);return}
  sanitizeDeckComp();
  if(ownedOnlyMode()&&ownedDeckBad(deckComp)){deckEditNote=blockNote;renderDeckEdit(true);return}
- $('deckEditOverlay').classList.add('hidden');try{bgmSetDeck(false)}catch(e){}const cb=deckEditCb,comp=deckComp;deckEditCb=null;if(cb)cb(comp)}
-$('deckEditYes').onclick=()=>renderDeckEdit(true);
+ cacheDeckDraft();$('deckEditOverlay').classList.add('hidden');try{bgmSetDeck(false)}catch(e){}const cb=deckEditCb,comp=deckComp;deckEditCb=null;if(cb)cb(comp)}
+$('deckEditYes').onclick=()=>renderDeckEdit(true);{const rb=$('deckRandomBtn');if(rb)rb.onclick=()=>randomizeDeckComp()}
 $('deckEditNo').onclick=finishDeckEdit;
 $('deckEditDone').onclick=finishDeckEdit;
 {const ob=$('deckEditOwnedOffBtn');if(ob)ob.onclick=()=>{setOwnedOnlyMode(false);deckEditNote='';finishDeckEdit()}}
