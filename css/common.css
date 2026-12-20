@@ -4,7 +4,7 @@
 body{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);touch-action:manipulation}
 button{font:inherit;cursor:pointer;border:0;color:#182235;background:linear-gradient(#ffe49a,#f4bd4c);font-weight:800;border-radius:12px;padding:11px 14px;box-shadow:0 3px 0 #9b6824}
 button:disabled{opacity:.45;filter:grayscale(.85);cursor:not-allowed;box-shadow:none}
-button.secondary{background:linear-gradient(#ffe49a,#f4bd4c);color:#182235;box-shadow:0 3px 0 #9b6824}button[data-deck],button[data-dex],button[data-dexf],button[data-move],button[data-relocate],button[data-swaprows]{background:#344b68;color:white;box-shadow:0 3px 0 #17283d}
+button.secondary{background:linear-gradient(#ffe49a,#f4bd4c);color:#182235;box-shadow:0 3px 0 #9b6824}button[data-deck],button[data-dex],button[data-dexf],button[data-move],button[data-relocate],button[data-swaprows]{background:#344b68;color:white;box-shadow:0 3px 0 #17283d} button[data-dex].dexSelected{outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518;color:#fff;box-shadow:0 0 0 2px #ffd54d,0 3px 0 #17283d} .dexSelectedBadge{display:inline-block;background:#ffd54d;color:#182235;font-weight:700;border-radius:999px;padding:1px 8px;margin-bottom:4px;font-size:11px}
 button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #9b6824}
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 8px}
 .logo{font-weight:900;letter-spacing:.08em;color:var(--gold);font-size:19px;text-shadow:0 2px #573b1a}

@@ -129,7 +129,7 @@ function startSpectate(rule){cleanupOnline();bgmSetBattle(true);hideCpuSpeech();
  let cs=superFor([...cpuDeck,...cpuHand]);cpuHand.push(...magicSet(cs?3:4));if(cs)cpuHand.push(cs);
  $('roundLabel').textContent=(ruleMode==='new'?'スピードバトル':'オリジナル')+'・観戦';
  $('oppName').textContent='AI2';$('oppFieldTitle').textContent='AI2 FIELD';$('youFieldTitle').textContent='AI1 FIELD';$('handTitle').textContent='AI1 HAND';
- $('againBtn').textContent='もう一度観戦';$('specBar').classList.remove('hidden');
+ setResultButtons('もう一度観戦');$('specBar').classList.remove('hidden');
  $('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');
  let first=Math.random()<0.5?'you':'cpu';turn=first;render();
  showBanner(specName(first)+'が先行！');log('👀 AI同士の自動対戦開始！'+specName(first)+'が先行。');
@@ -137,7 +137,7 @@ function startSpectate(rule){cleanupOnline();bgmSetBattle(true);hideCpuSpeech();
 function stopSpectate(){bgmSetBattle(false);spectateMode=false;battleGen++;resetFx();ended=true;updateSurrenderBtn();$('specBar').classList.add('hidden');$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()}
 function aiTurn(side,gen){
  if(!spectateMode||gen!==battleGen||ended)return;
- if(++specTurns>160){ended=true;bgmSetBattle(false);$('resultEmoji').textContent='🤝';$('resultTitle').textContent='引き分け';$('resultText').textContent='長引いたので観戦を終了したよ。';$('resultRecord').textContent='';$('againBtn').textContent='もう一度観戦';let _dm=$('resultOverlay').querySelector('.modal');_dm.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');return}
+ if(++specTurns>160){ended=true;bgmSetBattle(false);$('resultEmoji').textContent='🤝';$('resultTitle').textContent='引き分け';$('resultText').textContent='長引いたので観戦を終了したよ。';$('resultRecord').textContent='';setResultButtons('もう一度観戦');let _dm=$('resultOverlay').querySelector('.modal');_dm.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');return}
  turn=side;selected=null;pendingMove=null;pendingMagic=null;specMagicUsed=false;
  const field=side==='you'?you:cpu,foe=side==='you'?cpu:you,myHand=side==='you'?hand:cpuHand;
  field.forEach(m=>{if(m){m.shield=false;m.attacked=false;m.actionsUsed=0}});
