@@ -212,6 +212,7 @@ button[data-deck] img{max-width:100%;height:auto}
 .savedDeckRow{display:block;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #2a4568}
 .savedDeckRow .sdName{display:block;font-weight:800;font-size:15px;margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sdBtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sdNameRow{display:flex;align-items:center;gap:6px;margin:0 0 6px}.sdNameRow .sdName{flex:1;margin:0;min-width:0}.sdRenameBtn{flex:none;padding:4px 8px;font-size:12px}
 .sdBtns button{padding:8px 2px;font-size:13px;min-width:0}
 .savedDeckSaveRow{display:flex;align-items:center;gap:6px;margin-top:4px}
 .savedDeckSaveRow button{padding:8px 10px;font-size:13px;white-space:nowrap}
@@ -255,7 +256,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.4</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.5</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -313,7 +314,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.4</p>
+  <p class="small">v1.4.5</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -385,7 +386,7 @@ button[data-deck] img{max-width:100%;height:auto}
       <li>爆裂特攻などの自爆系は、与えたダメージと同じ反動を受ける。HPが残れば生き残る。</li>
     </ul>
     <h2>🎁 コレクション</h2>
-    <p>対戦でコインが貯まる（勝利+100、敗北+30）。パックは100コインで5枚。重複カードは1枚+10コインに変換。「所持カードだけでデッキ編集」をオンにすると、集めたカードだけでデッキを組める。メニューの「🃏 デッキ編集」から対戦前でもデッキを作れる。名前を付けて保存すれば、次回の対戦（CPU・オンライン）で保存デッキをそのまま使い回せる。保存デッキはオリジナル用／スピードバトル用に分かれていて、対戦時はそのルール用だけが候補に出る。大事なデッキは「🔓 ロック」でロックしておくと、解除するまで削除も上書きもできない。「📋 コピー」で保存デッキを複製して、元を残したまま別バージョンを作ることもできる（コピー先にロックは引き継がれない）。</p>
+    <p>対戦でコインが貯まる（勝利+100、敗北+30）。パックは100コインで5枚。重複カードは1枚+10コインに変換。「所持カードだけでデッキ編集」をオンにすると、集めたカードだけでデッキを組める。メニューの「🃏 デッキ編集」から対戦前でもデッキを作れる。名前を付けて保存すれば、次回の対戦（CPU・オンライン）で保存デッキをそのまま使い回せる。保存デッキはオリジナル用／スピードバトル用に分かれていて、対戦時はそのルール用だけが候補に出る。大事なデッキは「🔓 ロック」でロックしておくと、解除するまで削除も上書きもできない。「📋 コピー」で保存デッキを複製して、元を残したまま別バージョンを作ることもできる（コピー先にロックは引き継がれない）。「✏️ 名前変更」で保存デッキの名前も変えられる（ロック中は変更できない）。</p>
   </div>
   <button id="rulesCloseBtn" style="width:100%;margin-top:14px">閉じる</button>
 </div></div>
@@ -489,12 +490,14 @@ function savedToComp(d){const byNo=no=>cardDefs.find(c=>c.no===no);const front=d
  if(supers.length){const bases=new Set([...front,...back].map(c=>BASE2SUPER[c.name]).filter(Boolean));if(!bases.has(supers[0].name))return null}
  return{front,back,magic}}
 function ownedDeckBad(comp){const col=loadCollection(),cnt={},bases=new Set([...comp.front,...comp.back].map(c=>BASE2SUPER[c.name]).filter(Boolean));let sup=0,bad=false;[...comp.front,...comp.back].forEach(c=>{cnt[c.no]=(cnt[c.no]||0)+1;if(cnt[c.no]>Math.min(2,col[c.no]||0))bad=true});comp.magic.forEach(c=>{if(c.cat==='スーパー'){sup++;if(!bases.has(c.name)||!(col[c.no]>0))bad=true}else if(!(col[c.no]>0))bad=true});if(sup>1)bad=true;return bad}
+function renameSavedDeck(decks,idx,input){const d=decks[idx];if(!d)return{ok:false,msg:''};if(d.locked)return{ok:false,msg:' 「'+d.name+'」はロック中なので名前を変更できません。先に🔒解除してね。'};if(input===null||input===undefined)return{ok:false,msg:''};const name=String(input).trim().slice(0,20);if(!name)return{ok:false,msg:' 名前が空欄なので変更しませんでした。'};if(name===d.name)return{ok:false,msg:''};if(decks.some((x,j)=>j!==idx&&x.name===name))return{ok:false,msg:' 「'+name+'」という名前の保存デッキが既にあるよ。別の名前にしてね。'};const old=d.name;d.name=name;return{ok:true,msg:' 保存デッキ「'+old+'」の名前を「'+name+'」に変更しました。'}}
 function renderSavedDecks(){const el=$('savedDeckArea');if(!el)return;const decks=loadSavedDecks(deckEditRule);
  el.innerHTML=`<div class="savedDeckBox"><p class="small" style="margin:0 0 6px"><b>💾 保存デッキ（${deckRuleName(deckEditRule)}用・${decks.length}/20件）</b></p>`
- +(decks.length?decks.map((d,i)=>`<div class="savedDeckRow"><span class="sdName">${d.locked?'🔒 ':''}${escHtml(d.name)}</span><div class="sdBtns"><button data-sd-use="${i}">使う</button><button class="secondary" data-sd-copy="${i}" title="このデッキを複製する">📋 コピー</button><button class="secondary" data-sd-lock="${i}" title="${d.locked?'ロック解除':'ロックする'}">${d.locked?'🔒 解除':'🔓 ロック'}</button><button class="secondary" data-sd-del="${i}" ${d.locked?'disabled style="opacity:.45"':''}>削除</button></div></div>`).join(''):'<p class="small" style="margin:0 0 6px">保存したデッキはまだないよ</p>')
+ +(decks.length?decks.map((d,i)=>`<div class="savedDeckRow"><div class="sdNameRow"><span class="sdName">${d.locked?'🔒 ':''}${escHtml(d.name)}</span><button class="secondary sdRenameBtn" data-sd-rename="${i}" title="デッキ名を変更する" ${d.locked?'disabled style="opacity:.45"':''}>✏️ 名前変更</button></div><div class="sdBtns"><button data-sd-use="${i}">使う</button><button class="secondary" data-sd-copy="${i}" title="このデッキを複製する">📋 コピー</button><button class="secondary" data-sd-lock="${i}" title="${d.locked?'ロック解除':'ロックする'}">${d.locked?'🔒 解除':'🔓 ロック'}</button><button class="secondary" data-sd-del="${i}" ${d.locked?'disabled style="opacity:.45"':''}>削除</button></div></div>`).join(''):'<p class="small" style="margin:0 0 6px">保存したデッキはまだないよ</p>')
  +`<div class="savedDeckSaveRow"><input id="savedDeckName" maxlength="20" placeholder="デッキ名（空欄なら自動）"><button class="secondary" id="savedDeckSaveBtn">今のデッキを保存</button></div></div>`;
  el.querySelectorAll('[data-sd-use]').forEach(b=>b.onclick=()=>{const d=loadSavedDecks(deckEditRule)[+b.dataset.sdUse];const comp=d&&savedToComp(d);if(!comp){deckEditNote=' 保存デッキを読み込めませんでした。';renderDeckEdit(deckEditEditing);return}deckComp=comp;if(deckEditFromMenu)deckEditComps[deckEditRule]=comp;deckEditSel=null;deckEditNote=' 保存デッキ「'+d.name+'」を読み込みました。'+(deckEditFromMenu?'このまま対戦で使うなら保存済みなのでそのままでOK。変えたら保存し直してね。':'そのまま開始か、編集してね。');renderDeckEdit(true)});
  el.querySelectorAll('[data-sd-copy]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);const idx=+b.dataset.sdCopy;const d=decks2[idx];if(!d)return;if(decks2.length>=20){deckEditNote=' 保存デッキは'+deckRuleName(deckEditRule)+'用で上限20件だよ。コピーする前にどれか削除してね。';renderDeckEdit(deckEditEditing);return}if(!savedToComp(d)){deckEditNote=' この保存デッキは壊れているためコピーできません。';renderDeckEdit(deckEditEditing);return}let name='';for(let n=1;;n++){const suffix=n===1?'のコピー':'のコピー'+n;name=d.name.slice(0,Math.max(1,20-suffix.length))+suffix;if(!decks2.some(x=>x.name===name))break}const copy={name:name,front:d.front.slice(),back:d.back.slice(),magic:d.magic.slice(),ts:Date.now()};decks2.splice(idx+1,0,copy);storeSavedDecks(decks2,deckEditRule);deckEditNote=' 保存デッキ「'+d.name+'」を「'+name+'」としてコピーしました（ロックは引き継いでいません）。';renderDeckEdit(deckEditEditing)});
+ el.querySelectorAll('[data-sd-rename]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);const idx=+b.dataset.sdRename;const d=decks2[idx];if(!d)return;if(d.locked){deckEditNote=' 「'+d.name+'」はロック中なので名前を変更できません。先に🔒解除してね。';renderDeckEdit(deckEditEditing);return}const r=renameSavedDeck(decks2,idx,prompt('新しいデッキ名を入力してね（20文字まで）',d.name));if(r.ok)storeSavedDecks(decks2,deckEditRule);if(r.msg)deckEditNote=r.msg;if(r.ok||r.msg)renderDeckEdit(deckEditEditing)});
  el.querySelectorAll('[data-sd-lock]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);const d=decks2[+b.dataset.sdLock];if(!d)return;d.locked=!d.locked;storeSavedDecks(decks2,deckEditRule);deckEditNote=' 保存デッキ「'+d.name+'」を'+(d.locked?'ロックしました。削除・上書きできなくなります。':'ロック解除しました。');renderDeckEdit(deckEditEditing)});
   el.querySelectorAll('[data-sd-del]').forEach(b=>b.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);const d=decks2[+b.dataset.sdDel];if(!d)return;if(d.locked){deckEditNote=' 「'+d.name+'」はロック中なので削除できません。先に🔒解除してね。';renderDeckEdit(deckEditEditing);return}if(!confirm('保存デッキ「'+d.name+'」を削除しますか？'))return;decks2.splice(+b.dataset.sdDel,1);storeSavedDecks(decks2,deckEditRule);deckEditNote=' 保存デッキ「'+d.name+'」を削除しました。';renderDeckEdit(deckEditEditing)});
  const sb=$('savedDeckSaveBtn');if(sb)sb.onclick=()=>{const decks2=loadSavedDecks(deckEditRule);let name=($('savedDeckName').value||'').trim().slice(0,20);if(!name){let n=1;while(decks2.some(d=>d.name==='デッキ'+n))n++;name='デッキ'+n}const entry=compToSaved(name);if(!savedToComp(entry)){deckEditNote=' このデッキは保存できません。スーパーは進化元と紐づく1枚までだよ。進化元を入れるか、マジック枠を差し替えてね。';renderDeckEdit(deckEditEditing);return}if(ownedOnlyMode()&&ownedDeckBad(deckComp)){deckEditNote=' 所持カードが足りないため保存できません。未所持カードを差し替えるか、「所持カードだけ」をオフにしてね。';renderDeckEdit(deckEditEditing);return}const ix=decks2.findIndex(d=>d.name===name);if(ix>=0&&decks2[ix].locked){deckEditNote=' 「'+name+'」はロック中なので上書きできません。先に🔒解除するか、別の名前で保存してね。';renderDeckEdit(deckEditEditing);return}if(ix>=0&&!confirm('保存デッキ「'+name+'」を上書きしますか？'))return;if(ix<0&&decks2.length>=20){deckEditNote=' 保存デッキは'+deckRuleName(deckEditRule)+'用で上限20件だよ。どれか削除するか、同じ名前で上書きしてね。';renderDeckEdit(deckEditEditing);return}if(ix>=0)decks2[ix]=entry;else decks2.push(entry);storeSavedDecks(decks2,deckEditRule);deckEditNote=' デッキ「'+name+'」を'+deckRuleName(deckEditRule)+'用に保存しました。対戦開始時の画面で「このデッキを使う」で呼び出せるよ。';renderDeckEdit(deckEditEditing)}}
