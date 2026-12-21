@@ -93,4 +93,4 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 #simFieldPanel .monster.summon3d::after{left:calc(50% - 86px);bottom:6px;z-index:3}
 #simFieldPanel .monster.enemy.summon3d::after{left:calc(50% + 86px)}
 #simFieldPanel .monster.targetable .name{outline:2px solid #ff6e6e;box-shadow:0 0 12px rgba(255,90,90,.85)}
-@media(max-width:330px){#simFieldPanel .monster{grid-template-columns:58px 160px;column-gap:8px}#simFieldPanel .monster.enemy{grid-template-columns:160px 58px}#simFieldPanel .monster .cardArt{width:58px;height:58px}}
+@media(max-width:330px){#simFieldPanel .monster{grid-template-columns:58px 160px;column-gap:8px}#simFieldPanel .monster.enemy{grid-template-columns:160px 58px}#simFieldPanel .monster .cardArt{width:58px;height:58px}#simFieldPanel .monster .emoji span{width:58px!important;height:58px!important;font-size:44px!important;line-height:58px!important}}
