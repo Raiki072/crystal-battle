@@ -276,7 +276,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.26</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.27</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -320,6 +320,18 @@ button[data-deck] img{max-width:100%;height:auto}
     <p class="small" id="onlineStatus"></p>
   </div>
   <div class="menuSec">
+    <h2>🎲 ランダムマッチング</h2>
+    <select id="matchRule" class="menuSel">
+      <option value="any">どちらでも対戦相手を探す</option>
+      <option value="current">オリジナルで対戦相手を探す</option>
+      <option value="new">スピードバトル（DS本家）で対戦相手を探す</option>
+    </select>
+    <button id="matchBtn">対戦相手を探す</button>
+    <button class="secondary hidden" id="matchCancelBtn" style="margin-top:8px">探すのをやめる</button>
+    <p class="small" id="matchStatus"></p>
+    <p class="small" style="margin:8px 0 0">ルームコードなしで、待機している人同士を自動で組むよ。同じルール希望同士だけが当たる。「どちらでも」は相手の希望に合わせ、両方どちらでもならルールもランダム。最大2分待機するよ。</p>
+  </div>
+  <div class="menuSec">
     <h2>👀 AI観戦</h2>
     <button id="specBtn">AI同士の自動対戦を見る（オリジナル）</button>
     <button class="secondary" id="specBtnNew">AI同士の自動対戦を見る（スピードバトル）</button>
@@ -339,7 +351,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.26</p>
+  <p class="small">v1.4.27</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -1052,8 +1064,8 @@ $('endBtn').onclick=()=>{if(spectateMode||fxBusy)return;if(turn==='you'&&!ended&
 // same broker list sending join until the host answers, so both sides end up
 // on the same broker even if some brokers are unreachable from one side.
 const MQTT_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
-let onlineMode=false,onlineStarted=false,onlineComp=null,onlineFirst=null,onlineMyReady=false,onlineOppReady=false,onlineEditPhase=false,onlineRole=null,onlineClient=null,onlineTopicIn=null,onlineTopicOut=null,onlineId=null,onlineGuestId=null,onlineTimers=[],oppHandCount=7,oppDeckCount=7,applyingRemote=false,myFirstTurn=true,onlineSeq=0,lastRemoteSeq=-1,pendingLogs=[],actionLogBuf=null,logIdSeq=0,lastRemoteLogId=0,onlineFull=false,onlineStartMsg=null,onlineSurrenderedBy=null;
-function onlineStatus(t){let e=$('onlineStatus');if(e)e.textContent=t;let h=$('hostStatus');if(h&&onlineRole==='host')h.textContent=t}
+let onlineMode=false,onlineStarted=false,onlineComp=null,onlineFirst=null,onlineMyReady=false,onlineOppReady=false,onlineEditPhase=false,onlineRole=null,onlineClient=null,onlineTopicIn=null,onlineTopicOut=null,onlineId=null,onlineGuestId=null,onlineTimers=[],oppHandCount=7,oppDeckCount=7,applyingRemote=false,myFirstTurn=true,onlineSeq=0,lastRemoteSeq=-1,pendingLogs=[],actionLogBuf=null,logIdSeq=0,lastRemoteLogId=0,onlineFull=false,onlineStartMsg=null,onlineSurrenderedBy=null,onlineRuleOverride=null,onlineStatusId='onlineStatus';
+function onlineStatus(t){let e=$(onlineStatusId);if(e)e.textContent=t;let h=$('hostStatus');if(h&&onlineRole==='host'&&onlineStatusId==='onlineStatus')h.textContent=t}
 function makeRoomCode(){let c='abcdefghjkmnpqrstuvwxyz23456789',r='';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return 'cb-'+r}
 function serMonster(m){if(!m)return null;return{no:m.no,lv:m.lv,hp:m.hp,maxHp:m.maxHp,atk:m.atk,shield:!!m.shield,powerDown:!!m.powerDown,powerUp:!!m.powerUp,attacked:!!m.attacked,actionsUsed:m.actionsUsed||0,canLevel:!!m.canLevel,canSuper:!!m.canSuper,invested:m.invested||0,cost:m.cost,uid:m.uid}}
 function deMonster(o){if(!o)return null;let def=cardDefs.find(c=>c.no===o.no);if(!def)return null;return{...def,...o}}
@@ -1090,12 +1102,12 @@ function initOnline(first,comp){bgmSetBattle(true);hideCpuSpeech();spectateMode=
 function clearOnlineTimers(){onlineTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});onlineTimers=[]}
 function beginOnlineDeckEdit(){onlineEditPhase=true;onlineMyReady=false;onlineOppReady=false;askDeckEdit(comp=>{onlineComp=comp;onlineMyReady=true;sendOnline({type:'ready'});onlineStatus('相手の準備を待っています…');maybeStartOnline()})}
 function maybeStartOnline(){if(onlineMyReady&&onlineOppReady&&!onlineStarted){onlineEditPhase=false;initOnline(onlineFirst,onlineComp)}}
-function cleanupOnline(){resetFx();clearOnlineTimers();if(onlineClient){if(onlineStarted||onlineEditPhase)sendOnline({type:'leave'});try{onlineClient.end(true)}catch(e){}onlineClient=null}onlineStarted=false;onlineMode=false;onlineGuestId=null;onlineEditPhase=false;onlineMyReady=false;onlineOppReady=false;onlineComp=null;onlineSurrenderedBy=null;onlineFull=false;onlineFirst=null;deckEditCb=null;try{bgmSetDeck(false)}catch(e){}$('deckEditOverlay').classList.add('hidden');$('oppName').textContent='CPU';$('oppFieldTitle').textContent='CPU FIELD';$('roomCodeArea').classList.add('hidden')}
+function cleanupOnline(){stopMatchmaking();onlineRuleOverride=null;onlineStatusId='onlineStatus';resetFx();clearOnlineTimers();if(onlineClient){if(onlineStarted||onlineEditPhase)sendOnline({type:'leave'});try{onlineClient.end(true)}catch(e){}onlineClient=null}onlineStarted=false;onlineMode=false;onlineGuestId=null;onlineEditPhase=false;onlineMyReady=false;onlineOppReady=false;onlineComp=null;onlineSurrenderedBy=null;onlineFull=false;onlineFirst=null;deckEditCb=null;try{bgmSetDeck(false)}catch(e){}$('deckEditOverlay').classList.add('hidden');$('oppName').textContent='CPU';$('oppFieldTitle').textContent='CPU FIELD';$('roomCodeArea').classList.add('hidden')}
 function onOpponentLeave(){if(onlineEditPhase&&!onlineStarted){onlineEditPhase=false;deckEditCb=null;cleanupOnline();onlineStatus('相手との接続が切れました');return}if(onlineStarted&&!ended){ended=true;bgmSetBattle(false);showBanner('相手が退出しました');log('相手が退出しました。対戦を終了します。');$('resultEmoji').textContent='💫';$('resultTitle').textContent='対戦終了';$('resultText').textContent='相手との接続が切れました。';$('resultRecord').textContent='';setResultButtons('メニューへ');let _m=$('resultOverlay').querySelector('.modal');_m.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');render()}if(!onlineFull)onlineStatus('相手との接続が切れました')}
 function onOnlineData(d){if(!onlineMode||!d||!d.type||d.from===onlineRole)return;
  if(onlineRole==='guest'&&d.to&&d.to!==onlineId)return;
  if(onlineRole==='host'&&onlineGuestId&&d.fromId&&d.fromId!==onlineGuestId){if(d.type==='join')sendOnline({type:'full',to:d.fromId});return}
- if(d.type==='join'&&onlineRole==='host'){if(onlineStarted||onlineEditPhase){if(onlineStartMsg)sendOnline(onlineStartMsg);return}onlineGuestId=d.fromId;ruleMode=$('onlineRule').value;let hostFirst=Math.random()<0.5;onlineFirst=hostFirst;onlineStartMsg={type:'start',rule:ruleMode,hostFirst:hostFirst,to:d.fromId};sendOnline(onlineStartMsg);onlineStatus('相手が参加しました。デッキを確認してね');beginOnlineDeckEdit()}
+ if(d.type==='join'&&onlineRole==='host'){if(onlineStarted||onlineEditPhase){if(onlineStartMsg)sendOnline(onlineStartMsg);return}onlineGuestId=d.fromId;ruleMode=onlineRuleOverride||$('onlineRule').value;let hostFirst=Math.random()<0.5;onlineFirst=hostFirst;onlineStartMsg={type:'start',rule:ruleMode,hostFirst:hostFirst,to:d.fromId};sendOnline(onlineStartMsg);onlineStatus('相手が参加しました。デッキを確認してね');beginOnlineDeckEdit()}
  else if(d.type==='start'&&onlineRole==='guest'&&!onlineStarted&&!onlineEditPhase){clearOnlineTimers();if(onlineClient)onlineClient.options.reconnectPeriod=2000;ruleMode=d.rule;onlineFirst=!d.hostFirst;onlineStatus('接続しました。デッキを確認してね');beginOnlineDeckEdit()}
  else if(d.type==='ready'&&onlineEditPhase){onlineOppReady=true;maybeStartOnline()}
  else if(d.type==='full'&&onlineRole==='guest'&&!onlineStarted){clearOnlineTimers();onlineFull=true;onlineStatus('その部屋は対戦中です。別のコードを入力してね')}
@@ -1121,27 +1133,151 @@ function connectBroker(url,code,onReady,onFail){
  client.on('close',()=>{if(client===onlineClient&&(onlineStarted||onlineRole==='host')&&onlineMode)onlineStatus('接続が切れました。再接続中…')});
  client.on('reconnect',()=>onlineStatus('再接続中…'));
  return client}
-$('hostBtn').onclick=()=>{if(mqttUnavailable())return;startBGM();cleanupOnline();onlineMode=true;onlineRole='host';onlineId=Math.random().toString(36).slice(2,10);let code=makeRoomCode();onlineStatus('部屋を作成中…');
+function startOnlineHost(code,ruleOverride,statusId,showCode,initialStatus){
+ cleanupOnline();onlineMode=true;onlineRole='host';onlineId=Math.random().toString(36).slice(2,10);
+ onlineRuleOverride=ruleOverride||null;onlineStatusId=statusId||'onlineStatus';
+ onlineStatus(initialStatus||'部屋を作成中…');
  let tryBroker=i=>{if(!onlineMode||onlineRole!=='host')return;
-  if(i>=MQTT_BROKERS.length){onlineStatus('接続できませんでした。通信環境を確認して、もう一度試してね');return}
-  connectBroker(MQTT_BROKERS[i],code,client=>{client.options.reconnectPeriod=2000;$('roomCode').textContent=code;$('roomCodeArea').classList.remove('hidden');onlineStatus('相手の参加を待っています…コードを相手に伝えてね')},()=>tryBroker(i+1))};
- tryBroker(0)};
-$('copyCodeBtn').onclick=()=>{let code=$('roomCode').textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>onlineStatus('コードをコピーしました: '+code)).catch(()=>onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code));else onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code)};
-$('joinBtn').onclick=()=>{if(mqttUnavailable())return;let code=$('joinCode').value.trim().toLowerCase();if(!code){onlineStatus('ルームコードを入力してね');return}if(!code.startsWith('cb-'))code='cb-'+code;startBGM();cleanupOnline();onlineMode=true;onlineRole='guest';onlineId=Math.random().toString(36).slice(2,10);onlineStatus('接続中…');
+  if(i>=MQTT_BROKERS.length){onlineStatus(showCode?'接続できませんでした。通信環境を確認して、もう一度試してね':'相手と接続できませんでした。もう一度探してね');return}
+  connectBroker(MQTT_BROKERS[i],code,client=>{client.options.reconnectPeriod=2000;
+   if(showCode){$('roomCode').textContent=code;$('roomCodeArea').classList.remove('hidden');onlineStatus('相手の参加を待っています…コードを相手に伝えてね')}
+   else onlineStatus('相手と接続中…')},()=>tryBroker(i+1))};
+ tryBroker(0)}
+function startOnlineGuest(code,statusId,maxRounds,initialStatus){
+ cleanupOnline();onlineMode=true;onlineRole='guest';onlineId=Math.random().toString(36).slice(2,10);
+ onlineStatusId=statusId||'onlineStatus';onlineStatus(initialStatus||'接続中…');
  // Cycle brokers: the host sits on the first broker it could reach, so keep
  // sending join on each broker in turn until the host answers.
- let attempt=(i,round)=>{if(!onlineMode||onlineRole!=='guest'||onlineStarted||onlineFull)return;
-  if(i>=MQTT_BROKERS.length){if(round<1)attempt(0,round+1);else onlineStatus('そのコードの部屋が見つかりません。コードを確認してね');return}
+ let attempt=(i,round)=>{if(!onlineMode||onlineRole!=='guest'||onlineStarted||onlineFull||onlineEditPhase)return;
+  if(i>=MQTT_BROKERS.length){if(round<(maxRounds||1))attempt(0,round+1);
+   else onlineStatus(onlineStatusId==='matchStatus'?'相手と接続できませんでした。もう一度探してね':'そのコードの部屋が見つかりません。コードを確認してね');return}
   connectBroker(MQTT_BROKERS[i],code,client=>{
-   onlineStatus('ホストを探しています…');
+   onlineStatus(onlineStatusId==='matchStatus'?'相手と接続中…':'ホストを探しています…');
    sendOnline({type:'join'});
-   let joinTimer=setInterval(()=>{if(!onlineStarted)sendOnline({type:'join'})},2500);
+   let joinTimer=setInterval(()=>{if(!onlineStarted&&!onlineEditPhase)sendOnline({type:'join'})},2500);
    onlineTimers.push(joinTimer);
-   let nextTimer=setTimeout(()=>{clearInterval(joinTimer);if(!onlineStarted&&!onlineFull){try{client.end(true)}catch(e){}if(onlineClient===client)onlineClient=null;attempt(i+1,round)}},7000);
+   let nextTimer=setTimeout(()=>{clearInterval(joinTimer);if(!onlineStarted&&!onlineEditPhase&&!onlineFull){try{client.end(true)}catch(e){}if(onlineClient===client)onlineClient=null;attempt(i+1,round)}},7000);
    onlineTimers.push(nextTimer);
   },()=>attempt(i+1,round))};
- attempt(0,0)};
-window.addEventListener('pagehide',()=>{if(onlineClient&&onlineStarted)sendOnline({type:'leave'})});
+ attempt(0,0)}
+$('hostBtn').onclick=()=>{if(mqttUnavailable())return;startBGM();startOnlineHost(makeRoomCode(),null,'onlineStatus',true)};
+$('copyCodeBtn').onclick=()=>{let code=$('roomCode').textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>onlineStatus('コードをコピーしました: '+code)).catch(()=>onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code));else onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code)};
+$('joinBtn').onclick=()=>{if(mqttUnavailable())return;let code=$('joinCode').value.trim().toLowerCase();if(!code){onlineStatus('ルームコードを入力してね');return}if(!code.startsWith('cb-'))code='cb-'+code;startBGM();startOnlineGuest(code,'onlineStatus',1)};
+// --- Random matchmaking (separate menu section, lobby topic on same MQTT brokers) ---
+// Seekers announce their rule preference on a shared lobby topic. The first
+// compatible pair claims each other, then reuses the room-code battle flow
+// with a generated code (claimer = host). Rule: same preference only;
+// 'any' follows the opponent, both 'any' picks a rule at random.
+const MATCH_LOBBY='crystal-battle/v1/random-lobby',MATCH_TIMEOUT_MS=120000;
+let matchState='idle',matchClient=null,matchId=null,matchRulePref='any',matchPeerId=null,matchRoomCode=null,matchAgreedRule=null,matchTimers=[],matchClaimTimer=null,matchStartedAt=0,matchIgnore={},matchConnected=false;
+function matchStatusSet(t){let e=$('matchStatus');if(e)e.textContent=t}
+function matchUi(){let b=$('matchBtn'),c=$('matchCancelBtn');if(!b||!c)return;
+ let searching=matchState==='seeking'||matchState==='claiming';
+ b.disabled=searching;b.textContent=searching?'対戦相手を探しています…':'対戦相手を探す';
+ c.classList.toggle('hidden',!searching)}
+function matchRuleName(r){return r==='new'?'スピードバトル':'オリジナル'}
+function matchPublish(obj){if(!matchClient||!matchConnected)return;obj.fromId=matchId;
+ try{matchClient.publish(MATCH_LOBBY,JSON.stringify(obj),{qos:1})}catch(e){}}
+function matchSeek(){if(matchState==='seeking')matchPublish({type:'match-seek',rule:matchRulePref})}
+function matchSearchingStatus(){if(matchState!=='seeking'||!matchConnected)return;
+ let sec=Math.floor((Date.now()-matchStartedAt)/1000);
+ matchStatusSet('対戦相手を探しています…（'+sec+'秒）同じ希望の相手が来るまで待ってね')}
+function stopMatchmaking(){matchTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});matchTimers=[];
+ if(matchClaimTimer){clearTimeout(matchClaimTimer);matchClaimTimer=null}
+ if(matchClient){if(matchState==='claiming'&&matchPeerId)matchPublish({type:'match-cancel',toId:matchPeerId});
+  let client=matchClient;matchClient=null;try{client.end(true)}catch(e){}}
+ matchState='idle';matchPeerId=null;matchRoomCode=null;matchAgreedRule=null;matchConnected=false;matchUi()}
+function matchResume(peerId){if(matchClaimTimer){clearTimeout(matchClaimTimer);matchClaimTimer=null}
+ if(peerId)matchIgnore[peerId]=Date.now()+8000;
+ matchState='seeking';matchPeerId=null;matchRoomCode=null;matchAgreedRule=null;matchUi();
+ matchSearchingStatus();matchSeek()}
+function matchTransition(role,code,rule){
+ matchState='matched';matchTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});matchTimers=[];
+ if(matchClaimTimer){clearTimeout(matchClaimTimer);matchClaimTimer=null}
+ let client=matchClient;matchClient=null;matchConnected=false;
+ if(client)setTimeout(()=>{try{client.end(true)}catch(e){}},300);
+ let msg='相手が見つかりました！'+matchRuleName(rule)+'で対戦します。接続中…';
+ if(role==='host')startOnlineHost(code,rule,'matchStatus',false,msg);
+ else startOnlineGuest(code,'matchStatus',2,msg);
+ matchState='idle';matchUi()}
+function matchAcceptClaim(d){matchState='matched';matchPeerId=d.fromId;matchRoomCode=d.code;matchAgreedRule=d.rule;
+ matchUi();matchStatusSet('相手が見つかりました！'+matchRuleName(d.rule)+'で対戦します。接続中…');
+ matchPublish({type:'match-accept',toId:d.fromId,code:d.code});
+ let t=setTimeout(()=>matchTransition('guest',d.code,d.rule),400);matchTimers.push(t)}
+function matchAgreedFor(theirPref){
+ if(matchRulePref!=='any'&&theirPref!=='any')return matchRulePref===theirPref?matchRulePref:null;
+ if(matchRulePref!=='any')return matchRulePref;
+ if(theirPref!=='any')return theirPref;
+ return Math.random()<0.5?'current':'new'}
+function onMatchData(d){if(!d||!d.type||!d.fromId||d.fromId===matchId)return;
+ if(d.type==='match-seek'){
+  if(matchState!=='seeking')return;
+  if(matchIgnore[d.fromId]&&matchIgnore[d.fromId]>Date.now())return;
+  if(!['any','current','new'].includes(d.rule))return;
+  let rule=matchAgreedFor(d.rule);if(!rule)return;
+  matchState='claiming';matchPeerId=d.fromId;matchRoomCode=makeRoomCode();matchAgreedRule=rule;matchUi();
+  matchStatusSet('相手が見つかりました！接続を確認しています…');
+  matchPublish({type:'match-claim',toId:d.fromId,code:matchRoomCode,rule:rule});
+  matchClaimTimer=setTimeout(()=>{if(matchState==='claiming')matchResume(matchPeerId)},6000);
+ }else if(d.type==='match-claim'){
+  if(d.toId!==matchId||typeof d.code!=='string'||!d.code.startsWith('cb-'))return;
+  if(!['current','new'].includes(d.rule))return;
+  if(matchRulePref!=='any'&&matchRulePref!==d.rule)return;
+  if(matchState==='seeking')matchAcceptClaim(d);
+  else if(matchState==='claiming'&&d.fromId<matchId){
+   // Both claimed each other: the smaller id's claim wins, accept theirs.
+   if(matchClaimTimer){clearTimeout(matchClaimTimer);matchClaimTimer=null}
+   matchAcceptClaim(d)}
+ }else if(d.type==='match-accept'){
+  if(matchState==='claiming'&&d.fromId===matchPeerId&&d.code===matchRoomCode)
+   matchTransition('host',matchRoomCode,matchAgreedRule);
+ }else if(d.type==='match-cancel'||d.type==='match-leave'){
+  if(matchState==='claiming'&&d.fromId===matchPeerId)matchResume(d.fromId);
+ }}
+function matchConnectBroker(i){
+ if(matchState!=='seeking')return;
+ if(i>=MQTT_BROKERS.length){stopMatchmaking();matchStatusSet('接続できませんでした。通信環境を確認して、もう一度探してね');return}
+ let client;
+ try{client=mqtt.connect(MQTT_BROKERS[i],{clientId:'cb-match-'+matchId,connectTimeout:7000,reconnectPeriod:0,keepalive:30,clean:true,
+  will:{topic:MATCH_LOBBY,payload:JSON.stringify({type:'match-leave',fromId:matchId}),qos:1,retain:false}})}
+ catch(e){matchConnectBroker(i+1);return}
+ matchClient=client;let settled=false;
+ let failTimer=setTimeout(()=>{if(!settled){settled=true;try{client.end(true)}catch(e){}
+  if(matchClient===client){matchClient=null;matchConnectBroker(i+1)}}},9000);
+ matchTimers.push(failTimer);
+ client.on('connect',()=>{client.subscribe(MATCH_LOBBY,{qos:1},err=>{
+   if(client!==matchClient)return;
+   if(err){if(!settled){settled=true;clearTimeout(failTimer);try{client.end(true)}catch(e){}matchClient=null;matchConnectBroker(i+1)}return}
+   settled=true;clearTimeout(failTimer);client.options.reconnectPeriod=2000;matchConnected=true;
+   matchSearchingStatus();matchSeek()})});
+ client.on('message',(topic,payload)=>{if(client!==matchClient)return;
+  try{onMatchData(JSON.parse(payload.toString()))}catch(e){}});
+ client.on('error',e=>{if(client!==matchClient)return;
+  if(!settled){settled=true;clearTimeout(failTimer);try{client.end(true)}catch(x){}matchClient=null;matchConnectBroker(i+1)}
+  else if(matchState==='seeking')matchStatusSet('接続が切れました。再接続中…')});
+ client.on('close',()=>{if(client===matchClient){matchConnected=false;
+  if(matchState==='seeking')matchStatusSet('接続が切れました。再接続中…')}});
+ client.on('reconnect',()=>{if(client===matchClient&&matchState==='seeking')matchStatusSet('再接続中…')})}
+function startMatchmaking(){
+ if(typeof mqtt==='undefined'){matchStatusSet('オンライン機能を読み込めませんでした。通信環境を確認してね');return}
+ startBGM();cleanupOnline();
+ matchId=Math.random().toString(36).slice(2,10);
+ matchRulePref=$('matchRule').value;
+ try{localStorage.setItem('cb-match-rule',matchRulePref)}catch(e){}
+ matchState='seeking';matchPeerId=null;matchRoomCode=null;matchAgreedRule=null;matchIgnore={};
+ matchStartedAt=Date.now();matchConnected=false;matchUi();matchStatusSet('接続中…');
+ matchTimers.push(setInterval(matchSeek,2000));
+ matchTimers.push(setInterval(matchSearchingStatus,1000));
+ matchTimers.push(setTimeout(()=>{if(matchState==='seeking'||matchState==='claiming'){
+   stopMatchmaking();matchStatusSet('相手が見つかりませんでした。もう一度探してみてね')}},MATCH_TIMEOUT_MS));
+ matchConnectBroker(0)}
+try{let savedMatchRule=localStorage.getItem('cb-match-rule');
+ if(['any','current','new'].includes(savedMatchRule))$('matchRule').value=savedMatchRule}catch(e){}
+$('matchBtn').onclick=startMatchmaking;
+$('matchCancelBtn').onclick=()=>{if(matchState==='seeking'||matchState==='claiming'){
+ stopMatchmaking();matchStatusSet('探すのをやめました')}};
+window.addEventListener('pagehide',()=>{if(matchClient&&(matchState==='seeking'||matchState==='claiming'))matchPublish({type:'match-leave'});
+ if(onlineClient&&onlineStarted)sendOnline({type:'leave'})});
 
 // --- Battle BGM (WebAudio loop, 6 tracks) ---
 const BGM_TRACKS=[
