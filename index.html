@@ -236,7 +236,7 @@ button[data-deck] img{max-width:100%;height:auto}
 #simFieldPanel .monster.summon3d::after{left:calc(50% - 86px);bottom:6px;z-index:3}
 #simFieldPanel .monster.enemy.summon3d::after{left:calc(50% + 86px)}
 #simFieldPanel .monster.targetable .name{outline:2px solid #ff6e6e;box-shadow:0 0 12px rgba(255,90,90,.85)}
-@media(max-width:330px){#simFieldPanel .monster{grid-template-columns:58px 160px;column-gap:8px}#simFieldPanel .monster.enemy{grid-template-columns:160px 58px}#simFieldPanel .monster .cardArt{width:58px;height:58px}}
+@media(max-width:330px){#simFieldPanel .monster{grid-template-columns:58px 160px;column-gap:8px}#simFieldPanel .monster.enemy{grid-template-columns:160px 58px}#simFieldPanel .monster .cardArt{width:58px;height:58px}#simFieldPanel .monster .emoji span{width:58px!important;height:58px!important;font-size:44px!important;line-height:58px!important}}
 </style>
 </head>
 <body>
@@ -276,7 +276,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.23</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.24</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -339,7 +339,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.23</p>
+  <p class="small">v1.4.24</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -1366,8 +1366,8 @@ function simCard(){return cardDefs.find(c=>c.no===simNo)||cardDefs[0]}
 function simRender(){
 const c=simCard();simNo=c.no;
 if(c.type!=='magic')simLv=Math.min(simLv,c.levels.length-1);
-const picker=document.getElementById('simPicker');
-picker.innerHTML=cardDefs.map(x=>`<button class="secondary" data-simcard="${x.no}" aria-pressed="${x.no===simNo}" title="${dn(x)}" style="flex:0 0 auto;padding:6px;${x.no===simNo?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518':''}"><img class="cardArt" style="width:48px;height:48px" src="${ART[x.no]}" alt=""><div class="small" style="max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${dn(x)}</div></button>`).join('');
+const picker=document.getElementById('simPicker');const _simScroll=picker.scrollLeft;
+picker.innerHTML=cardDefs.map(x=>`<button class="secondary" data-simcard="${x.no}" aria-pressed="${x.no===simNo}" title="${dn(x)}" style="flex:0 0 auto;padding:6px;${x.no===simNo?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518':''}"><img class="cardArt" style="width:48px;height:48px" src="${ART[x.no]}" alt=""><div class="small" style="max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${dn(x)}</div></button>`).join('');picker.scrollLeft=_simScroll;
 picker.querySelectorAll('[data-simcard]').forEach(b=>b.onclick=()=>{simNo=+b.dataset.simcard;simLv=0;simRender()});
 const btn=(attr,val,label,active)=>`<button class="secondary" data-${attr}="${val}" aria-pressed="${active}" style="padding:8px 12px;${active?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518;color:#fff':''}">${label}</button>`;
 let ctl=`<div style="font-weight:900;margin:6px 0">No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="small">${c.cat}${c.type==='magic'?' ◆'+c.cost:''}</span></div>`;
@@ -1377,7 +1377,7 @@ document.getElementById('simControls').innerHTML=ctl;
 document.querySelectorAll('#simControls [data-simpos]').forEach(b=>b.onclick=()=>{simPos=+b.dataset.simpos;simRender()});
 document.querySelectorAll('#simControls [data-simlv]').forEach(b=>b.onclick=()=>{simLv=+b.dataset.simlv;simRender()});
 document.querySelectorAll('#simControls [data-simfield]').forEach(b=>b.onclick=()=>{simField=b.dataset.simfield;simRender()});
-const dummy=(pos)=>{const present=simDummyField()[pos];return `<div class="rowlabel">ダミー ${ROW[pos]}</div>`+(present?`<div class="slot ${pos===0?'row-front':'row-back'}"><div class="monster enemy" id="simTgt${pos}"><div class="emoji"><span style="display:block;width:58px;height:58px;font-size:44px;line-height:58px;text-align:center">🎯</span></div><div class="name">ダミー${ROW[pos]}</div><div class="stats"><span class="hp">HP 99/99</span></div></div></div>`:`<div class="slot ${pos===0?'row-front':'row-back'}"><span class="empty">空きフィールド</span></div>`)};
+const dummy=(pos)=>{const present=simDummyField()[pos];return `<div class="rowlabel">ダミー ${ROW[pos]}</div>`+(present?`<div class="slot ${pos===0?'row-front':'row-back'}"><div class="monster enemy" id="simTgt${pos}"><div class="emoji"><span style="display:block;width:64px;height:64px;font-size:48px;line-height:64px;text-align:center">🎯</span></div><div class="name">ダミー${ROW[pos]}</div><div class="stats"><span class="hp">HP 99/99</span></div></div></div>`:`<div class="slot ${pos===0?'row-front':'row-back'}"><span class="empty">空きフィールド</span></div>`)};
 document.getElementById('simDummyField').innerHTML=[1,0].map(dummy).join('');
 const atkHp=c.type==='magic'?'':`HP ${c.levels[simLv].hp}/${c.levels[simLv].hp}`;
 document.getElementById('simYourField').innerHTML=[0,1].map(pos=>`<div class="rowlabel">${ROW[pos]}</div>`+(pos===simPos?`<div class="slot ${pos===0?'row-front':'row-back'}"><div class="monster selectedUnit" id="simAtk"><div class="emoji"><img class="cardArt" src="${ART[c.no]}" alt=""></div><div class="name">${dn(c)}${c.type==='magic'?'':' Lv'+(simLv+1)}</div><div class="stats">${c.type==='magic'?'マジック ◆'+c.cost:`<span class="atk">攻 ${c.levels[simLv].atk}</span>　<span class="hp">${atkHp}</span>`}</div></div></div>`:`<div class="slot ${pos===0?'row-front':'row-back'}"><span class="empty">空きフィールド</span></div>`)).join('');
@@ -1395,7 +1395,7 @@ const badge=(label,d)=>label+(d===null?'届かない':d);
 return `<button class="secondary" data-simmove="${mi}" style="text-align:left">▶ ${dmn(m.name)} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}<br><span class="small">${ROW[simPos]}から → 前衛ダミー ${badge('',df)} ／ 後衛ダミー ${badge('',db)}</span></button>`;
 }).join('');
 const cell=(apos,m,pos)=>{const d=simDamage(apos,m,pos);return `<td style="padding:6px 4px;text-align:center;${apos===simPos?'background:#3a2f10;':''}">${d===null?'<span class="small">届かない</span>':'<b style="font-size:18px;color:'+(d>0?'#ffd54d':'#9aa3c7')+'">'+d+'</b>'}</td>`};
-tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:340px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛から／後衛から</th></tr>'
+tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛から／後衛から</th></tr>'
 +moves.map(m=>{
 const totals=[0,1].map(apos=>{const ts=moveTargets(apos,m,simDummyField());if(!ts.length)return '—';if(isSelectRange(m.range))return '単体';return ts.reduce((a,t)=>a+t.power,0)});
 const note=isSelectRange(m.range)?'単体選択':(['まっすぐ','貫通','一直線','減るまっすぐ'].includes(m.range)?'全体':(m.range?'単体':'前衛優先'));
@@ -1411,16 +1411,21 @@ if(isSelectRange(m.range)&&ts.length>1)ts=[ts.find(t=>t.pos===0)||ts[0]];
 const k=fxKind(m,c);
 const hits=ts.map(t=>({el:document.getElementById('simTgt'+t.pos),amount:t.power})).filter(x=>x.el);
 if((m.name==='自爆'||m.name==='大爆発'))hits.push({el:atk,amount:m.power});
-pushFx({kind:k.kind,icon:k.icon,color:k.color,local:true,fromEl:atk,selfBoom:(m.name==='自爆'||m.name==='大爆発'),hits});playFx();
+const whiff=!hits.length;if(whiff)hits.push({el:atk,label:'届かない',color:'#9aa3c7'});
+pushFx({kind:whiff?'pop':k.kind,icon:whiff?'💨':k.icon,color:k.color,local:true,fromEl:atk,selfBoom:(m.name==='自爆'||m.name==='大爆発'),hits});playFx();
 });
 movesBox.querySelectorAll('[data-simmagic]').forEach(b=>b.onclick=()=>{
 const atk=document.getElementById('simAtk');if(!atk)return;
 const k=magicFxKind(c);const heal=c.no===24||c.no===25||c.no===28||c.no===30;
 const tgt=document.getElementById('simTgt'+(simField==='back'?1:0));
-pushFx({kind:k.kind,icon:k.icon,local:true,fromEl:atk,hits:[{el:heal?atk:tgt,amount:(c.no===26?1:c.no===32?3:null),label:(c.no===24?'+2':c.no===25||c.no===30?'盾！':c.no===27?'攻-1':c.no===28?'Lv±1':c.no===29?'Lv-1':c.no===31?'位置転換':undefined),color:'#8de0a5'}]});playFx();
+const lbl=(c.no===24?'+2':c.no===25||c.no===30?'盾！':c.no===27?'攻-1':c.no===28?'Lv±1':c.no===29?'Lv-1':undefined);
+let hits;
+if(c.no===31){hits=[0,1].filter(p=>simDummyField()[p]).map(p=>({el:document.getElementById('simTgt'+p),label:'位置転換',color:'#7ee7ef'})).filter(h=>h.el);if(!hits.length)hits=[{el:atk,label:'位置転換',color:'#7ee7ef'}]}
+else hits=[{el:heal?atk:tgt,amount:(c.no===26?1:c.no===32?3:null),label:lbl,color:lbl?'#8de0a5':undefined}];
+pushFx({kind:k.kind,icon:k.icon,local:true,fromEl:atk,hits});playFx();
 });
 }
-function openSim(no){if(no)simNo=no;document.getElementById('simOverlay').style.display='block';simRender();const sel=document.querySelector('#simPicker [aria-pressed="true"]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'})}
+function openSim(no){if(no)simNo=no;const ov=document.getElementById('simOverlay');ov.style.display='block';ov.scrollTop=0;simRender();const sel=document.querySelector('#simPicker [aria-pressed="true"]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'})}
 function dexShow(no){
  fxQueue=fxQueue.filter(e=>!e.local);
  const c=cardDefs.find(x=>x.no===no);if(!c)return;dexSelected=no;dexRender();
@@ -1436,7 +1441,7 @@ document.getElementById('moveArea').addEventListener('click',e=>{if(e.target.clo
 document.getElementById('dexBtn').onclick=()=>{document.getElementById('dex').style.display='block';dexRender();dexShow(1)};{let openRules=()=>$('rulesOverlay').classList.remove('hidden');let rb=$('rulesBtn');if(rb)rb.onclick=openRules;let mb=$('menuRulesBtnTop');if(mb)mb.onclick=openRules;let rc=$('rulesCloseBtn');if(rc)rc.onclick=()=>$('rulesOverlay').classList.add('hidden');$('rulesOverlay').addEventListener('click',e=>{if(e.target.id==='rulesOverlay')$('rulesOverlay').classList.add('hidden')})}
 document.getElementById('dexClose').onclick=()=>{fxQueue=fxQueue.filter(e=>!e.local);document.getElementById('dex').style.display='none'};
 document.getElementById('menuSimBtn').onclick=()=>openSim();
-document.getElementById('simClose').onclick=()=>{fxQueue=fxQueue.filter(e=>!e.local);document.getElementById('simOverlay').style.display='none'};
+document.getElementById('simClose').onclick=()=>{resetFx();document.getElementById('simOverlay').style.display='none'};
 document.getElementById('dexSearch').oninput=dexRender;
 document.getElementById('dexFilters').onclick=e=>{let b=e.target.closest('[data-dexf]');if(b){dexFilter=b.dataset.dexf;dexRender()}};
 document.getElementById('dexGrid').onclick=e=>{let b=e.target.closest('[data-dex]');if(b)dexShow(+b.dataset.dex)};
