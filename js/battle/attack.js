@@ -1,22 +1,26 @@
 // 攻撃処理・マジック使用
-function moveTargets(apos,move,field){
+function moveTargets(apos,move,field,bonus){
+ bonus=bonus||0;
  const has=p=>!!field[p];
+ let ts;
  switch(move.range){
-  case '1つ飛び':{let p=apos===0?1:0;return has(p)?[{pos:p,power:move.power}]:[]}
-  case '2つ飛び':case '2つ＆桂馬飛び':return apos===1&&has(1)?[{pos:1,power:move.power}]:[];
-  case 'まっすぐ':case '貫通':case '一直線':return [0,1].filter(has).map(p=>({pos:p,power:move.power}));
-  case '減るまっすぐ':case '単体・後衛-1':return [0,1].filter(has).map(p=>({pos:p,power:p===0?move.power:Math.max(0,move.power-1)}));
-  case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':return [0,1].filter(has).map(p=>({pos:p,power:Math.max(0,move.power-(p===1?1:0)-(apos===1?1:0))}));
-  case 'どこでも':return [0,1].filter(has).map(p=>({pos:p,power:move.power}));
-  default:{let p=has(0)?0:1;return has(p)?[{pos:p,power:move.power}]:[]}
+  case '1つ飛び':{let p=apos===0?1:0;ts=has(p)?[{pos:p,power:move.power}]:[];break}
+  case '2つ飛び':case '2つ＆桂馬飛び':ts=apos===1&&has(1)?[{pos:1,power:move.power}]:[];break;
+  case 'まっすぐ':case '貫通':case '一直線':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
+  case '減るまっすぐ':case '単体・後衛-1':ts=[0,1].filter(has).map(p=>({pos:p,power:p===0?move.power:Math.max(0,move.power-1)}));break;
+  case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':ts=[0,1].filter(has).map(p=>({pos:p,power:Math.max(0,move.power-(p===1?1:0)-(apos===1?1:0))}));break;
+  case 'どこでも':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
+  default:{let p=has(0)?0:1;ts=has(p)?[{pos:p,power:move.power}]:[]}
  }
+ // 減衰などで威力0になる相手には当たらない（表示・演出・ログにも出さない）。パワーアップ+1で1以上になる場合は当たる。
+ return ts.filter(t=>t.power+bonus>0);
 }
 function isSelectRange(r){return r==='どこでも'||r==='単体・後衛-1'||r==='単体・後衛-1／後衛から-1'}
 function execMove(side,apos,move,chosenPos){return onlineAction(()=>execMoveInner(side,apos,move,chosenPos))}
 function execMoveInner(side,apos,move,chosenPos){
  const atkField=side==='you'?you:cpu,defField=side==='you'?cpu:you,m=atkField[apos];
  if(!m||m.attacked)return false;
- let targets=moveTargets(apos,move,defField);
+ let targets=moveTargets(apos,move,defField,(m.powerUp?1:0)-(m.powerDown?1:0));
  if(isSelectRange(move.range))targets=chosenPos!==undefined?targets.filter(t=>t.pos===chosenPos):targets.slice(0,1);
  if(!targets.length){log(dmn(move.name)+'は届く相手がいない！');return false}
  if(side==='you'){if(youStone<move.cost){log('ストーンが足りない！');return false}youStone-=move.cost}
