@@ -55,7 +55,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.26</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.27</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -99,6 +99,18 @@
     <p class="small" id="onlineStatus"></p>
   </div>
   <div class="menuSec">
+    <h2>🎲 ランダムマッチング</h2>
+    <select id="matchRule" class="menuSel">
+      <option value="any">どちらでも対戦相手を探す</option>
+      <option value="current">オリジナルで対戦相手を探す</option>
+      <option value="new">スピードバトル（DS本家）で対戦相手を探す</option>
+    </select>
+    <button id="matchBtn">対戦相手を探す</button>
+    <button class="secondary hidden" id="matchCancelBtn" style="margin-top:8px">探すのをやめる</button>
+    <p class="small" id="matchStatus"></p>
+    <p class="small" style="margin:8px 0 0">ルームコードなしで、待機している人同士を自動で組むよ。同じルール希望同士だけが当たる。「どちらでも」は相手の希望に合わせ、両方どちらでもならルールもランダム。最大2分待機するよ。</p>
+  </div>
+  <div class="menuSec">
     <h2>👀 AI観戦</h2>
     <button id="specBtn">AI同士の自動対戦を見る（オリジナル）</button>
     <button class="secondary" id="specBtnNew">AI同士の自動対戦を見る（スピードバトル）</button>
@@ -118,7 +130,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.26</p>
+  <p class="small">v1.4.27</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
