@@ -6,7 +6,7 @@ function moveTargets(apos,move,field){
   case '2つ飛び':case '2つ＆桂馬飛び':return apos===1&&has(1)?[{pos:1,power:move.power}]:[];
   case 'まっすぐ':case '貫通':case '一直線':return [0,1].filter(has).map(p=>({pos:p,power:move.power}));
   case '減るまっすぐ':case '単体・後衛-1':return [0,1].filter(has).map(p=>({pos:p,power:p===0?move.power:Math.max(0,move.power-1)}));
-  case '単体・後衛-1／後衛から-1':return [0,1].filter(has).map(p=>({pos:p,power:Math.max(0,move.power-(p===1?1:0)-(apos===1?1:0))}));
+  case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':return [0,1].filter(has).map(p=>({pos:p,power:Math.max(0,move.power-(p===1?1:0)-(apos===1?1:0))}));
   case 'どこでも':return [0,1].filter(has).map(p=>({pos:p,power:move.power}));
   default:{let p=has(0)?0:1;return has(p)?[{pos:p,power:move.power}]:[]}
  }

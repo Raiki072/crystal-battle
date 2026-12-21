@@ -57,7 +57,7 @@ const cell=(apos,m,pos)=>{const d=simDamage(apos,m,pos);return `<td style="paddi
 tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛から／後衛から</th></tr>'
 +moves.map(m=>{
 const totals=[0,1].map(apos=>{const ts=moveTargets(apos,m,simDummyField());if(!ts.length)return '—';if(isSelectRange(m.range))return '単体';return ts.reduce((a,t)=>a+t.power,0)});
-const note=isSelectRange(m.range)?'単体選択':(['まっすぐ','貫通','一直線','減るまっすぐ'].includes(m.range)?'全体':(m.range?'単体':'前衛優先'));
+const note=isSelectRange(m.range)?'単体選択':(['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)?'全体':(m.range?'単体':'前衛優先'));
 const recoil=(m.name==='自爆'||m.name==='大爆発')?'・反動'+m.power:'';
 return `<tr><td style="padding:6px 4px"><b>${dmn(m.name)}</b><div class="small">${note}${recoil}</div></td><td style="padding:6px 4px;text-align:center;${simPos===0?'outline:2px solid #ffd54d':''}">${cell(0,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(0,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center;${simPos===1?'outline:2px solid #ffd54d':''}">${cell(1,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(1,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center">${totals[0]} ／ ${totals[1]}</td></tr>`;
 }).join('')+'</table></div><p class="small">素のダメージ（盾・弱体なし）。金枠が選択中の攻撃側の位置。</p>';

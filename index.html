@@ -55,7 +55,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.27</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.28</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -130,7 +130,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.27</p>
+  <p class="small">v1.4.28</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -166,7 +166,7 @@
       <li>手札はモンスター3枚＋マジック4枚で開始。毎ターン開始時にモンスターを1枚引く。手札上限はマジック込みで7枚。</li>
       <li>フィールドは前衛1枠・後衛1枠。どのモンスターも前衛・後衛どちらにも置ける。</li>
       <li>攻撃は基本、敵の前衛に当たる。技の射程によっては後衛も狙える。</li>
-      <li>ソルレイザーの貫通光線【減るまっすぐ】は前衛・後衛の両方に当たり、前衛は威力どおり、後衛はダメージが1減る（Lv1：前衛2・後衛1／Lv2：前衛3・後衛2）。紅炎獣フレアレオの音速炎【単体・後衛-1】は全体攻撃ではなく、対象を1体選ぶ。前衛を選ぶと威力どおり、後衛を選ぶとダメージが1減る。ボーンラビィの骨投げ【単体・後衛-1／後衛から-1】も対象を1体選び、後衛対象は-1、後衛から撃つとさらに-1される（Lv1：前衛から前衛2・後衛1／後衛から前衛1・後衛0）。</li>
+      <li>ソルレイザーの貫通光線【減るまっすぐ／後衛から-1】は前衛・後衛の両方に当たり、後衛対象はダメージが1減り、後衛から撃つとさらに1減る（Lv1：前衛から前衛2・後衛1／後衛から前衛1・後衛0、Lv2：前衛から前衛3・後衛2／後衛から前衛2・後衛1）。紅炎獣フレアレオの音速炎【単体・後衛-1】は全体攻撃ではなく、対象を1体選ぶ。前衛を選ぶと威力どおり、後衛を選ぶとダメージが1減る。ボーンラビィの骨投げ【単体・後衛-1／後衛から-1】も対象を1体選び、後衛対象は-1、後衛から撃つとさらに-1される（Lv1：前衛から前衛2・後衛1／後衛から前衛1・後衛0）。</li>
       <li>ターン開始時、前衛が空で後衛だけいたら自動で前衛へ押し出される。</li>
       <li>自分のフィールドが空のままではターン終了できない（出せるモンスターが手札にない場合を除く）。</li>
     </ul>
