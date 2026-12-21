@@ -276,7 +276,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.31</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.32</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -351,7 +351,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.31</p>
+  <p class="small">v1.4.32</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -386,7 +386,7 @@ button[data-deck] img{max-width:100%;height:auto}
       <li>デッキはモンスター10枚＋マジック4枚。開始前の画面で入れ替えできる（同じモンスターは2枚まで）。編集中デッキはルール毎に自動でキャッシュされ、対戦開始時にそのまま出てくる（🎲ランダムで作り直しもできる）。メニューで作って名前を付けて保存したデッキは、この画面でそのルール用の中から選んで使える。</li>
       <li>手札はモンスター3枚＋マジック4枚で開始。毎ターン開始時にモンスターを1枚引く。手札上限はマジック込みで7枚。</li>
       <li>フィールドは前衛1枠・後衛1枠。どのモンスターも前衛・後衛どちらにも置ける。</li>
-      <li>攻撃は基本、敵の前衛に当たる。技の射程によっては後衛も狙える。</li>
+      <li>攻撃は基本、敵の前衛に当たる。技の射程によっては後衛も狙える。通常攻撃は前衛からしか届かない（後衛からは射程のある技だけ）。</li>
       <li>ソルレイザーの貫通光線【減るまっすぐ／後衛から-1】は前衛・後衛の両方に当たり、後衛対象はダメージが1減り、後衛から撃つとさらに1減る（Lv1：前衛から前衛2・後衛1／後衛から前衛1・後衛には当たらない、Lv2：前衛から前衛3・後衛2／後衛から前衛2・後衛1）。紅炎獣フレアレオの音速炎【単体・後衛-1】は全体攻撃ではなく、対象を1体選ぶ。前衛を選ぶと威力どおり、後衛を選ぶとダメージが1減る。ボーンラビィの骨投げ【単体・後衛-1／後衛から-1】も対象を1体選び、後衛対象は-1、後衛から撃つとさらに-1される（Lv1：前衛から前衛2・後衛1／後衛から前衛1・後衛には当たらない）。</li>
       <li>ターン開始時、前衛が空で後衛だけいたら自動で前衛へ押し出される。</li>
       <li>自分のフィールドが空のままではターン終了できない（出せるモンスターが手札にない場合を除く）。</li>
@@ -808,7 +808,7 @@ function moveTargets(apos,move,field,bonus){
   case '減るまっすぐ':case '単体・後衛-1':ts=[0,1].filter(has).map(p=>({pos:p,power:p===0?move.power:Math.max(0,move.power-1)}));break;
   case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':ts=[0,1].filter(has).map(p=>({pos:p,power:Math.max(0,move.power-(p===1?1:0)-(apos===1?1:0))}));break;
   case 'どこでも':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
-  default:{let p=has(0)?0:1;ts=has(p)?[{pos:p,power:move.power}]:[]}
+  default:{let p=has(0)?0:1;ts=apos===0&&has(p)?[{pos:p,power:move.power}]:[]} // 通常攻撃・近接技（射程なし）は前衛からだけ届く
  }
  // 減衰などで威力0になる相手には当たらない（表示・演出・ログにも出さない）。パワーアップ+1で1以上になる場合は当たる。
  return ts.filter(t=>t.power+bonus>0);
@@ -1576,7 +1576,7 @@ const cell=(apos,m,pos)=>{const d=simDamage(apos,m,pos);return `<td style="paddi
 tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛から／後衛から</th></tr>'
 +moves.map(m=>{
 const totals=[0,1].map(apos=>{const ts=moveTargets(apos,m,simDummyField());if(!ts.length)return '—';if(isSelectRange(m.range))return '単体';return ts.reduce((a,t)=>a+t.power,0)});
-const note=isSelectRange(m.range)?'単体選択':(['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)?'全体':(m.range?'単体':'前衛優先'));
+const note=isSelectRange(m.range)?'単体選択':(['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)?'全体':(m.range?'単体':'前衛からのみ'));
 const recoil=(m.name==='自爆'||m.name==='大爆発')?'・反動'+m.power:'';
 return `<tr><td style="padding:6px 4px"><b>${dmn(m.name)}</b><div class="small">${note}${recoil}</div></td><td style="padding:6px 4px;text-align:center;${simPos===0?'outline:2px solid #ffd54d':''}">${cell(0,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(0,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center;${simPos===1?'outline:2px solid #ffd54d':''}">${cell(1,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(1,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center">${totals[0]} ／ ${totals[1]}</td></tr>`;
 }).join('')+'</table></div><p class="small">素のダメージ（盾・弱体なし）。金枠が選択中の攻撃側の位置。</p>';
