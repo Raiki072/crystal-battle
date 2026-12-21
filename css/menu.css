@@ -1,5 +1,8 @@
 /* メニュー・モーダル */
-.overlay{position:fixed;inset:0;background:#07101ddd;display:flex;align-items:center;justify-content:center;padding:22px;z-index:5}
+.overlay{position:fixed;inset:0;background:#07101ddd;display:flex;align-items:center;justify-content:center;padding:22px;z-index:20}
+/* v1.4.33 メニュー表示中はバトルフィールドを隠す（対戦後の残像防止） */
+body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
+
 .modal{max-width:420px;width:100%;background:#20334d;border:1px solid #718ca9;border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 70px #000a}
 .modal h1{color:var(--gold);font-size:25px}.modal p{font-size:13px;line-height:1.7;color:#d3e0ef}
 

@@ -42,7 +42,7 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 #fieldPanel .monster .emoji{margin-top:8px}
 
 /* v1.1.9 自己点検修正: 演出中のスロットを手前に（上側の突進/飛翔/召喚/被弾が下のスロットやパネルの裏に潜らないように） */
-#fieldPanel .slot,#simFieldPanel .slot:has(>.monster.summon3d),#fieldPanel .slot,#simFieldPanel .slot:has(>.monster.fxLunge),#fieldPanel .slot,#simFieldPanel .slot:has(>.monster.fxShake){position:relative;z-index:8}
+#fieldPanel .slot:has(>.monster.summon3d),#fieldPanel .slot:has(>.monster.fxLunge),#fieldPanel .slot:has(>.monster.fxShake),#simFieldPanel .slot:has(>.monster.summon3d),#simFieldPanel .slot:has(>.monster.fxLunge),#simFieldPanel .slot:has(>.monster.fxShake){position:relative;z-index:8}
 /* 名前ピルの選択/対象枠の下辺が攻/HPピルに隠れないよう隙間を確保 */
 #fieldPanel .monster .name{bottom:19px}
 /* 小さい画面幅での横はみ出し防止（デッキ編集・パック・手札・図鑑ステージ） */
