@@ -10,7 +10,7 @@ function moveTargets(apos,move,field,bonus){
   case '減るまっすぐ':case '単体・後衛-1':ts=[0,1].filter(has).map(p=>({pos:p,power:p===0?move.power:Math.max(0,move.power-1)}));break;
   case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':ts=[0,1].filter(has).map(p=>({pos:p,power:Math.max(0,move.power-(p===1?1:0)-(apos===1?1:0))}));break;
   case 'どこでも':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
-  default:{let p=has(0)?0:1;ts=has(p)?[{pos:p,power:move.power}]:[]}
+  default:{let p=has(0)?0:1;ts=apos===0&&has(p)?[{pos:p,power:move.power}]:[]} // 通常攻撃・近接技（射程なし）は前衛からだけ届く
  }
  // 減衰などで威力0になる相手には当たらない（表示・演出・ログにも出さない）。パワーアップ+1で1以上になる場合は当たる。
  return ts.filter(t=>t.power+bonus>0);
