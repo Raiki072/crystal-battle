@@ -55,13 +55,13 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.30</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.31</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
   <div style="font-size:40px">💎⚔️</div>
   <h1 class="menuTitle">クリスタルバトル</h1>
-  <p class="menuSub">モンスターを召喚して戦い、相手モンスターを5体倒そう！<br>倒したモンスターは◆1でレベルアップできる。</p>
+  <p class="menuSub">モンスターを召喚して戦い、相手モンスターを5体倒そう！<br>敵を倒したモンスターは、倒した敵のレベル分だけ◆1ずつでレベルアップできる。</p>
   <div class="recordLine" id="recordLine"></div>
   <button class="secondary" id="menuRulesBtnTop" style="width:100%;margin:8px 0 2px">📜 ルール説明を見る（オリジナル／スピードバトル）</button>
   <div class="menuSec">
@@ -74,7 +74,7 @@
     </select>
     <div class="cpuCharPreview" id="cpuCharPreview"></div><button id="startBtn">オリジナルで対戦</button>
     <button class="secondary" id="startBtnNew">スピードバトル（DS本家）で対戦（◆増加なし・召喚◆不要）</button>
-    <p class="small" style="margin:8px 0 0">オリジナル：◆は毎ターン+1、倒れたモンスターの召喚◆とレベルアップ◆は戻る。スーパーは進化元がLv2で敵を倒したターンだけ◆1で進化でき、敵は全部倒れる。<br>スピードバトル（DS本家）：ダイヤ上限1から、自分のモンスターが倒されるたび上限+1（最大6）。使ったダイヤは自分のターン開始時に上限まで回復。相手の上限が6で勝利。</p>
+    <p class="small" style="margin:8px 0 0">オリジナル：◆は毎ターン+1、倒れたモンスターの召喚◆とレベルアップ◆は戻る。スーパーは進化元で敵を倒したターンだけ進化でき（Lv2からは◆1、Lv1でもLv2以上の敵を倒せば◆2で一気）、敵は全部倒れる。<br>スピードバトル（DS本家）：ダイヤ上限1から、自分のモンスターが倒されるたび上限+1（最大6）。使ったダイヤは自分のターン開始時に上限まで回復。相手の上限が6で勝利。</p>
   </div>
   <div class="menuSec">
     <h2>🃏 デッキ編集</h2>
@@ -130,7 +130,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.30</p>
+  <p class="small">v1.4.31</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:6"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -190,11 +190,11 @@
       <li>技・マジック・レベルアップ・進化で使ったダイヤは、次の自分のターン開始時に上限まで回復する。</li>
     </ul>
     <h2>⬆️ レベルアップ</h2>
-    <p>敵モンスターを倒したモンスターは、<b>そのターンの間だけ</b>◆1でレベルアップできる。HPは全回復し、技も強くなる。ターンを終えると権利は消える。</p>
+    <p>敵モンスターを倒したモンスターは、<b>そのターンの間だけ</b>、倒した敵のレベル分だけ段階を上げられる（Lv2の敵を倒せば最大2段階）。1段階につき◆1かかり、◆が足りない段階は上げられない。HPは全回復し、技も強くなる。ターンを終えると権利は消える。</p>
     <h2>🌟 進化（スーパー）</h2>
     <ul>
       <li>デッキに進化元モンスターがいる場合、対応するスーパーカードをマジック枠1枚分として1枚入れられる（マジック3枚＋スーパー1枚）。</li>
-      <li>直接召喚はできない。<b>進化元がLv2の状態で敵モンスターを倒したターン</b>に◆1で進化できる。</li>
+      <li>直接召喚はできない。<b>進化元がLv2の状態で敵モンスターを倒したターン</b>に◆1で進化できる。Lv1の進化元でも、Lv2以上の敵を倒せば「Lv2へ◆1＋進化◆1」の計◆2で一気にスーパーまで進化できる（◆が足りなければ不可）。</li>
       <li>進化すると敵モンスターは全部倒れる。進化したターンは行動できない。</li>
     </ul>
     <h2>✨ マジック</h2>

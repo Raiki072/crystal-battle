@@ -149,8 +149,8 @@ function aiTurn(side,gen){
  log('―― '+specName(side)+'のターン ――');render();
  setTimeout(()=>{if(!spectateMode||gen!==battleGen||ended)return;pushForward(field,specName(side)+'の');specSummon(side,gen,0)},900)}
 function aiSummonPick(cands,field){let empty=[0,1].filter(p=>!field[p]);let match=cands.filter(x=>empty.some(p=>x.c.cat===ROW[p]));let pool=(match.length&&(cpuLevel!=='weak'||Math.random()<0.5))?match:cands;let pick=cpuLevel==='strong'?[...pool].sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?pool[Math.floor(Math.random()*pool.length)]:pool[0];let pos=empty.find(p=>pick.c.cat===ROW[p]);if(pos===undefined)pos=empty[0];return{idx:pick.i,pos}}
-function aiReposition(field,cands,label){if(cpuLevel==='weak'&&Math.random()<0.5)return false;for(let pos=0;pos<2;pos++){let m=field[pos],to=1-pos;if(m&&m.cat!=='スーパー'&&m.cat!==ROW[pos]&&!m.attacked&&!(m.actionsUsed>0)&&!m.canLevel&&!m.canSuper&&!field[to]&&cands.some(x=>x.c.cat===ROW[pos])){field[to]=m;field[pos]=null;m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;m.canLevel=false;m.canSuper=false;log(label+dn(m)+'を'+ROW[to]+'へ移動した（このターン攻撃不可）');return true}}return false}
-function aiSwapRows(field,label){if(!field[0]||!field[1]||field[0].cat!==ROW[1]||field[1].cat!==ROW[0])return false;if(field.some(m=>m.attacked||m.actionsUsed>0||m.canLevel||m.canSuper))return false;if(cpuLevel==='weak'&&Math.random()<0.5)return false;let t=field[0];field[0]=field[1];field[1]=t;field.forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;m.canLevel=false;m.canSuper=false});log(label+dn(field[0])+'と'+dn(field[1])+'の前衛・後衛を入れ替えた（2匹ともこのターン行動不可）');return true}
+function aiReposition(field,cands,label){if(cpuLevel==='weak'&&Math.random()<0.5)return false;for(let pos=0;pos<2;pos++){let m=field[pos],to=1-pos;if(m&&m.cat!=='スーパー'&&m.cat!==ROW[pos]&&!m.attacked&&!(m.actionsUsed>0)&&!m.canLevel&&!m.canSuper&&!field[to]&&cands.some(x=>x.c.cat===ROW[pos])){field[to]=m;field[pos]=null;m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m);log(label+dn(m)+'を'+ROW[to]+'へ移動した（このターン攻撃不可）');return true}}return false}
+function aiSwapRows(field,label){if(!field[0]||!field[1]||field[0].cat!==ROW[1]||field[1].cat!==ROW[0])return false;if(field.some(m=>m.attacked||m.actionsUsed>0||m.canLevel||m.canSuper))return false;if(cpuLevel==='weak'&&Math.random()<0.5)return false;let t=field[0];field[0]=field[1];field[1]=t;field.forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m)});log(label+dn(field[0])+'と'+dn(field[1])+'の前衛・後衛を入れ替えた（2匹ともこのターン行動不可）');return true}
 function specSummon(side,gen,tries){
  if(!spectateMode||gen!==battleGen||ended)return;
  const field=side==='you'?you:cpu,myHand=side==='you'?hand:cpuHand,stone=side==='you'?youStone:cpuStone;
@@ -184,7 +184,7 @@ function specAttack(side,gen,queue){
 function specEndTurn(side,gen){
  if(!spectateMode||gen!==battleGen)return;
  const field=side==='you'?you:cpu;
- field.forEach(m=>{if(m){m.canLevel=false;m.canSuper=false;if(m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}}});
+ field.forEach(m=>{if(m){clearLevelRights(m);if(m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}}});
  checkWin();render();if(ended)return;
  setTimeout(()=>aiTurn(side==='you'?'cpu':'you',gen),900)}
 
@@ -199,6 +199,6 @@ function cpuTurn(){
   for(let rep=0;rep<3;rep++)cpu.forEach((m,apos)=>{if(ended||!m||m.attacked)return;let scored=[];m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you,(m.powerUp?1:0)-(m.powerDown?1:0));if(!ts.length)return;let ch=aiMoveChoice(m,mv,ts,you);if(ch)scored.push(ch)});scored.sort((a,b)=>b.score-a.score);let best=null;if(scored.length){if(cpuLevel==='weak'){if(Math.random()<0.3){best=null;m.attacked=true}else best=scored[Math.floor(Math.random()*scored.length)]}else if(cpuLevel==='normal'){best=(scored.length>1&&Math.random()<0.25)?scored[1]:scored[0]}else best=scored[0]}if(best)execMove('cpu',apos,best.mv,best.chosen)});
   if(!cpuMagicUsed&&!ended)tryAiMagic('cpu','post');
   if(!alive(you).length&&alive(cpu).length>=2)log('フィールドを立て直そう！');
-  checkWin();waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';if(ruleMode==='new')youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0}});cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;m.canLevel=false;m.canSuper=false}});you.forEach(m=>{if(m)m.shield=false});cpu.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});let _firstYou=youFirstTurn;if(ruleMode!=='new'&&!_firstYou)youStone=Math.min(100,youStone+1);if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;render();log(ruleMode==='new'?'あなたのターン！ダイヤが上限まで回復。':_firstYou?'あなたのターン！':'あなたのターン！◆+1。')}});
+  checkWin();waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';if(ruleMode==='new')youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0}});cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;clearLevelRights(m)}});you.forEach(m=>{if(m)m.shield=false});cpu.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});let _firstYou=youFirstTurn;if(ruleMode!=='new'&&!_firstYou)youStone=Math.min(100,youStone+1);if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;render();log(ruleMode==='new'?'あなたのターン！ダイヤが上限まで回復。':_firstYou?'あなたのターン！':'あなたのターン！◆+1。')}});
  },650)}
 
