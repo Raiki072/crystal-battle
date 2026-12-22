@@ -55,7 +55,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.42</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.43</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -130,7 +130,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.42</p>
+  <p class="small">v1.4.43</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -196,7 +196,7 @@
       <li>盾（鋼の守り／双盾の守り）はダメージ-1が次の自分のターン開始時まで続く。</li>
       <li>弱体化の霧は相手の技の威力を1ターン下げる。</li>
       <li>爆裂特攻などの自爆系は、与えたダメージと同じ反動を受ける。HPが残れば生き残る。</li>
-      <li><!-- ORIGINAL -->オリジナルカード（No.033〜038）：全体攻撃に対抗する特性持ち。リンネは場にいる間相手の全体攻撃-1、バリオンは前衛時に味方後衛を全体攻撃の対象外にし、ノクタは全体攻撃被ダメージ-1、セレスは後衛時に味方前衛の全体攻撃-1、エコーロック（HP5・レベルアップしない）は全体攻撃を受けて生き残ると攻撃側に1ダメージ、マジック「散開の合図」は次の自分のターン開始まで味方全員の全体攻撃ダメージ-1。特性の軽減は重なる。</li>
+      <li><!-- ORIGINAL -->オリジナルカード（No.033〜039）：全体攻撃に対抗する特性持ちと、盾騎士バルド専用マジック「聖盾の誓い」（◆2、バルドの攻+2・HP+2、永続。バルドが入っていないデッキには入れられない）。リンネは場にいる間相手の全体攻撃-1、バリオンは前衛時に味方後衛を全体攻撃の対象外にし、ノクタは全体攻撃被ダメージ-1、セレスは後衛時に味方前衛の全体攻撃-1、エコーロック（HP5・レベルアップしない）は全体攻撃を受けて生き残ると攻撃側に1ダメージ、マジック「散開の合図」は次の自分のターン開始まで味方全員の全体攻撃ダメージ-1。特性の軽減は重なる。</li>
     </ul>
     <h2>🎁 コレクション</h2>
     <p>対戦でコインが貯まる（勝利+100、敗北+30）。パックは100コインで5枚。重複カードは1枚+10コインに変換。「所持カードだけでデッキ編集」をオンにすると、集めたカードだけでデッキを組める。メニューの「🃏 デッキ編集」から対戦前でもデッキを作れる。名前を付けて保存すれば、次回の対戦（CPU・オンライン）で保存デッキをそのまま使い回せる。保存デッキはオリジナル用／スピードバトル用に分かれていて、対戦時はそのルール用だけが候補に出る。大事なデッキは「🔓 ロック」でロックしておくと、解除するまで削除も上書きもできない。「📋 コピー」で保存デッキを複製して、元を残したまま別バージョンを作ることもできる（コピー先にロックは引き継がれない）。「✏️ 名前変更」で保存デッキの名前も変えられる（ロック中は変更できない）。</p>

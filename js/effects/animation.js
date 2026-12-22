@@ -25,7 +25,7 @@ function magicFxKind(c){
 if(c.no===26)return{kind:'bolt',icon:'⚡'};
 if(c.no===32)return{kind:'bolt',icon:'🌩️'};
 if(c.no===24)return{kind:'pop',icon:'✨'};
-if(c.no===25||c.no===30)return{kind:'pop',icon:'🛡️'};
+if(c.no===25||c.no===30||c.no===39)return{kind:'pop',icon:'🛡️'};
 if(c.no===27)return{kind:'pop',icon:'⬇️'};
 if(c.no===31)return{kind:'pop',icon:'🌀'};
 return{kind:'pop',icon:'🔮'};
