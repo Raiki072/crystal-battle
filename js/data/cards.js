@@ -18,7 +18,7 @@ const ART={"1": "data:image/webp;base64,UklGRpAvAABXRUJQVlA4WAoAAAAQAAAAvwAAvwAA
 const ORIGINAL_CARDS_ENABLED=true;
 if(ORIGINAL_CARDS_ENABLED){
 cardDefs.push(
-{id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技の威力-1（前衛・後衛両方）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
+{id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技の威力-1（前衛・後衛両方、2体いれば-2）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,trait:'【反響】全体攻撃を受けて生き残ったら、攻撃した敵に1ダメージ（レベルアップしない）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛（レベルアップしない）'},
 {id:'orig3',no:35,name:'散開の合図',emoji:'🚩',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,trait:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1',desc:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1'},
 {id:'orig4',no:36,name:'結界獣バリオン',emoji:'🦁',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,trait:'【防壁】前衛にいる間、味方後衛は全体攻撃の対象にならない',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null},{name:'守護突き',power:2,cost:1,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null},{name:'守護突き',power:3,cost:1,range:null}]}],desc:'前衛'},
@@ -32,7 +32,7 @@ function origIsAoE(move){return !!move&&['まっすぐ','貫通','一直線','�
 // 全体攻撃に対する特性・散開の合図の軽減を対象リストへ反映する（fieldは受ける側）
 function origAdjustTargets(move,field,ts){
  if(!ORIGINAL_CARDS_ENABLED||!origIsAoE(move)||!field)return ts;
- const rinneUnit=field.find(m=>m&&m.no===33);const rinne=!!rinneUnit;const rinnePower=rinneUnit?(rinneUnit.traitPower!==undefined?rinneUnit.traitPower:1):0;
+ const rinnePower=field.filter(m=>m&&m.no===33).reduce((sum,m)=>sum+(m.traitPower!==undefined?m.traitPower:1),0);const rinne=rinnePower>0;
  const barionFront=!!(field[0]&&field[0].no===36);
  const seresBack=!!(field[1]&&field[1].no===38);
  return ts.filter(t=>!(barionFront&&t.pos===1)).map(t=>{
