@@ -7,7 +7,21 @@ const deckRuleName=r=>r==='new'?'スピードバトル':'オリジナル';
 function askDeckEdit(cb){try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=false;deckEditRule=ruleMode==='new'?'new':'current';const draft=restoreDeckDraft(deckEditRule);deckCompFromDraft=!!draft;deckComp=draft||deckEditComps[deckEditRule]||genDeckComp();deckEditComps[deckEditRule]=deckComp;deckEditCb=cb;deckEditSel=null;deckEditNote='';if(!draft&&ownedOnlyMode())sanitizeDeckComp();if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote=' 「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始できません。差し替えるか「所持カードだけ」をオフにしてね（編集中デッキ自体はそのまま残ります）。';renderDeckEdit(false);$('deckEditOverlay').classList.remove('hidden')}
 function openMenuDeckEdit(rule){if(matchState==='seeking'||matchState==='claiming'||matchState==='matched'){stopMatchmaking();matchStatusSet('デッキ編集を開いたので、対戦相手探しをやめました')}else if(matchConnecting){cleanupOnline();matchStatusSet('デッキ編集を開いたので、相手との接続をやめました');matchUi()}try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=true;deckEditRule=rule==='new'?'new':'current';deckEditCb=null;deckEditSel=null;deckEditNote='';const draft=restoreDeckDraft(deckEditRule);deckCompFromDraft=!!draft;const fresh=!draft&&!deckEditComps[deckEditRule];deckComp=draft||deckEditComps[deckEditRule]||genDeckComp();deckEditComps[deckEditRule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote=' 「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始・保存できません。差し替えるか「所持カードだけ」をオフにしてね（編集中デッキ自体はそのまま残ります）。';renderDeckEdit(true);$('deckEditOverlay').classList.remove('hidden')}
 function switchDeckEditRule(rule){if(!deckEditFromMenu||rule===deckEditRule)return;cacheDeckDraft();deckEditRule=rule;deckEditSel=null;deckEditNote='';const draft=restoreDeckDraft(rule);deckCompFromDraft=!!draft;const fresh=!draft&&!deckEditComps[rule];deckComp=draft||deckEditComps[rule]||genDeckComp();deckEditComps[rule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote=' 「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始・保存できません。差し替えるか「所持カードだけ」をオフにしてね（編集中デッキ自体はそのまま残ります）。';renderDeckEdit(true)}
-function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div></button>`}
+
+function deckCardDetailHtml(c){
+ if(!c)return '';
+ let h='<div style="text-align:left;border:1px solid #ffd54d;border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#141833">'
+ +'<div style="display:flex;gap:10px;align-items:center"><img class="cardArt" style="width:56px;height:56px" src="'+ART[c.no]+'" alt=""><div><b>No.'+String(c.no).padStart(3,'0')+' '+dn(c)+'</b><div class="small">'+c.cat+'／★'+c.rarity+(c.type==='magic'?'／◆'+c.cost:(deckEditRule==='new'?'／召喚◆不要':'／召喚◆'+c.cost))+(c.original?'／オリジナルカード':'')+'</div></div></div>';
+ if(c.trait)h+='<div class="small" style="margin-top:6px"><b>特性：</b>'+c.trait+'</div>';
+ if(c.type==='magic')h+='<div class="small" style="margin-top:6px">'+(c.desc||'')+'</div>';
+ else h+=c.levels.map((l,i)=>'<div class="small" style="margin-top:6px"><b>Lv'+(i+1)+'</b> HP'+l.hp+' 攻'+l.atk+'<br>'+l.moves.map(m=>'・'+dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':'')).join('<br>')+'</div>').join('');
+ const supName=BASE2SUPER[c.name];
+ if(supName){const sup=cardDefs.find(x=>x.name===supName);if(sup)h+='<div class="small" style="margin-top:6px">🌟 進化先：'+dn(sup)+'</div>'}
+ const baseName=Object.keys(BASE2SUPER).find(k=>BASE2SUPER[k]===c.name);
+ if(baseName){const base=cardDefs.find(x=>x.name===baseName);if(base)h+='<div class="small" style="margin-top:6px">🌟 進化元：'+dn(base)+'</div>'}
+ return h+'</div>';
+}
+function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div>${group==='pool'&&c.type==='monster'?'<div class="small" style="font-size:10px;line-height:1.25">'+c.levels.map((l,i)=>'Lv'+(i+1)+' HP'+l.hp+'/'+l.moves.map(m=>dmn(m.name)+m.power).join('・')).join('<br>')+'</div>':''}${group==='pool'&&c.trait?'<div class="small" style="font-size:10px;line-height:1.25">特性あり</div>':''}</button>`}
 
 // ===== 保存デッキ =====
 let deckEditEditing=false;
@@ -43,7 +57,7 @@ function renderDeckEdit(editing){deckEditEditing=editing;if(editing&&!cacheDeckD
  const nb=$('deckEditNoteBar');if(nb){nb.textContent=deckEditNote.trim();nb.classList.toggle('hidden',!deckEditNote.trim())}
  const ob=$('deckEditOwnedOffBtn');if(ob)ob.classList.toggle('hidden',deckEditFromMenu||deckEditNote.indexOf('所持カードが足りないため開始できません')<0);
  renderDeckPool(editing);
- if(editing)document.querySelectorAll('[data-deck]').forEach(b=>{if(b.dataset.deck.startsWith('pool:'))return;b.onclick=()=>{let[g,i]=b.dataset.deck.split(':');deckEditSel={group:g,i:+i};deckEditNote='';renderDeckEdit(true)}});
+ document.querySelectorAll('[data-deck]').forEach(b=>{if(b.dataset.deck.startsWith('pool:'))return;b.onclick=()=>{let[g,i]=b.dataset.deck.split(':');deckEditSel={group:g,i:+i};if(editing)deckEditNote='';renderDeckEdit(editing)}});
 }
 function deckPoolFor(group){
  const selNo=deckEditSel?deckComp[deckEditSel.group][deckEditSel.i].no:null;
@@ -61,9 +75,10 @@ function deckPoolFor(group){
 }
 function renderDeckPool(editing){
  const el=$('deckEditPool');
- if(!editing||!deckEditSel){el.innerHTML=editing?'<p class="small" style="margin:0">上のカードをタップすると候補が出ます。</p>':'<p class="small" style="margin:0">編集すると候補が出ます。</p>';return}
+ if(!deckEditSel){el.innerHTML=editing?'<p class="small" style="margin:0">上のカードをタップするとステータスと候補が出ます。</p>':'<p class="small" style="margin:0">カードをタップするとステータスが見られます。</p>';return}
+ if(!editing){el.innerHTML=deckCardDetailHtml(deckComp[deckEditSel.group][deckEditSel.i]);return}
  const pool=deckPoolFor(deckEditSel.group);
- el.innerHTML=`<p class="small" style="text-align:left;margin:0 0 4px">${dn(deckComp[deckEditSel.group][deckEditSel.i])} →</p><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${pool.map(c=>deckCardBtn(c,'pool',c.no,false)).join('')||'<p class="small">候補なし</p>'}</div>`;
+ el.innerHTML=deckCardDetailHtml(deckComp[deckEditSel.group][deckEditSel.i])+`<p class="small" style="text-align:left;margin:0 0 4px">${dn(deckComp[deckEditSel.group][deckEditSel.i])} → 差し替え候補（タップで差し替え、ステータスは各カード下）</p><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${pool.map(c=>deckCardBtn(c,'pool',c.no,false)).join('')||'<p class="small">候補なし</p>'}</div>`;
  el.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>swapDeckCard(+b.dataset.deck.split(':')[1]));
 }
 function fixDeckSuper(){

@@ -12,6 +12,7 @@ const ART={"1": "data:image/webp;base64,UklGRpAvAABXRUJQVlA4WAoAAAAQAAAAvwAAvwAA
 // ===== オリジナルカード（削除可能ブロック）ここから =====
 // 削除方法: このブロックを丸ごと削除するだけでよい。各所のフックは typeof チェック付きで、
 // ブロックが無ければ自動で無効になる。ルール説明の「オリジナルカード」行（ORIGINALマーカー付き）も一緒に消すこと。
+// 技シミュレートのダミー欄（散開トグル・特性注記）は、ブロックが無い／無効なとき自動で通常表示になる。
 // 保存デッキ・編集中デッキに残った No.33〜38 は読み込み不可として扱われ、所持データはそのまま残る。
 // 一時的に止めるだけなら ORIGINAL_CARDS_ENABLED=false にする（カードがプールから消える）。
 const ORIGINAL_CARDS_ENABLED=true;
