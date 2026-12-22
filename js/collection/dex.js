@@ -61,7 +61,7 @@ const totals=[0,1].map(apos=>{const ts=moveTargets(apos,m,simDummyField());if(!t
 const note=isSelectRange(m.range)?'単体選択':(['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)?'全体':(m.range?'単体':'前衛からのみ'));
 const recoil=(m.name==='自爆'||m.name==='大爆発')?'・反動'+m.power:'';
 return `<tr><td style="padding:6px 4px"><b>${dmn(m.name)}</b><div class="small">${note}${recoil}</div></td><td style="padding:6px 4px;text-align:center;${simPos===0?'outline:2px solid #ffd54d':''}">${cell(0,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(0,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center;${simPos===1?'outline:2px solid #ffd54d':''}">${cell(1,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(1,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center">${totals[0]} ／ ${totals[1]}</td></tr>`;
-}).join('')+'</table></div><p class="small">素のダメージ（盾・弱体なし）。金枠が選択中の攻撃側の位置。</p>';
+}).join('')+'</table></div><p class="small">素のダメージ（盾・弱体・特性・散開の合図なし。ダミーには特性がない）。金枠が選択中の攻撃側の位置。</p>';
 }
 movesBox.querySelectorAll('[data-simmove]').forEach(b=>b.onclick=()=>{
 const atk=document.getElementById('simAtk');if(!atk)return;

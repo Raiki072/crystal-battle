@@ -34,7 +34,7 @@ function renderCpuCharPreview(){
 const el=$('cpuCharPreview');if(!el)return;const ch=cpuChar();
 el.innerHTML=`<span class="cpuFace" style="background:${ch.color}">${ch.face}</span><div><b>${ch.name}</b><div class="small">${ch.title}／「${ch.start[0]}」</div></div>`;
 }
-function aiMoveChoice(m,mv,ts,foe){let effs=ts.map(t=>Math.max(0,t.power-(m.powerDown?1:0)+(m.powerUp?1:0)-(foe[t.pos].shield?1:0)));if(!effs.some(x=>x>0))return null;let vals=ts.map((t,ti)=>{let pw=effs[ti];return Math.min(pw,foe[t.pos].hp)+(pw>=foe[t.pos].hp?3:0)});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*0.5;return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
+function aiMoveChoice(m,mv,ts,foe){let effs=ts.map(t=>Math.max(0,t.power-(m.powerDown?1:0)+(m.powerUp?1:0)-(foe[t.pos].shield?1:0)));if(!effs.some(x=>x>0))return null;let vals=ts.map((t,ti)=>{let pw=effs[ti];return Math.min(pw,foe[t.pos].hp)+(pw>=foe[t.pos].hp?3:0)});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*0.5;if(typeof origIsAoE==='function'&&origIsAoE(mv)&&!m.shield){ts.forEach((t,ti)=>{if(foe[t.pos].no===34&&foe[t.pos].hp>effs[ti])score-=1+(m.hp<=1?3:0)})}return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
 // ===== CPU/AIのマジック使用（v1.1.1） =====
 // プレイヤーと同じく1ターンに1枚まで。対象は状況で選ぶ（弱いは下手、強いは的確）。
 // オンライン対戦では使わない（相手は人間）。スーパーは従来通り進化でのみ使う。
@@ -67,7 +67,7 @@ function aiMagicOptions(side,phase){
   if(c.no===24)field.forEach((m,p)=>{if(!m)return;let miss=m.maxHp-m.hp;if(miss<=0)return;let heal=Math.min(2,miss);add(heal*1.3+(m.hp<=2?0.8:m.hp<=3?0.3:0)+(p===0?0.2:0),side,p,false)});
   else if(c.no===25)field.forEach((m,p)=>{if(m&&!m.shield)add(1.3+Math.min(1,foeThreat*0.25)+(m.hp<=3?0.5:0)+(p===0?0.4:0),side,p,false)});
   else if(c.no===30){let n=alive(field).filter(m=>!m.shield).length;if(n)add(n===2?3.2:1.4,side,null,false)}
-  else if(c.no===35){let n=alive(field).filter(m=>!m.sankai).length;let aoeThreat=alive(foe).some(e=>e.levels[e.lv].moves.some(mv=>typeof origIsAoE==='function'&&origIsAoE(mv)&&mv.power>0));if(n&&aoeThreat)add(n===2?2.4:1.1,side,null,false)}
+  else if(c.no===35){let n=alive(field).filter(m=>!m.sankai).length;let aoeThreat=foe.some((e,ep)=>e&&e.levels[e.lv].moves.some(mv=>typeof origIsAoE==='function'&&origIsAoE(mv)&&mv.power>0&&(ruleMode==='new'||mv.cost<=aiStoneOf(foeSide)+1)&&moveTargets(ep,mv,field,(e.powerUp?1:0)-(e.powerDown?1:0)).some(t=>t.power-(e.powerDown?1:0)+(e.powerUp?1:0)>0)));if(n&&aoeThreat)add(n===2?2.4:1.1,side,null,false)}
   else if(c.no===26||c.no===32){let dmg=c.no===26?1:3;foe.forEach((m,p)=>{if(!m)return;let eff=Math.max(0,dmg-(m.shield?1:0));let kill=eff>=m.hp;let gross=eff===0?0.05:kill?4.5+m.rarity*0.15+m.lv*0.5:eff*0.85+(m.hp-eff<=2?0.4:0);
    let enables=!kill&&eff>0&&field.some(a=>a&&!a.attacked&&aiBestPower(a)>=m.hp-eff&&aiBestPower(a)<m.hp);
    add(gross,foeSide,p,kill||enables)})}
