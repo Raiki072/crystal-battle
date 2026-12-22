@@ -143,7 +143,7 @@ function openSim(no){if(no)simNo=no;const ov=document.getElementById('simOverlay
 function dexShow(no){
  fxQueue=fxQueue.filter(e=>!e.local);
  const c=cardForRule(no,dexRule);if(!c)return;dexSelected=no;dexRender();
- let h=`<h3 style="margin:4px 0">${c.emoji} No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="dexSelectedBadge">✓ 選択中</span></h3><div class="small">${c.original?'オリジナルカード':'モチーフ：'+c.name}</div><div class="small">${c.cat}／レアリティ${c.rarity}／${c.type==='magic'?'◆'+c.cost:(dexRule==='new'?'召喚◆不要（スピードバトル）':'召喚◆'+c.cost)}／${cardRuleName(dexRule)}の能力${cardRuleDiffers(c.no)?'（※ルールで能力が違う）':''}</div>`;
+ let h=`<h3 style="margin:4px 0">${c.emoji} No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="dexSelectedBadge">✓ 選択中</span></h3><div class="small">${c.original?'オリジナルカード':'モチーフ：'+c.name}</div><div class="small">${c.cat}／レアリティ${c.rarity}／${c.type==='magic'?'◆'+c.cost:'召喚◆不要'}／${cardRuleName(dexRule)}の能力${cardRuleDiffers(c.no)?'（※ルールで能力が違う）':''}</div>`;
  h+=dexEvoHtml(c);if(typeof origTraitHtml==='function')h+=origTraitHtml(c); // ORIGINAL_HOOK
  if(c.type==='magic')h+=`<p>${c.desc}</p>`;
  else{if(c.no===15)h+='<p><b>特技：</b>「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がる（レベルは上がらない）。</p>';h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}${c.original?'':'（モチーフ技：'+m.name+'）'} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}`).join('<br>')}</div>`).join('')}

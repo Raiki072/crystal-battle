@@ -71,7 +71,7 @@ function origTraitHtml(c){return c&&c.trait?'<p><b>特性：</b>'+c.trait+'</p>'
 //   levelCount: レベル段階数を減らす（例: 1 ならレベルアップしない）。
 // 図鑑・技シミュレート・デッキ編集・対戦（CPU／観戦／オンライン）はすべて cardForRule 経由で能力を読む。
 const RULE_CARD_OVERRIDES={
- current:{}, // オリジナル
+ current:{18:{levels:[{moves:[null,{cost:0}]},{moves:[null,{cost:0}]},{moves:[null,{cost:0}]}]}}, // オリジナル: 歌姫ルルの魅惑の閃光は◆0（召喚◆も元々0）
  new:{}      // スピードバトル（DS本家）
 };
 function normalizeCardRule(rule){return rule==='new'?'new':'current'}

@@ -22,9 +22,9 @@
 <header><div class="logo">✦ CRYSTAL BATTLE</div><div class="pill" id="roundLabel">SPEED DUEL</div></header>
 <main>
   <div class="panel status">
-    <div><b id="oppName">CPU</b><div class="small" id="cpuLife">撃破 0 / 5</div></div>
+    <div><b id="oppName">CPU</b><div class="small" id="cpuLife">ダイヤ上限 1 / 6</div></div>
     <div class="stones">◆ <span id="cpuStone">3</span></div>
-    <div style="text-align:right"><b>YOU</b><div class="small" id="youLife">撃破 0 / 5</div></div>
+    <div style="text-align:right"><b>YOU</b><div class="small" id="youLife">ダイヤ上限 1 / 6</div></div>
     <div class="stones">◆ <span id="youStone">3</span></div>
   </div>
   <section class="panel" id="fieldPanel">
@@ -55,7 +55,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.41</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.42</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -73,8 +73,8 @@
       <option value="strong">強い</option>
     </select>
     <div class="cpuCharPreview" id="cpuCharPreview"></div><button id="startBtn">オリジナルで対戦</button>
-    <button class="secondary" id="startBtnNew">スピードバトル（DS本家）で対戦（◆増加なし・召喚◆不要）</button>
-    <p class="small" style="margin:8px 0 0">オリジナル：◆は毎ターン+1、倒れたモンスターの召喚◆とレベルアップ◆は戻る。スーパーは進化元で敵を倒したターンだけ進化でき（Lv2からは◆1、Lv1でもLv2以上の敵を倒せば◆2で一気）、敵は全部倒れる。<br>スピードバトル（DS本家）：ダイヤ上限1から、自分のモンスターが倒されるたび上限+1（最大6）。使ったダイヤは自分のターン開始時に上限まで回復。相手の上限が6で勝利。</p>
+    <button class="secondary" id="startBtnNew">スピードバトル（DS本家）で対戦</button>
+    <p class="small" style="margin:8px 0 0">ルールは両モード共通（ダイヤ上限1から、自分のモンスターが倒されるたび上限+1・最大6、使ったダイヤは自分のターン開始時に上限まで回復、相手の上限が6で勝利、召喚◆不要）。違うのはカードの性能だけ。スーパーは進化元で敵を倒したターンだけ進化でき（Lv2からは◆1、Lv1でもLv2以上の敵を倒せば◆2で一気）、敵は全部倒れる。</p>
   </div>
   <div class="menuSec">
     <h2>🃏 デッキ編集</h2>
@@ -130,7 +130,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.41</p>
+  <p class="small">v1.4.42</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -157,10 +157,9 @@
   <h1 class="menuTitle" style="font-size:26px">📜 ルール説明</h1>
   <div class="rulesBody">
     <h2>🎯 勝敗条件</h2>
-    <p><b>オリジナル：</b>相手モンスターを合計<b>5体</b>倒したら勝利。</p>
-    <p><b>スピードバトル（DS本家）：</b>相手のダイヤ上限が<b>6</b>になったら勝利（自分の上限が6になったら敗北）。</p>
+    <p><b>両モード共通：</b>相手のダイヤ上限が<b>6</b>になったら勝利（自分の上限が6になったら敗北）。オリジナルとスピードバトルで違うのはカードの性能だけで、ルールは同じ。</p>
     <p>先行・後行はランダム。投了ボタンで負けとして終了もできる。</p>
-    <p>カードの能力はオリジナルとスピードバトルで別々に設定できる。図鑑・技シミュレート・デッキ編集では、表示するルールを切り替えてそのルールの能力を確認できる（現在の数値は両ルール共通）。</p>
+    <p>カードの能力はオリジナルとスピードバトルで別々に設定できる。図鑑・技シミュレート・デッキ編集では、表示するルールを切り替えてそのルールの能力を確認できる（例：歌姫ルルの魅惑の閃光はオリジナルでは◆0、スピードバトルでは◆1）。</p>
     <h2>🃏 対戦の流れ</h2>
     <ul>
       <li>デッキはモンスター10枚＋マジック4枚。開始前の画面で入れ替えできる（同じモンスターは2枚まで）。編集中デッキはルール毎に自動でキャッシュされ、対戦開始時にそのまま出てくる（🎲ランダムで作り直しもできる）。メニューで作って名前を付けて保存したデッキは、この画面でそのルール用の中から選んで使える。</li>
@@ -177,14 +176,7 @@
       <li>両枠にいるときは前衛と後衛を入れ替えできる。その場合2匹ともそのターンは行動できない。どちらかが行動済みだと入れ替えできない。</li>
     </ul>
     <h2>💎 ◆（ダイヤ）</h2>
-    <h3>オリジナル</h3>
-    <ul>
-      <li>◆3で開始し、自分のターン開始時に+1（最大100）。</li>
-      <li>召喚コストはレアリティで決まる（★1〜2：◆0、★3〜4：◆1、★5〜6：◆2）。技やマジックにも◆がかかるものがある。</li>
-      <li>モンスターが倒れたら、その召喚◆とレベルアップ◆は持ち主に戻る。技・マジックで使った◆は戻らない。</li>
-      <li>敵を倒しても◆は増えない。</li>
-    </ul>
-    <h3>スピードバトル（DS本家）</h3>
+    <h3>両モード共通</h3>
     <ul>
       <li>召喚に◆は不要。◆はターンで増えない。</li>
       <li>ダイヤ上限は1から開始し、<b>自分のモンスターが敵に倒されるたび上限+1</b>（最大6）。</li>

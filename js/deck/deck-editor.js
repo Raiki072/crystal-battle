@@ -11,7 +11,7 @@ function switchDeckEditRule(rule){if(!deckEditFromMenu||rule===deckEditRule)retu
 function deckCardDetailHtml(c){
  if(!c)return '';
  let h='<div style="text-align:left;border:1px solid #ffd54d;border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#141833">'
- +'<div style="display:flex;gap:10px;align-items:center"><img class="cardArt" style="width:56px;height:56px" src="'+ART[c.no]+'" alt=""><div><b>No.'+String(c.no).padStart(3,'0')+' '+dn(c)+'</b><div class="small">'+c.cat+'／★'+c.rarity+(c.type==='magic'?'／◆'+c.cost:(deckEditRule==='new'?'／召喚◆不要':'／召喚◆'+c.cost))+(c.original?'／オリジナルカード':'')+'／'+cardRuleName(deckEditRule)+'の能力'+(cardRuleDiffers(c.no)?'（※ルールで能力が違う）':'')+'</div></div></div>';
+ +'<div style="display:flex;gap:10px;align-items:center"><img class="cardArt" style="width:56px;height:56px" src="'+ART[c.no]+'" alt=""><div><b>No.'+String(c.no).padStart(3,'0')+' '+dn(c)+'</b><div class="small">'+c.cat+'／★'+c.rarity+(c.type==='magic'?'／◆'+c.cost:'／召喚◆不要')+(c.original?'／オリジナルカード':'')+'／'+cardRuleName(deckEditRule)+'の能力'+(cardRuleDiffers(c.no)?'（※ルールで能力が違う）':'')+'</div></div></div>';
  if(c.trait)h+='<div class="small" style="margin-top:6px"><b>特性：</b>'+c.trait+'</div>';
  if(c.type==='magic')h+='<div class="small" style="margin-top:6px">'+(c.desc||'')+'</div>';
  else h+=c.levels.map((l,i)=>'<div class="small" style="margin-top:6px"><b>Lv'+(i+1)+'</b> HP'+l.hp+' 攻'+l.atk+'<br>'+l.moves.map(m=>'・'+dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':'')).join('<br>')+'</div>').join('');
