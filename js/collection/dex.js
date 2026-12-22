@@ -1,12 +1,13 @@
 // カード図鑑
 let dexFilter='全部';let dexSelected=1;
 function dexRender(){
+ const _dt=document.getElementById('dexTitle');if(_dt)_dt.textContent='カード図鑑（全'+cardDefs.length+'枚）';
  const cats=['全部','前衛','後衛','スーパー','マジック'];
  document.getElementById('dexFilters').innerHTML=cats.map(c=>`<button class="secondary" data-dexf="${c}" style="${dexFilter===c?'outline:2px solid #ffd54d':''}">${c}</button>`).join('');
  const q=document.getElementById('dexSearch').value.trim();
  const list=cardDefs.filter(c=>(dexFilter==='全部'||c.cat===dexFilter)&&(!q||dn(c).includes(q)||c.name.includes(q)));
  const _sel=cardDefs.find(c=>c.no===dexSelected);const _selHidden=_sel&&!list.some(c=>c.no===dexSelected)?`<div style="grid-column:1/-1"><span class="dexSelectedBadge">✓ 選択中</span> No.${String(_sel.no).padStart(3,'0')} ${dn(_sel)}（絞り込みで一覧に表示されていません）</div>`:'';
- document.getElementById('dexGrid').innerHTML=_selHidden+(list.map(c=>`<button class="secondary${dexSelected===c.no?' dexSelected':''}" data-dex="${c.no}" aria-pressed="${dexSelected===c.no}" style="text-align:left;padding:10px">${dexSelected===c.no?'<div><span class="dexSelectedBadge">✓ 選択中</span></div>':''}<div><img class="cardArt" style="width:64px;height:64px" src="${ART[c.no]}" alt=""></div><div>No.${String(c.no).padStart(3,'0')} ${dn(c)}</div><div class="small">モチーフ：${c.name}</div><div class="small">${c.cat} R${c.rarity}${c.type==='monster'?' HP'+c.hp:''}</div></button>`).join('')||'<div>該当なし</div>');
+ document.getElementById('dexGrid').innerHTML=_selHidden+(list.map(c=>`<button class="secondary${dexSelected===c.no?' dexSelected':''}" data-dex="${c.no}" aria-pressed="${dexSelected===c.no}" style="text-align:left;padding:10px">${dexSelected===c.no?'<div><span class="dexSelectedBadge">✓ 選択中</span></div>':''}<div><img class="cardArt" style="width:64px;height:64px" src="${ART[c.no]}" alt=""></div><div>No.${String(c.no).padStart(3,'0')} ${dn(c)}</div><div class="small">${c.original?'オリジナルカード':'モチーフ：'+c.name}</div><div class="small">${c.cat} R${c.rarity}${c.type==='monster'?' HP'+c.hp:''}</div></button>`).join('')||'<div>該当なし</div>');
 }
 function dexEvoHtml(c){
  const supName=BASE2SUPER[c.name];
@@ -29,7 +30,7 @@ const picker=document.getElementById('simPicker');const _simScroll=picker.scroll
 picker.innerHTML=cardDefs.map(x=>`<button class="secondary" data-simcard="${x.no}" aria-pressed="${x.no===simNo}" title="${dn(x)}" style="flex:0 0 auto;padding:6px;${x.no===simNo?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518':''}"><img class="cardArt" style="width:48px;height:48px" src="${ART[x.no]}" alt=""><div class="small" style="max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${dn(x)}</div></button>`).join('');picker.scrollLeft=_simScroll;
 picker.querySelectorAll('[data-simcard]').forEach(b=>b.onclick=()=>{simNo=+b.dataset.simcard;simLv=0;simRender()});
 const btn=(attr,val,label,active)=>`<button class="secondary" data-${attr}="${val}" aria-pressed="${active}" style="padding:8px 12px;${active?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518;color:#fff':''}">${label}</button>`;
-let ctl=`<div style="font-weight:900;margin:6px 0">No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="small">${c.cat}${c.type==='magic'?' ◆'+c.cost:''}</span></div>`;
+let ctl=`<div style="font-weight:900;margin:6px 0">No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="small">${c.cat}${c.type==='magic'?' ◆'+c.cost:''}</span></div>`+(c.trait?'<div class="small">特性：'+c.trait+'</div>':'');
 if(c.type!=='magic')ctl+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><span class="small">攻撃側</span>'+btn('simpos',0,'前衛から',simPos===0)+btn('simpos',1,'後衛から',simPos===1)+'<span class="small">レベル</span>'+c.levels.map((l,i)=>btn('simlv',i,'Lv'+(i+1),simLv===i)).join('')+'</div>';
 ctl+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><span class="small">ダミー</span>'+btn('simfield','both','前衛＋後衛',simField==='both')+btn('simfield','front','前衛のみ',simField==='front')+btn('simfield','back','後衛のみ',simField==='back')+'</div>';
 document.getElementById('simControls').innerHTML=ctl;
@@ -43,7 +44,7 @@ document.getElementById('simYourField').innerHTML=[0,1].map(pos=>`<div class="ro
 const movesBox=document.getElementById('simMoves');const tableBox=document.getElementById('simTable');
 if(c.type==='magic'){
 const dmg=c.no===26?1:c.no===32?3:null;
-const eff=c.no===24?'味方1体をHP+2回復':c.no===25?'味方1体に盾（受けるダメージ-1）':c.no===30?'味方全員に盾（受けるダメージ-1）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':'';
+const eff=c.no===24?'味方1体をHP+2回復':c.no===25?'味方1体に盾（受けるダメージ-1）':c.no===30?'味方全員に盾（受けるダメージ-1）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':c.no===35?'味方全員が全体攻撃で受けるダメージ-1（次の自分のターン開始まで）':'';
 movesBox.innerHTML=`<button class="secondary" data-simmagic="1">▶ ${dn(c)} ◆${c.cost}</button>`;
 tableBox.innerHTML=`<p class="small" style="margin:8px 0 0">${dmg!==null?'敵1体（前衛・後衛どちらでも選択可）に <b style="font-size:18px;color:#ffd54d">'+dmg+'</b> ダメージ':eff}</p>`;
 }else{
@@ -75,9 +76,9 @@ pushFx({kind:whiff?'pop':k.kind,icon:whiff?'💨':k.icon,color:k.color,local:tru
 });
 movesBox.querySelectorAll('[data-simmagic]').forEach(b=>b.onclick=()=>{
 const atk=document.getElementById('simAtk');if(!atk)return;
-const k=magicFxKind(c);const heal=c.no===24||c.no===25||c.no===28||c.no===30;
+const k=magicFxKind(c);const heal=c.no===24||c.no===25||c.no===28||c.no===30||c.no===35;
 const tgt=document.getElementById('simTgt'+(simField==='back'?1:0));
-const lbl=(c.no===24?'+2':c.no===25||c.no===30?'盾！':c.no===27?'攻-1':c.no===28?'Lv±1':c.no===29?'Lv-1':undefined);
+const lbl=(c.no===24?'+2':c.no===25||c.no===30?'盾！':c.no===35?'散開！':c.no===27?'攻-1':c.no===28?'Lv±1':c.no===29?'Lv-1':undefined);
 let hits;
 if(c.no===31){hits=[0,1].filter(p=>simDummyField()[p]).map(p=>({el:document.getElementById('simTgt'+p),label:'位置転換',color:'#7ee7ef'})).filter(h=>h.el);if(!hits.length)hits=[{el:atk,label:'位置転換',color:'#7ee7ef'}]}
 else hits=[{el:heal?atk:tgt,amount:(c.no===26?1:c.no===32?3:null),label:lbl,color:lbl?'#8de0a5':undefined}];
@@ -88,10 +89,10 @@ function openSim(no){if(no)simNo=no;const ov=document.getElementById('simOverlay
 function dexShow(no){
  fxQueue=fxQueue.filter(e=>!e.local);
  const c=cardDefs.find(x=>x.no===no);if(!c)return;dexSelected=no;dexRender();
- let h=`<h3 style="margin:4px 0">${c.emoji} No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="dexSelectedBadge">✓ 選択中</span></h3><div class="small">モチーフ：${c.name}</div><div class="small">${c.cat}／レアリティ${c.rarity}／${c.type==='magic'?'◆'+c.cost:(ruleMode==='new'?'召喚◆不要（スピードバトル）':'召喚◆'+c.cost)}</div>`;
- h+=dexEvoHtml(c);
+ let h=`<h3 style="margin:4px 0">${c.emoji} No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="dexSelectedBadge">✓ 選択中</span></h3><div class="small">${c.original?'オリジナルカード':'モチーフ：'+c.name}</div><div class="small">${c.cat}／レアリティ${c.rarity}／${c.type==='magic'?'◆'+c.cost:(ruleMode==='new'?'召喚◆不要（スピードバトル）':'召喚◆'+c.cost)}</div>`;
+ h+=dexEvoHtml(c);if(typeof origTraitHtml==='function')h+=origTraitHtml(c); // ORIGINAL_HOOK
  if(c.type==='magic')h+=`<p>${c.desc}</p>`;
- else{if(c.no===15)h+='<p><b>特技：</b>「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がる（レベルは上がらない）。</p>';h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}（モチーフ技：${m.name}） 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}`).join('<br>')}</div>`).join('')}
+ else{if(c.no===15)h+='<p><b>特技：</b>「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がる（レベルは上がらない）。</p>';h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}${c.original?'':'（モチーフ技：'+m.name+'）'} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}`).join('<br>')}</div>`).join('')}
 document.getElementById('dexDetail').innerHTML=h;
 document.getElementById('dexDetail').querySelectorAll('[data-dexevo]').forEach(b=>b.onclick=()=>dexShow(+b.dataset.dexevo));
 }

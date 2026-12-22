@@ -67,6 +67,7 @@ function aiMagicOptions(side,phase){
   if(c.no===24)field.forEach((m,p)=>{if(!m)return;let miss=m.maxHp-m.hp;if(miss<=0)return;let heal=Math.min(2,miss);add(heal*1.3+(m.hp<=2?0.8:m.hp<=3?0.3:0)+(p===0?0.2:0),side,p,false)});
   else if(c.no===25)field.forEach((m,p)=>{if(m&&!m.shield)add(1.3+Math.min(1,foeThreat*0.25)+(m.hp<=3?0.5:0)+(p===0?0.4:0),side,p,false)});
   else if(c.no===30){let n=alive(field).filter(m=>!m.shield).length;if(n)add(n===2?3.2:1.4,side,null,false)}
+  else if(c.no===35){let n=alive(field).filter(m=>!m.sankai).length;let aoeThreat=alive(foe).some(e=>e.levels[e.lv].moves.some(mv=>typeof origIsAoE==='function'&&origIsAoE(mv)&&mv.power>0));if(n&&aoeThreat)add(n===2?2.4:1.1,side,null,false)}
   else if(c.no===26||c.no===32){let dmg=c.no===26?1:3;foe.forEach((m,p)=>{if(!m)return;let eff=Math.max(0,dmg-(m.shield?1:0));let kill=eff>=m.hp;let gross=eff===0?0.05:kill?4.5+m.rarity*0.15+m.lv*0.5:eff*0.85+(m.hp-eff<=2?0.4:0);
    let enables=!kill&&eff>0&&field.some(a=>a&&!a.attacked&&aiBestPower(a)>=m.hp-eff&&aiBestPower(a)<m.hp);
    add(gross,foeSide,p,kill||enables)})}
@@ -85,8 +86,8 @@ function execAiMagic(side,opt){
  const c=myHand[opt.i];if(!c||c!==opt.c||c.type!=='magic'||aiStoneOf(side)<c.cost||ended)return false;
  const targetField=opt.targetSide===side?field:foe;
  const t=opt.targetPos===null?null:targetField[opt.targetPos];
- if(c.no!==30&&c.no!==31&&!t)return false;
- if(c.no===30&&!alive(field).length)return false;
+ if(c.no!==30&&c.no!==31&&c.no!==35&&!t)return false;
+ if((c.no===30||c.no===35)&&!alive(field).length)return false;
  if(c.no===31&&!(targetField[0]&&targetField[1]))return false;
  if(side==='you')youStone-=c.cost;else cpuStone-=c.cost;
  myHand.splice(opt.i,1);
@@ -95,6 +96,7 @@ function execAiMagic(side,opt){
  if(c.no===24){let before=t.hp;t.hp=Math.min(t.maxHp,t.hp+2);currentFx.hits.push({side:side,pos:opt.targetPos,label:'+'+(t.hp-before),color:'#8de0a5'});log(dn(t)+'を'+(t.hp-before)+'回復！')}
  else if(c.no===25){t.shield=true;currentFx.hits.push({side:side,pos:opt.targetPos,label:'盾！',color:'#7ee7ef'});log(dn(t)+'に鋼の守り！（次の'+aiActor(side)+'ターン開始まで）')}
  else if(c.no===30){field.forEach((m,p)=>{if(m){m.shield=true;currentFx.hits.push({side:side,pos:p,label:'盾！',color:'#7ee7ef'})}});log(aiActor(side)+'の味方全員に双盾の守り！')}
+ else if(c.no===35){field.forEach((m,p)=>{if(m){m.sankai=true;currentFx.hits.push({side:side,pos:p,label:'散開！',color:'#8de0a5'})}});log(aiActor(side)+'の散開の合図！味方全員、全体攻撃ダメージ-1（次の'+aiActor(side)+'ターン開始まで）')}
  else if(c.no===26||c.no===32){let dmg=c.no===26?1:3;log(ROW[opt.targetPos]+'の'+dn(t)+'に'+dn(c)+'！'+dmg+'ダメージ！');damage(foeSide,opt.targetPos,dmg)}
  else if(c.no===27){let before=t.atk;if(!t.powerDown){t.atk=Math.max(0,t.atk-1);t.powerDown=true}currentFx.hits.push({side:foeSide,pos:opt.targetPos,label:'攻'+(t.atk-before),color:'#b388ff'});log(dn(t)+'のパワーが1下がった！（1ターン）')}
  else if(c.no===28){setLevel(t,t.lv+(Math.random()<.5?-1:1));currentFx.hits.push({side:side,pos:opt.targetPos,label:'Lv'+(t.lv+1),color:'#ffd36a'});log(dn(t)+'はLv'+(t.lv+1)+'になった！')}
@@ -140,7 +142,7 @@ function aiTurn(side,gen){
  if(++specTurns>160){ended=true;bgmSetBattle(false);$('resultEmoji').textContent='🤝';$('resultTitle').textContent='引き分け';$('resultText').textContent='長引いたので観戦を終了したよ。';$('resultRecord').textContent='';setResultButtons('もう一度観戦');let _dm=$('resultOverlay').querySelector('.modal');_dm.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');return}
  turn=side;selected=null;pendingMove=null;pendingMagic=null;specMagicUsed=false;
  const field=side==='you'?you:cpu,foe=side==='you'?cpu:you,myHand=side==='you'?hand:cpuHand;
- field.forEach(m=>{if(m){m.shield=false;m.attacked=false;m.actionsUsed=0}});
+ field.forEach(m=>{if(m){m.shield=false;m.sankai=false;m.attacked=false;m.actionsUsed=0}});
  if(ruleMode==='new'){if(side==='you')youStone=youMax;else cpuStone=cpuMax}
  else if(!specFirstTurn[side]){if(side==='you')youStone=Math.min(100,youStone+1);else cpuStone=Math.min(100,cpuStone+1)}
  if(!specFirstTurn[side])draw(side);
@@ -189,7 +191,7 @@ function specEndTurn(side,gen){
  setTimeout(()=>aiTurn(side==='you'?'cpu':'you',gen),900)}
 
 function cpuTurn(){
- if(ended)return;let gen=battleGen;turn='cpu';cpu.forEach(m=>{if(m)m.shield=false});you.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});if(ruleMode==='new')cpuStone=cpuMax;else if(!cpuFirstTurn)cpuStone=Math.min(100,cpuStone+1);if(!cpuFirstTurn)draw('cpu');cpuFirstTurn=false;pushForward(cpu,'CPUの');render();setTimeout(()=>{if(gen!==battleGen||ended)return;pushForward(cpu,'CPUの');
+ if(ended)return;let gen=battleGen;turn='cpu';cpu.forEach(m=>{if(m){m.shield=false;m.sankai=false}});you.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});if(ruleMode==='new')cpuStone=cpuMax;else if(!cpuFirstTurn)cpuStone=Math.min(100,cpuStone+1);if(!cpuFirstTurn)draw('cpu');cpuFirstTurn=false;pushForward(cpu,'CPUの');render();setTimeout(()=>{if(gen!==battleGen||ended)return;pushForward(cpu,'CPUの');
   // CPU summons affordable monsters
   aiSwapRows(cpu,'CPUの');
   aiReposition(cpu,cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&(ruleMode==='new'||x.c.cost<=cpuStone)),'CPUの');
@@ -199,6 +201,6 @@ function cpuTurn(){
   for(let rep=0;rep<3;rep++)cpu.forEach((m,apos)=>{if(ended||!m||m.attacked)return;let scored=[];m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you,(m.powerUp?1:0)-(m.powerDown?1:0));if(!ts.length)return;let ch=aiMoveChoice(m,mv,ts,you);if(ch)scored.push(ch)});scored.sort((a,b)=>b.score-a.score);let best=null;if(scored.length){if(cpuLevel==='weak'){if(Math.random()<0.3){best=null;m.attacked=true}else best=scored[Math.floor(Math.random()*scored.length)]}else if(cpuLevel==='normal'){best=(scored.length>1&&Math.random()<0.25)?scored[1]:scored[0]}else best=scored[0]}if(best)execMove('cpu',apos,best.mv,best.chosen)});
   if(!cpuMagicUsed&&!ended)tryAiMagic('cpu','post');
   if(!alive(you).length&&alive(cpu).length>=2)log('フィールドを立て直そう！');
-  checkWin();waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';if(ruleMode==='new')youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0}});cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;clearLevelRights(m)}});you.forEach(m=>{if(m)m.shield=false});cpu.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});let _firstYou=youFirstTurn;if(ruleMode!=='new'&&!_firstYou)youStone=Math.min(100,youStone+1);if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;render();log(ruleMode==='new'?'あなたのターン！ダイヤが上限まで回復。':_firstYou?'あなたのターン！':'あなたのターン！◆+1。')}});
+  checkWin();waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';if(ruleMode==='new')youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0}});cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;clearLevelRights(m)}});you.forEach(m=>{if(m){m.shield=false;m.sankai=false}});cpu.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk;m.powerDown=false}});let _firstYou=youFirstTurn;if(ruleMode!=='new'&&!_firstYou)youStone=Math.min(100,youStone+1);if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;render();log(ruleMode==='new'?'あなたのターン！ダイヤが上限まで回復。':_firstYou?'あなたのターン！':'あなたのターン！◆+1。')}});
  },650)}
 
