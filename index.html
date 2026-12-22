@@ -44,7 +44,7 @@ main{max-width:620px;margin:auto}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 .overlay{position:fixed;inset:0;background:#07101ddd;display:flex;align-items:center;justify-content:center;padding:22px;z-index:20}
-/* v1.4.36 メニュー表示中はバトルフィールドを隠す（対戦後の残像防止） */
+/* メニュー表示中はバトルフィールドを隠す（対戦後の残像防止） */
 body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
 
 .modal{max-width:420px;width:100%;background:#20334d;border:1px solid #718ca9;border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 70px #000a}
@@ -279,7 +279,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.36</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.37</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -342,7 +342,7 @@ button[data-deck] img{max-width:100%;height:auto}
   </div>
  <div class="menuSec">
 <h2>🎯 技シミュレート</h2>
-<button id="menuSimBtn">技の火力・モーションを確認</button>
+<button id="menuSimBtn">技の火力・モーション・特性を確認</button>
 <p class="small" style="margin:8px 0 0">バトル画面と同じフィールドで、前衛・後衛から撃ったときダミー前衛・後衛にどれだけ入るか比べられる。調整用。</p>
 </div>
   <div class="menuSec">
@@ -354,7 +354,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.36</p>
+  <p class="small">v1.4.37</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -519,7 +519,21 @@ function genDeckComp(){const front=shuf(cardDefs.filter(c=>c.cat==='前衛')).sl
 function askDeckEdit(cb){try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=false;deckEditRule=ruleMode==='new'?'new':'current';const draft=restoreDeckDraft(deckEditRule);deckCompFromDraft=!!draft;deckComp=draft||deckEditComps[deckEditRule]||genDeckComp();deckEditComps[deckEditRule]=deckComp;deckEditCb=cb;deckEditSel=null;deckEditNote='';if(!draft&&ownedOnlyMode())sanitizeDeckComp();if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote=' 「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始できません。差し替えるか「所持カードだけ」をオフにしてね（編集中デッキ自体はそのまま残ります）。';renderDeckEdit(false);$('deckEditOverlay').classList.remove('hidden')}
 function openMenuDeckEdit(rule){if(matchState==='seeking'||matchState==='claiming'||matchState==='matched'){stopMatchmaking();matchStatusSet('デッキ編集を開いたので、対戦相手探しをやめました')}else if(matchConnecting){cleanupOnline();matchStatusSet('デッキ編集を開いたので、相手との接続をやめました');matchUi()}try{bgmSetDeck(true)}catch(e){}resetFx();deckEditFromMenu=true;deckEditRule=rule==='new'?'new':'current';deckEditCb=null;deckEditSel=null;deckEditNote='';const draft=restoreDeckDraft(deckEditRule);deckCompFromDraft=!!draft;const fresh=!draft&&!deckEditComps[deckEditRule];deckComp=draft||deckEditComps[deckEditRule]||genDeckComp();deckEditComps[deckEditRule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote=' 「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始・保存できません。差し替えるか「所持カードだけ」をオフにしてね（編集中デッキ自体はそのまま残ります）。';renderDeckEdit(true);$('deckEditOverlay').classList.remove('hidden')}
 function switchDeckEditRule(rule){if(!deckEditFromMenu||rule===deckEditRule)return;cacheDeckDraft();deckEditRule=rule;deckEditSel=null;deckEditNote='';const draft=restoreDeckDraft(rule);deckCompFromDraft=!!draft;const fresh=!draft&&!deckEditComps[rule];deckComp=draft||deckEditComps[rule]||genDeckComp();deckEditComps[rule]=deckComp;if(fresh&&ownedOnlyMode())sanitizeDeckComp();if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote=' 「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始・保存できません。差し替えるか「所持カードだけ」をオフにしてね（編集中デッキ自体はそのまま残ります）。';renderDeckEdit(true)}
-function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div></button>`}
+
+function deckCardDetailHtml(c){
+ if(!c)return '';
+ let h='<div style="text-align:left;border:1px solid #ffd54d;border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#141833">'
+ +'<div style="display:flex;gap:10px;align-items:center"><img class="cardArt" style="width:56px;height:56px" src="'+ART[c.no]+'" alt=""><div><b>No.'+String(c.no).padStart(3,'0')+' '+dn(c)+'</b><div class="small">'+c.cat+'／★'+c.rarity+(c.type==='magic'?'／◆'+c.cost:(deckEditRule==='new'?'／召喚◆不要':'／召喚◆'+c.cost))+(c.original?'／オリジナルカード':'')+'</div></div></div>';
+ if(c.trait)h+='<div class="small" style="margin-top:6px"><b>特性：</b>'+c.trait+'</div>';
+ if(c.type==='magic')h+='<div class="small" style="margin-top:6px">'+(c.desc||'')+'</div>';
+ else h+=c.levels.map((l,i)=>'<div class="small" style="margin-top:6px"><b>Lv'+(i+1)+'</b> HP'+l.hp+' 攻'+l.atk+'<br>'+l.moves.map(m=>'・'+dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':'')).join('<br>')+'</div>').join('');
+ const supName=BASE2SUPER[c.name];
+ if(supName){const sup=cardDefs.find(x=>x.name===supName);if(sup)h+='<div class="small" style="margin-top:6px">🌟 進化先：'+dn(sup)+'</div>'}
+ const baseName=Object.keys(BASE2SUPER).find(k=>BASE2SUPER[k]===c.name);
+ if(baseName){const base=cardDefs.find(x=>x.name===baseName);if(base)h+='<div class="small" style="margin-top:6px">🌟 進化元：'+dn(base)+'</div>'}
+ return h+'</div>';
+}
+function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div>${group==='pool'&&c.type==='monster'?'<div class="small" style="font-size:10px;line-height:1.25">'+c.levels.map((l,i)=>'Lv'+(i+1)+' HP'+l.hp+'/'+l.moves.map(m=>dmn(m.name)+m.power).join('・')).join('<br>')+'</div>':''}${group==='pool'&&c.trait?'<div class="small" style="font-size:10px;line-height:1.25">特性あり</div>':''}</button>`}
 
 // ===== 保存デッキ =====
 let deckEditEditing=false;
@@ -577,7 +591,7 @@ function renderDeckEdit(editing){deckEditEditing=editing;if(editing&&!cacheDeckD
  const nb=$('deckEditNoteBar');if(nb){nb.textContent=deckEditNote.trim();nb.classList.toggle('hidden',!deckEditNote.trim())}
  const ob=$('deckEditOwnedOffBtn');if(ob)ob.classList.toggle('hidden',deckEditFromMenu||deckEditNote.indexOf('所持カードが足りないため開始できません')<0);
  renderDeckPool(editing);
- if(editing)document.querySelectorAll('[data-deck]').forEach(b=>{if(b.dataset.deck.startsWith('pool:'))return;b.onclick=()=>{let[g,i]=b.dataset.deck.split(':');deckEditSel={group:g,i:+i};deckEditNote='';renderDeckEdit(true)}});
+ document.querySelectorAll('[data-deck]').forEach(b=>{if(b.dataset.deck.startsWith('pool:'))return;b.onclick=()=>{let[g,i]=b.dataset.deck.split(':');deckEditSel={group:g,i:+i};if(editing)deckEditNote='';renderDeckEdit(editing)}});
 }
 function deckPoolFor(group){
  const selNo=deckEditSel?deckComp[deckEditSel.group][deckEditSel.i].no:null;
@@ -595,9 +609,10 @@ function deckPoolFor(group){
 }
 function renderDeckPool(editing){
  const el=$('deckEditPool');
- if(!editing||!deckEditSel){el.innerHTML=editing?'<p class="small" style="margin:0">上のカードをタップすると候補が出ます。</p>':'<p class="small" style="margin:0">編集すると候補が出ます。</p>';return}
+ if(!deckEditSel){el.innerHTML=editing?'<p class="small" style="margin:0">上のカードをタップするとステータスと候補が出ます。</p>':'<p class="small" style="margin:0">カードをタップするとステータスが見られます。</p>';return}
+ if(!editing){el.innerHTML=deckCardDetailHtml(deckComp[deckEditSel.group][deckEditSel.i]);return}
  const pool=deckPoolFor(deckEditSel.group);
- el.innerHTML=`<p class="small" style="text-align:left;margin:0 0 4px">${dn(deckComp[deckEditSel.group][deckEditSel.i])} →</p><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${pool.map(c=>deckCardBtn(c,'pool',c.no,false)).join('')||'<p class="small">候補なし</p>'}</div>`;
+ el.innerHTML=deckCardDetailHtml(deckComp[deckEditSel.group][deckEditSel.i])+`<p class="small" style="text-align:left;margin:0 0 4px">${dn(deckComp[deckEditSel.group][deckEditSel.i])} → 差し替え候補（タップで差し替え、ステータスは各カード下）</p><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${pool.map(c=>deckCardBtn(c,'pool',c.no,false)).join('')||'<p class="small">候補なし</p>'}</div>`;
  el.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>swapDeckCard(+b.dataset.deck.split(':')[1]));
 }
 function fixDeckSuper(){
@@ -661,6 +676,7 @@ const ART={"1": "data:image/webp;base64,UklGRpAvAABXRUJQVlA4WAoAAAAQAAAAvwAAvwAA
 // ===== オリジナルカード（削除可能ブロック）ここから =====
 // 削除方法: このブロックを丸ごと削除するだけでよい。各所のフックは typeof チェック付きで、
 // ブロックが無ければ自動で無効になる。ルール説明の「オリジナルカード」行（ORIGINALマーカー付き）も一緒に消すこと。
+// 技シミュレートのダミー欄（散開トグル・特性注記）は、ブロックが無い／無効なとき自動で通常表示になる。
 // 保存デッキ・編集中デッキに残った No.33〜38 は読み込み不可として扱われ、所持データはそのまま残る。
 // 一時的に止めるだけなら ORIGINAL_CARDS_ENABLED=false にする（カードがプールから消える）。
 const ORIGINAL_CARDS_ENABLED=true;
@@ -1565,8 +1581,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:4px 0">🎯 技シミュレート</h2><button id="simClose" class="secondary">閉じる</button></div>
 <section class="panel"><p class="section-title">CHARACTER</p><div id="simPicker" style="display:flex;gap:6px;overflow-x:auto;padding:4px 2px"></div><div id="simControls"></div></section>
 <section class="panel" id="simFieldPanel"><p class="section-title">DUMMY FIELD</p><div class="lanes" id="simDummyField"></div><div style="height:6px"></div><p class="section-title">YOUR FIELD</p><div class="lanes" id="simYourField"></div></section>
-<section class="panel" id="simActionBar"><p class="section-title">MOVES（タップでモーション）</p><div id="simMoves" class="actions" style="grid-template-columns:1fr;margin-top:0"></div><div id="simTable"></div></section>
 <section class="panel" id="simDummyActionBar"><p class="section-title">DUMMY MOVES（ダミーの攻撃・特性確認）</p><div id="simDummyMoves" class="actions" style="grid-template-columns:1fr;margin-top:0"></div><div id="simDummyNote"></div></section>
+<section class="panel" id="simActionBar"><p class="section-title">MOVES（タップでモーション）</p><div id="simMoves" class="actions" style="grid-template-columns:1fr;margin-top:0"></div><div id="simTable"></div></section>
 </div>
 </div>
 <div id="dex" style="display:none;position:fixed;inset:0;background:rgba(10,12,30,.97);z-index:50;overflow:auto;padding:14px;color:#fff">
@@ -1597,11 +1613,12 @@ function dexEvoHtml(c){
  const cell=(x,rel)=>`<button class="secondary" data-dexevo="${x.no}" style="flex:1 1 0;min-width:0;text-align:center;padding:8px 4px;${x.no===c.no?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518;color:#fff':''}"><div class="small" style="font-weight:700">${rel}${x.no===c.no?'（このカード）':''}</div><img class="cardArt" style="width:56px;height:56px" src="${ART[x.no]}" alt=""><div>No.${String(x.no).padStart(3,'0')} ${dn(x)}</div></button>`;
  return `<div style="margin-top:10px"><b>🌟 進化関係</b><div style="display:flex;align-items:stretch;gap:6px;margin-top:6px">${cell(base,'進化元')}<div style="align-self:center;font-size:20px">➡</div>${cell(sup,'進化先')}</div><div class="small">進化元で敵を倒したターンに進化先へ進化（Lv2からは◆1、Lv1でもLv2以上の敵を倒せば◆2で一気。タップでそのカードの詳細へ）</div></div>`;
 }
-let simNo=1;let simPos=0;let simLv=0;let simField='both';let simDummyPos=0;let simAlly=true;let simSankai=false;
-const SIM_DUMMY_MOVES=[{label:'ダミー全体攻撃1',name:'ダミー全体攻撃',power:1,cost:0,range:'まっすぐ'},{label:'ダミー全体攻撃2',name:'ダミー全体攻撃',power:2,cost:0,range:'まっすぐ'},{label:'ダミー全体攻撃3',name:'ダミー全体攻撃',power:3,cost:0,range:'まっすぐ'},{label:'ダミー全体攻撃6',name:'ダミー全体攻撃',power:6,cost:0,range:'まっすぐ'},{label:'ダミー減衰全体2',name:'ダミー減衰全体',power:2,cost:0,range:'減るまっすぐ／後衛から-1'},{label:'ダミー単体2',name:'ダミー単体',power:2,cost:0,range:'1つ飛び'}];
+let simNo=1;let simPos=0;let simLv=0;let simField='both';let simDummyPos=0;let simAlly=true;let simSankai=false;let simDummyKind='aoe';let simDummyPower=2;
+const SIM_DUMMY_KINDS=[{kind:'aoe',label:'全体攻撃',range:'まっすぐ'},{kind:'decay',label:'減衰全体',range:'減るまっすぐ／後衛から-1'},{kind:'front',label:'前衛のみ（全体）',range:'まっすぐ',onlyPos:0},{kind:'back',label:'後衛のみ（全体）',range:'まっすぐ',onlyPos:1},{kind:'single',label:'単体',range:'1つ飛び'}];function simDummyMove(){const k=SIM_DUMMY_KINDS.find(x=>x.kind===simDummyKind)||SIM_DUMMY_KINDS[0];return{label:'ダミー'+k.label+simDummyPower,name:'ダミー'+k.label,power:simDummyPower,cost:0,range:k.range,onlyPos:k.onlyPos}}
+const SIM_DUMMY_MOVES=[1,2,3,6].map(p=>({label:'ダミー全体攻撃'+p,name:'ダミー全体攻撃',power:p,cost:0,range:'まっすぐ'})).concat([{label:'ダミー減衰全体2',name:'ダミー減衰全体',power:2,cost:0,range:'減るまっすぐ／後衛から-1'},{label:'ダミー単体2',name:'ダミー単体',power:2,cost:0,range:'1つ飛び'}]);
 function simYourField(){const c=simCard();const f=[null,null];f[simPos]=c.type==='magic'?{no:0,hp:99,sankai:simSankai}:{no:c.no,hp:c.levels[simLv].hp,sankai:simSankai};if(simAlly)f[1-simPos]={no:0,hp:99,sankai:simSankai};return f}
-function simRawPower(apos,m,pos){if(m.range==='まっすぐ')return m.power;if(m.range==='減るまっすぐ／後衛から-1')return Math.max(0,m.power-(pos===1?1:0)-(apos===1?1:0));if(m.range==='1つ飛び')return pos===(apos===0?1:0)?m.power:null;return null}
-function simDummyResult(m){const field=simYourField();const ts=moveTargets(simDummyPos,m,field);const map={};ts.forEach(x=>{map[x.pos]=x.power});const cells=[0,1].map(pos=>{if(!field[pos])return{pos:pos,text:'不在'};const raw=simRawPower(simDummyPos,m,pos);if(raw===null||raw<=0)return{pos:pos,text:'届かない'};if(!(pos in map)){const barion=field[0]&&field[0].no===36;return{pos:pos,raw:raw,final:0,text:(barion&&pos===1&&typeof origIsAoE==='function'&&origIsAoE(m))?'対象外':'軽減で0'}}const fin=map[pos];return{pos:pos,raw:raw,final:fin,text:fin<raw?fin+'（'+raw+'→'+fin+'軽減）':String(fin)}});let reflect=0;const echoPos=field.findIndex(x=>x&&x.no===34);if(echoPos>=0&&(echoPos in map)&&field[echoPos].hp>map[echoPos])reflect=1;return{field:field,ts:ts,cells:cells,reflect:reflect}}
+function simRawPower(apos,m,pos){if(m.onlyPos!==undefined&&pos!==m.onlyPos)return null;if(m.range==='まっすぐ')return m.power;if(m.range==='減るまっすぐ／後衛から-1')return Math.max(0,m.power-(pos===1?1:0)-(apos===1?1:0));if(m.range==='1つ飛び')return pos===(apos===0?1:0)?m.power:null;return null}
+function simDummyResult(m){const field=simYourField();const ts=moveTargets(simDummyPos,m,field).filter(x=>m.onlyPos===undefined||x.pos===m.onlyPos);const map={};ts.forEach(x=>{map[x.pos]=x.power});const cells=[0,1].map(pos=>{if(!field[pos])return{pos:pos,text:'不在'};const raw=simRawPower(simDummyPos,m,pos);if(raw===null||raw<=0)return{pos:pos,text:(m.onlyPos!==undefined&&pos!==m.onlyPos)?'対象外':'届かない'};if(!(pos in map)){const barion=field[0]&&field[0].no===36;return{pos:pos,raw:raw,final:0,text:(barion&&pos===1&&typeof origIsAoE==='function'&&origIsAoE(m))?'対象外':'軽減で0'}}const fin=map[pos];return{pos:pos,raw:raw,final:fin,text:fin<raw?fin+'（'+raw+'→'+fin+'軽減）':String(fin)}});let reflect=0;const echoPos=field.findIndex(x=>x&&x.no===34);if(typeof origIsAoE==='function'&&origIsAoE(m)&&echoPos>=0&&(echoPos in map)&&field[echoPos].hp>map[echoPos])reflect=1;return{field:field,ts:ts,cells:cells,reflect:reflect}}
 function simDummyField(){return [simField!=='back'?{hp:99}:null,simField!=='front'?{hp:99}:null]}
 function simDamage(apos,m,pos){const t=moveTargets(apos,m,simDummyField()).find(x=>x.pos===pos);return t?t.power:null}
 function simCard(){return cardDefs.find(c=>c.no===simNo)||cardDefs[0]}
@@ -1611,11 +1628,12 @@ if(c.type!=='magic')simLv=Math.min(simLv,c.levels.length-1);
 const picker=document.getElementById('simPicker');const _simScroll=picker.scrollLeft;
 picker.innerHTML=cardDefs.map(x=>`<button class="secondary" data-simcard="${x.no}" aria-pressed="${x.no===simNo}" title="${dn(x)}" style="flex:0 0 auto;padding:6px;${x.no===simNo?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518':''}"><img class="cardArt" style="width:48px;height:48px" src="${ART[x.no]}" alt=""><div class="small" style="max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${dn(x)}</div></button>`).join('');picker.scrollLeft=_simScroll;
 picker.querySelectorAll('[data-simcard]').forEach(b=>b.onclick=()=>{simNo=+b.dataset.simcard;simLv=0;simRender()});
-const btn=(attr,val,label,active)=>`<button class="secondary" data-${attr}="${val}" aria-pressed="${active}" style="padding:8px 12px;${active?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518;color:#fff':''}">${label}</button>`;
+const btn=(attr,val,label,active)=>`<button class="secondary" data-${attr}="${val}" aria-pressed="${active}" style="padding:5px 9px;font-size:13px;${active?'outline:3px solid #ffd54d;outline-offset:-3px;background:#6b5518;color:#fff':''}">${label}</button>`;
+const origOn=typeof origAdjustTargets==='function'&&(typeof ORIGINAL_CARDS_ENABLED==='undefined'||ORIGINAL_CARDS_ENABLED);
 let ctl=`<div style="font-weight:900;margin:6px 0">No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="small">${c.cat}${c.type==='magic'?' ◆'+c.cost:''}</span></div>`+(c.trait?'<div class="small">特性：'+c.trait+'</div>':'');
 if(c.type!=='magic')ctl+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><span class="small">攻撃側</span>'+btn('simpos',0,'前衛から',simPos===0)+btn('simpos',1,'後衛から',simPos===1)+'<span class="small">レベル</span>'+c.levels.map((l,i)=>btn('simlv',i,'Lv'+(i+1),simLv===i)).join('')+'</div>';
 ctl+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><span class="small">ダミー</span>'+btn('simfield','both','前衛＋後衛',simField==='both')+btn('simfield','front','前衛のみ',simField==='front')+btn('simfield','back','後衛のみ',simField==='back')+'</div>';
-ctl+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><span class="small">ダミー攻撃側</span>'+btn('simdummypos',0,'前衛から',simDummyPos===0)+btn('simdummypos',1,'後衛から',simDummyPos===1)+'<span class="small">味方ダミー</span>'+btn('simally',1,'あり',simAlly)+btn('simally',0,'なし',!simAlly)+'<span class="small">散開の合図</span>'+btn('simsankai',1,'ON',simSankai)+btn('simsankai',0,'OFF',!simSankai)+'</div>';
+ctl+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0"><span class="small">ダミー攻撃側</span>'+btn('simdummypos',0,'前衛から',simDummyPos===0)+btn('simdummypos',1,'後衛から',simDummyPos===1)+'<span class="small">味方ダミー</span>'+btn('simally',1,'あり',simAlly)+btn('simally',0,'なし',!simAlly)+(origOn?'<span class="small">散開の合図</span>'+btn('simsankai',1,'ON',simSankai)+btn('simsankai',0,'OFF',!simSankai):'')+'</div>';
 document.getElementById('simControls').innerHTML=ctl;
 document.querySelectorAll('#simControls [data-simpos]').forEach(b=>b.onclick=()=>{simPos=+b.dataset.simpos;simRender()});
 document.querySelectorAll('#simControls [data-simlv]').forEach(b=>b.onclick=()=>{simLv=+b.dataset.simlv;simRender()});
@@ -1651,10 +1669,17 @@ return `<tr><td style="padding:6px 4px"><b>${dmn(m.name)}</b><div class="small">
 }
 const dmBox=document.getElementById('simDummyMoves');
 if(dmBox){
-dmBox.innerHTML=SIM_DUMMY_MOVES.map((m,i)=>{const r=simDummyResult(m);return `<button class="secondary" data-simdummymove="${i}" style="text-align:left">▶ ${m.label} 威力${m.power}【${m.range}】<br><span class="small">ダミー${ROW[simDummyPos]}から → 前衛 ${r.cells[0].text} ／ 後衛 ${r.cells[1].text}${r.reflect?' ／ 反響でダミーに1':''}</span></button>`}).join('');
-document.getElementById('simDummyNote').innerHTML='<p class="small" style="margin:8px 0 0">特性・散開の合図込みの実ダメージ（タップでモーション）。味方ダミーはHP99で、バリオンの対象外・セレスの軽減確認用。単体技には全体攻撃対策の特性は効かない。</p>';
+const dm=simDummyMove();const dr=simDummyResult(dm);
+dmBox.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
++'<select id="simDummyKindSel" aria-label="ダミー攻撃パターン" style="flex:1 1 140px;padding:9px;border-radius:10px;background:#1b1f3a;color:#fff;border:1px solid #555;font-size:15px">'+SIM_DUMMY_KINDS.map(k=>'<option value="'+k.kind+'"'+(k.kind===simDummyKind?' selected':'')+'>'+k.label+'</option>').join('')+'</select>'
++'<select id="simDummyPowerSel" aria-label="ダミー攻撃の威力" style="flex:0 0 92px;padding:9px;border-radius:10px;background:#1b1f3a;color:#fff;border:1px solid #555;font-size:15px">'+[1,2,3,4,5,6].map(p=>'<option value="'+p+'"'+(p===simDummyPower?' selected':'')+'>威力'+p+'</option>').join('')+'</select>'
++'<button class="secondary" data-simdummymove="0" style="flex:0 0 auto;padding:9px 16px;font-weight:900">▶ 撃つ</button></div>'
++'<div id="simDummyResult" style="position:sticky;bottom:0;margin-top:8px;padding:8px 10px;border-radius:10px;background:#141833;border:1px solid #ffd54d;font-size:15px">ダミー'+ROW[simDummyPos]+'から '+dm.label+' → 前衛 <b style="color:#ffd54d">'+dr.cells[0].text+'</b> ／ 後衛 <b style="color:#ffd54d">'+dr.cells[1].text+'</b>'+(dr.reflect?' ／ 反響でダミーに1':'')+'</div>';
+document.getElementById('simDummyNote').innerHTML='<p class="small" style="margin:6px 0 0">'+(origOn?'特性・散開の合図込みの実ダメージ（撃つでモーション、フィールドへスクロール）。単体技には全体攻撃対策の特性は効かない。':'ダミーの攻撃で受けるダメージ（撃つでモーション）。')+'</p>';
+document.getElementById('simDummyKindSel').onchange=e=>{simDummyKind=e.target.value;simRender()};
+document.getElementById('simDummyPowerSel').onchange=e=>{simDummyPower=+e.target.value;simRender()};
 dmBox.querySelectorAll('[data-simdummymove]').forEach(b=>b.onclick=()=>{
-const m=SIM_DUMMY_MOVES[+b.dataset.simdummymove];if(!m)return;
+const m=simDummyMove();const _fp=document.getElementById('simFieldPanel');if(_fp)_fp.scrollIntoView({behavior:'smooth',block:'start'});
 const r=simDummyResult(m);
 const src=document.getElementById('simTgt'+simDummyPos)||document.getElementById('simDummyField');
 const elFor=pos=>pos===simPos?document.getElementById('simAtk'):document.getElementById('simAlly'+pos);
@@ -1663,7 +1688,7 @@ const labels=[];
 r.cells.forEach(cell=>{if(cell.text==='対象外'||cell.text==='軽減で0'){const el=elFor(cell.pos);if(el)labels.push({el:el,label:cell.text,color:'#7ee7ef'})}});
 if(r.reflect&&src)labels.push({el:src,label:'反響 -1',color:'#ffd36a'});
 if(!hits.length&&!labels.length)hits.push({el:src,label:'届かない',color:'#9aa3c7'});
-const isAoE=typeof origIsAoE==='function'?origIsAoE(m):m.range==='まっすぐ';
+const isAoE=typeof origIsAoE==='function'?origIsAoE(m):['まっすぐ','減るまっすぐ／後衛から-1'].includes(m.range);
 if(hits.length){pushFx({kind:isAoE?'beam':'proj',icon:'💥',color:'#ff6b6b',local:true,fromEl:src,hits:hits});playFx()}
 if(labels.length){pushFx({kind:'pop',icon:'✨',local:true,fromEl:src,hits:labels});playFx()}
 });
