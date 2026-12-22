@@ -10,12 +10,13 @@ function moveTargets(apos,move,field,bonus){
   case '減るまっすぐ':case '単体・後衛-1':ts=[0,1].filter(has).map(p=>({pos:p,power:p===0?move.power:Math.max(0,move.power-1)}));break;
   case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':ts=[0,1].filter(has).map(p=>({pos:p,power:Math.max(0,move.power-(p===1?1:0)-(apos===1?1:0))}));break;
   case 'どこでも':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
-  default:{let p=has(0)?0:1;ts=apos===0&&has(p)?[{pos:p,power:move.power}]:[]} // 通常攻撃・近接技（射程なし）は前衛からだけ届く
+  default:{ts=apos===0&&has(0)?[{pos:0,power:move.power}]:[]} // 通常攻撃・近接技（射程なし）は前衛から敵前衛にだけ届く（敵前衛がいないとき後衛には届かない）
  }
  if(typeof origAdjustTargets==='function')ts=origAdjustTargets(move,field,ts); // ORIGINAL_HOOK
  // 減衰などで威力0になる相手には当たらない（表示・演出・ログにも出さない）。パワーアップ+1で1以上になる場合は当たる。
  return ts.filter(t=>t.power+bonus>0);
 }
+function moveZeroLabel(apos,move,field,bonus){const stripped=field.map(m=>m?{no:0,hp:m.hp}:null);const raw=moveTargets(apos,move,stripped,Math.max(bonus||0,0));if(!raw.length)return'届かない';return(bonus||0)<0?'弱体・軽減で0':'軽減で0'} // 射程内だが散開・特性・弱体で威力0のとき「届かない」と表示しない
 function isSelectRange(r){return r==='どこでも'||r==='単体・後衛-1'||r==='単体・後衛-1／後衛から-1'}
 function execMove(side,apos,move,chosenPos){return onlineAction(()=>execMoveInner(side,apos,move,chosenPos))}
 function execMoveInner(side,apos,move,chosenPos){
@@ -23,7 +24,7 @@ function execMoveInner(side,apos,move,chosenPos){
  if(!m||m.attacked)return false;
  let targets=moveTargets(apos,move,defField,(m.powerUp?1:0)-(m.powerDown?1:0));
  if(isSelectRange(move.range))targets=chosenPos!==undefined?targets.filter(t=>t.pos===chosenPos):targets.slice(0,1);
- if(!targets.length){log(dmn(move.name)+'は届く相手がいない！');return false}
+ if(!targets.length){log(dmn(move.name)+'は'+moveZeroLabel(apos,move,defField,(m.powerUp?1:0)-(m.powerDown?1:0))+'！');return false}
  if(side==='you'){if(youStone<move.cost){log('ストーンが足りない！');return false}youStone-=move.cost}
  else{if(cpuStone<move.cost)return false;cpuStone-=move.cost}
  m.attacked=true;
