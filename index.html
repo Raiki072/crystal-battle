@@ -274,12 +274,12 @@ button[data-deck] img{max-width:100%;height:auto}
       <button class="secondary" id="bgmTrackBtn">🎵 疾走バトル</button>
       <button class="secondary" id="seBtn">🔊 SE</button>
     </div>
-    <p class="small" style="margin:10px 0 0">デッキはランダムで前衛5枚＋後衛5枚が選ばれ、開始前に編集できる（編集時はモンスター10枚の前衛・後衛内訳自由、同じキャラ2枚まで）。メニューの「🃏 デッキ編集」で作って保存したデッキは、開始前の画面でそのルール用の中から選んで使える。手札はモンスター3枚＋マジック4枚枠で、進化元と紐づくスーパーが入る場合はマジック3枚＋スーパー1枚。スーパーは直接召喚できず、進化元がLv2で敵を倒したターンに◆1で進化する（敵モンスターは全部倒れる）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。攻撃は相手の前衛を優先します。空きがあれば前衛・後衛へ移動でき（移動したモンスターはそのターン攻撃不可）、両方埋まっていれば前衛と後衛の入れ替えもできます（入れ替えた2匹ともそのターン行動不可。どちらかが行動済みの場合は入れ替え・移動できません）。マジックは対象が複数いれば、光っているモンスターをタップして対象を選べます（キャンセルも可能）。荒牛バイソンロードの「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がります。デッキ編集では「所持カードだけ」に切り替えると、パックで集めたカードだけで編集できます。対戦中は「🏳️ 投了」ボタンで投了でき、敗北として戦績に記録されます（オンラインでは相手の勝利になります）。</p>
+    <p class="small" style="margin:10px 0 0">デッキはランダムで前衛5枚＋後衛5枚が選ばれ、開始前に編集できる（編集時はモンスター10枚の前衛・後衛内訳自由、同じキャラ2枚まで）。メニューの「🃏 デッキ編集」で作って保存したデッキは、開始前の画面でそのルール用の中から選んで使える。手札はモンスター3枚＋マジック4枚枠で、進化元と紐づくスーパーが入る場合はマジック3枚＋スーパー1枚。スーパーは直接召喚できず、進化元がLv2で敵を倒したターンに◆1で進化する（敵モンスターは全部倒れる）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。通常攻撃・近接技は前衛から敵前衛にだけ届きます（敵前衛がいないとき後衛には届きません）。空きがあれば前衛・後衛へ移動でき（移動したモンスターはそのターン攻撃不可）、両方埋まっていれば前衛と後衛の入れ替えもできます（入れ替えた2匹ともそのターン行動不可。どちらかが行動済みの場合は入れ替え・移動できません）。マジックは対象が複数いれば、光っているモンスターをタップして対象を選べます（キャンセルも可能）。荒牛バイソンロードの「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がります。デッキ編集では「所持カードだけ」に切り替えると、パックで集めたカードだけで編集できます。対戦中は「🏳️ 投了」ボタンで投了でき、敗北として戦績に記録されます（オンラインでは相手の勝利になります）。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.43</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.44</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -354,7 +354,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.43</p>
+  <p class="small">v1.4.44</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -420,7 +420,7 @@ button[data-deck] img{max-width:100%;height:auto}
       <li>盾（鋼の守り／双盾の守り）はダメージ-1が次の自分のターン開始時まで続く。</li>
       <li>弱体化の霧は相手の技の威力を1ターン下げる。</li>
       <li>爆裂特攻などの自爆系は、与えたダメージと同じ反動を受ける。HPが残れば生き残る。</li>
-      <li><!-- ORIGINAL -->オリジナルカード（No.033〜039）：全体攻撃に対抗する特性持ちと、盾騎士バルド専用マジック「聖盾の誓い」（◆2、バルドの攻+2・HP+2、永続。バルドが入っていないデッキには入れられない）。リンネは場にいる間相手の全体攻撃-1、バリオンは前衛時に味方後衛を全体攻撃の対象外にし、ノクタは全体攻撃被ダメージ-1、セレスは後衛時に味方前衛の全体攻撃-1、エコーロック（HP5・レベルアップしない）は全体攻撃を受けて生き残ると攻撃側に1ダメージ、マジック「散開の合図」は次の自分のターン開始まで味方全員の全体攻撃ダメージ-1。特性の軽減は重なる。</li>
+      <li><!-- ORIGINAL -->オリジナルカード（No.033〜039）：全体攻撃に対抗する特性持ちと、盾騎士バルド専用マジック「聖盾の誓い」（◆2、バルドの攻+2・HP+2、永続。バルドが入っていないデッキには入れられない）。リンネは場にいる間相手の全体攻撃-1（2体いれば-2）、バリオンは前衛時に味方後衛を全体攻撃の対象外にし、ノクタは全体攻撃被ダメージ-1、セレスは後衛時に味方前衛の全体攻撃-1、エコーロック（HP5・レベルアップしない）は全体攻撃を受けて生き残ると攻撃側に1ダメージ、マジック「散開の合図」は次の自分のターン開始まで味方全員の全体攻撃ダメージ-1。特性の軽減は重なる。</li>
     </ul>
     <h2>🎁 コレクション</h2>
     <p>対戦でコインが貯まる（勝利+100、敗北+30）。パックは100コインで5枚。重複カードは1枚+10コインに変換。「所持カードだけでデッキ編集」をオンにすると、集めたカードだけでデッキを組める。メニューの「🃏 デッキ編集」から対戦前でもデッキを作れる。名前を付けて保存すれば、次回の対戦（CPU・オンライン）で保存デッキをそのまま使い回せる。保存デッキはオリジナル用／スピードバトル用に分かれていて、対戦時はそのルール用だけが候補に出る。大事なデッキは「🔓 ロック」でロックしておくと、解除するまで削除も上書きもできない。「📋 コピー」で保存デッキを複製して、元を残したまま別バージョンを作ることもできる（コピー先にロックは引き継がれない）。「✏️ 名前変更」で保存デッキの名前も変えられる（ロック中は変更できない）。</p>
@@ -678,7 +678,7 @@ const ART={"1": "data:image/webp;base64,UklGRpAvAABXRUJQVlA4WAoAAAAQAAAAvwAAvwAA
 const ORIGINAL_CARDS_ENABLED=true;
 if(ORIGINAL_CARDS_ENABLED){
 cardDefs.push(
-{id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技の威力-1（前衛・後衛両方）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
+{id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技の威力-1（前衛・後衛両方、2体いれば-2）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,trait:'【反響】全体攻撃を受けて生き残ったら、攻撃した敵に1ダメージ（レベルアップしない）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛（レベルアップしない）'},
 {id:'orig3',no:35,name:'散開の合図',emoji:'🚩',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,trait:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1',desc:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1'},
 {id:'orig4',no:36,name:'結界獣バリオン',emoji:'🦁',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,trait:'【防壁】前衛にいる間、味方後衛は全体攻撃の対象にならない',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null},{name:'守護突き',power:2,cost:1,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null},{name:'守護突き',power:3,cost:1,range:null}]}],desc:'前衛'},
@@ -692,7 +692,7 @@ function origIsAoE(move){return !!move&&['まっすぐ','貫通','一直線','�
 // 全体攻撃に対する特性・散開の合図の軽減を対象リストへ反映する（fieldは受ける側）
 function origAdjustTargets(move,field,ts){
  if(!ORIGINAL_CARDS_ENABLED||!origIsAoE(move)||!field)return ts;
- const rinneUnit=field.find(m=>m&&m.no===33);const rinne=!!rinneUnit;const rinnePower=rinneUnit?(rinneUnit.traitPower!==undefined?rinneUnit.traitPower:1):0;
+ const rinnePower=field.filter(m=>m&&m.no===33).reduce((sum,m)=>sum+(m.traitPower!==undefined?m.traitPower:1),0);const rinne=rinnePower>0;
  const barionFront=!!(field[0]&&field[0].no===36);
  const seresBack=!!(field[1]&&field[1].no===38);
  return ts.filter(t=>!(barionFront&&t.pos===1)).map(t=>{
@@ -953,9 +953,9 @@ function moveTargets(apos,move,field,bonus){
  return ts.filter(t=>t.power+bonus>0);
 }
 function moveZeroLabel(apos,move,field,bonus){const stripped=field.map(m=>m?{no:0,hp:m.hp}:null);const raw=moveTargets(apos,move,stripped,Math.max(bonus||0,0));if(!raw.length)return'届かない';return(bonus||0)<0?'弱体・軽減で0':'軽減で0'} // 射程内だが散開・特性・弱体で威力0のとき「届かない」と表示しない
-function aoeNote(apos,move,field,bonus){if(!(typeof origIsAoE==='function'&&origIsAoE(move)))return'';const raw=moveTargets(apos,move,field.map(m=>m?{no:0,hp:m.hp}:null),bonus);const ts=moveTargets(apos,move,field,bonus);let diff=false;const parts=raw.map(r=>{const t=ts.find(x=>x.pos===r.pos);const eff=t?Math.max(0,t.power+(bonus||0)):0;if(eff!==Math.max(0,r.power+(bonus||0)))diff=true;return ROW[r.pos]+(t?eff:((field[0]&&field[0].no===36&&r.pos===1)?'対象外':'軽減で0'))});return diff?'（全体攻撃軽減後：'+parts.join('・')+'）':''} // リンネ等の軽減が見えるように表示する
+function aoeNote(apos,move,field,bonus,onlyPos){if(!(typeof origIsAoE==='function'&&origIsAoE(move)))return'';const raw=moveTargets(apos,move,field.map(m=>m?{no:0,hp:m.hp}:null),bonus).filter(r=>onlyPos===undefined||r.pos===onlyPos);const ts=moveTargets(apos,move,field,bonus);let diff=false;const parts=raw.map(r=>{const t=ts.find(x=>x.pos===r.pos);const eff=t?Math.max(0,t.power+(bonus||0)):0;if(eff!==Math.max(0,r.power+(bonus||0)))diff=true;return ROW[r.pos]+(t?eff:((field[0]&&field[0].no===36&&r.pos===1)?'対象外':'軽減で0'))});return diff?'（全体攻撃軽減後：'+parts.join('・')+'）':''} // リンネ等の軽減が見えるように表示する
 function isSelectRange(r){return r==='どこでも'||r==='単体・後衛-1'||r==='単体・後衛-1／後衛から-1'}
-function aiMoveChoice(m,mv,ts,foe){let effs=ts.map(t=>Math.max(0,t.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0))-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let vals=ts.map((t,ti)=>{let pw=effs[ti];return Math.min(pw,foe[t.pos].hp)+(pw>=foe[t.pos].hp?3:0)});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*0.5;if(typeof origIsAoE==='function'&&origIsAoE(mv)&&!m.shield){ts.forEach((t,ti)=>{if(foe[t.pos].no===34&&foe[t.pos].hp>effs[ti])score-=1+(m.hp<=1?3:0)})}return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
+function aiMoveChoice(m,mv,ts,foe){let effs=ts.map(t=>Math.max(0,t.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0))-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let vals=ts.map((t,ti)=>{let pw=effs[ti];return Math.min(pw,foe[t.pos].hp)+(pw>=foe[t.pos].hp?3:0)});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*0.5;if(typeof origIsAoE==='function'&&origIsAoE(mv)&&!m.shield){(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti];if(foe[t.pos].no===34&&foe[t.pos].hp>effs[ti])score-=1+(m.hp<=1?3:0)})}return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
 function execMove(side,apos,move,chosenPos){return onlineAction(()=>execMoveInner(side,apos,move,chosenPos))}
 function execMoveInner(side,apos,move,chosenPos){
  const atkField=side==='you'?you:cpu,defField=side==='you'?cpu:you,m=atkField[apos];
@@ -967,7 +967,7 @@ function execMoveInner(side,apos,move,chosenPos){
  else{if(cpuStone<move.cost)return false;cpuStone-=move.cost}
  m.attacked=true;
  const fxk=fxKind(move,m);currentFx={kind:fxk.kind,icon:fxk.icon,color:fxk.color,fromSide:side,fromPos:apos,moveName:move.name,selfBoom:(move.name==='自爆'||move.name==='大爆発'),hits:[]};log((spectateMode?(side==='you'?'AI1の':'AI2の'):(side==='cpu'?'CPUの':''))+dn(m)+'の'+dmn(move.name)+'！');
- const hadPowerUp=!!m.powerUp;const _aoeNote=aoeNote(apos,move,defField,(hadPowerUp?1:0)+(m.oathAtk||0)-(m.powerDown?1:0));if(_aoeNote)log('全体攻撃対策で軽減！'+_aoeNote);targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power-(m.powerDown?1:0)+(hadPowerUp?1:0)+(m.oathAtk||0));log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+(hadPowerUp?'（パワーアップ中+1）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m)grantLevelCredits(m,target.lv)}});
+ const hadPowerUp=!!m.powerUp;const _aoeNote=aoeNote(apos,move,defField,(hadPowerUp?1:0)+(m.oathAtk||0)-(m.powerDown?1:0),isSelectRange(move.range)&&targets.length?targets[0].pos:undefined);if(_aoeNote)log('全体攻撃対策で軽減！'+_aoeNote);targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power-(m.powerDown?1:0)+(hadPowerUp?1:0)+(m.oathAtk||0));log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+(hadPowerUp?'（パワーアップ中+1）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m)grantLevelCredits(m,target.lv)}});
  if(typeof origAfterMove==='function')origAfterMove(side,apos,move,targets,atkField,defField,m); // ORIGINAL_HOOK
  if(hadPowerUp)m.powerUp=false;
  if(move.name==='自爆'||move.name==='大爆発'){let selfPw=Math.max(0,move.power-(m.powerDown?1:0)+(hadPowerUp?1:0)+(m.oathAtk||0));m.hp-=selfPw;if(currentFx)currentFx.hits.push({side:side,pos:apos,amount:selfPw,died:m.hp<=0});log(dn(m)+'は爆発の反動で自分も'+selfPw+'ダメージ！');if(m.hp<=0){atkField[apos]=null;clearLevelRights(m);log(dn(m)+'は爆発して倒れた！')}}
@@ -1793,7 +1793,7 @@ if(isSelectRange(m.range)&&ts.length>1)ts=[ts.find(t=>t.pos===0)||ts[0]];
 const k=fxKind(m,c);
 const hits=ts.map(t=>({el:document.getElementById('simTgt'+t.pos),amount:t.power})).filter(x=>x.el);
 if((m.name==='自爆'||m.name==='大爆発'))hits.push({el:atk,amount:m.power});
-const whiff=!hits.length;if(whiff)hits.push({el:atk,label:'届かない',color:'#9aa3c7'});
+const whiff=!hits.length;if(whiff){const _cells=[0,1].map(p=>simCell(simPos,m,simDummyField(),p));hits.push({el:atk,label:_cells.includes('軽減で0')?'軽減で0':(_cells.includes('対象外')?'対象外':'届かない'),color:'#9aa3c7'})}
 pushFx({kind:whiff?'pop':k.kind,icon:whiff?'💨':k.icon,color:k.color,local:true,fromEl:atk,selfBoom:(m.name==='自爆'||m.name==='大爆発'),hits});playFx();
 });
 movesBox.querySelectorAll('[data-simmagic]').forEach(b=>b.onclick=()=>{
