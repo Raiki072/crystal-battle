@@ -279,7 +279,7 @@ button[data-deck] img{max-width:100%;height:auto}
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.46</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.47</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -354,7 +354,7 @@ button[data-deck] img{max-width:100%;height:auto}
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.46</p>
+  <p class="small">v1.4.47</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <h1 id="deckEditTitle">デッキが決まりました</h1>
@@ -955,7 +955,7 @@ function moveTargets(apos,move,field,bonus){
 function moveZeroLabel(apos,move,field,bonus){const stripped=field.map(m=>m?{no:0,hp:m.hp}:null);const raw=moveTargets(apos,move,stripped,Math.max(bonus||0,0));if(!raw.length)return'届かない';return(bonus||0)<0?'弱体・軽減で0':'軽減で0'} // 射程内だが散開・特性・弱体で威力0のとき「届かない」と表示しない
 function aoeNote(apos,move,field,bonus,onlyPos){if(!(typeof origIsAoE==='function'&&origIsAoE(move)))return'';const raw=moveTargets(apos,move,field.map(m=>m?{no:0,hp:m.hp}:null),bonus).filter(r=>onlyPos===undefined||r.pos===onlyPos);const ts=moveTargets(apos,move,field,bonus);let diff=false;const parts=raw.map(r=>{const t=ts.find(x=>x.pos===r.pos);const eff=t?Math.max(0,t.power+(bonus||0)):0;if(eff!==Math.max(0,r.power+(bonus||0)))diff=true;return ROW[r.pos]+(t?eff:((field[0]&&field[0].no===36&&r.pos===1)?'対象外':'軽減で0'))});return diff?'（全体攻撃軽減後：'+parts.join('・')+'）':''} // リンネ等の軽減が見えるように表示する
 function isSelectRange(r){return r==='どこでも'||r==='単体・後衛-1'||r==='単体・後衛-1／後衛から-1'}
-function aiMoveChoice(m,mv,ts,foe){let effs=ts.map(t=>Math.max(0,t.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0))-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let vals=ts.map((t,ti)=>{let pw=effs[ti];return Math.min(pw,foe[t.pos].hp)+(pw>=foe[t.pos].hp?3:0)});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*0.5;if(typeof origIsAoE==='function'&&origIsAoE(mv)&&!m.shield){(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti];if(foe[t.pos].no===34&&foe[t.pos].hp>effs[ti])score-=((foe[t.pos].lv||0)+1)+(m.hp<=((foe[t.pos].lv||0)+1)?3:0)})}return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
+function aiMoveChoice(m,mv,ts,foe){let effs=ts.map(t=>Math.max(0,t.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0))-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let vals=ts.map((t,ti)=>{let pw=effs[ti];return Math.min(pw,foe[t.pos].hp)+(pw>=foe[t.pos].hp?3:0)});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*0.5;if(typeof origIsAoE==='function'&&origIsAoE(mv)){(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti];if(foe[t.pos].no===34&&foe[t.pos].hp>effs[ti]){const refl=Math.max(0,((foe[t.pos].lv||0)+1)*(foe[t.pos].traitPower!==undefined?foe[t.pos].traitPower:1)-(m.shield?(m.shieldPower!==undefined?m.shieldPower:1):0));score-=refl+(m.hp<=refl?3:0)}})}return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
 function execMove(side,apos,move,chosenPos){return onlineAction(()=>execMoveInner(side,apos,move,chosenPos))}
 function execMoveInner(side,apos,move,chosenPos){
  const atkField=side==='you'?you:cpu,defField=side==='you'?cpu:you,m=atkField[apos];
@@ -1700,7 +1700,7 @@ function simDummyField(){return[simPlaceUnit(simEnemyNo[0],simEnemyLv[0],false),
 function simRawMovePower(apos,m,pos){if(m.onlyPos!==undefined&&pos!==m.onlyPos)return null;switch(m.range){case '1つ飛び':return pos===(apos===0?1:0)?m.power:null;case '2つ飛び':case '2つ＆桂馬飛び':return apos===1&&pos===1?m.power:null;case 'まっすぐ':case '貫通':case '一直線':case 'どこでも':return m.power;case '減るまっすぐ':case '単体・後衛-1':return m.power-(pos===1?1:0);case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':return m.power-(pos===1?1:0)-(apos===1?1:0);default:return apos===0&&pos===0?m.power:null}}
 function simRawPower(apos,m,pos){return simRawMovePower(apos,m,pos)}
 function simCell(apos,m,field,pos){if(!field[pos])return'不在';const raw=simRawMovePower(apos,m,pos);if(raw===null||raw<=0)return(m.onlyPos!==undefined&&pos!==m.onlyPos)?'対象外':'届かない';const t=moveTargets(apos,m,field).find(x=>x.pos===pos);if(!t){const barion=field[0]&&field[0].no===36;return(barion&&pos===1&&typeof origIsAoE==='function'&&origIsAoE(m))?'対象外':'軽減で0'}return t.power<raw?t.power+'（'+raw+'→'+t.power+'軽減）':String(t.power)}
-function simReflect(apos,m,field){if(!(typeof origIsAoE==='function'&&origIsAoE(m)))return 0;let n=0;moveTargets(apos,m,field).filter(x=>m.onlyPos===undefined||x.pos===m.onlyPos).forEach(x=>{const u=field[x.pos];if(u&&u.no===34&&u.hp>x.power)n+=((u.lv||0)+1)*(u.traitPower!==undefined?u.traitPower:1)});return n}
+function simReflect(apos,m,field){if(!(typeof origIsAoE==='function'&&origIsAoE(m)))return 0;let n=0;moveTargets(apos,m,field).filter(x=>m.onlyPos===undefined||x.pos===m.onlyPos).forEach(x=>{const u=field[x.pos];if(u&&u.no===34&&u.hp>x.power){const r=((u.lv||0)+1)*(u.traitPower!==undefined?u.traitPower:1);n=isSelectRange(m.range)?Math.max(n,r):n+r}});return n} // 単体選択技は選んだ1体からだけ反響するので合算せず最大値。全体攻撃は合算
 function simDummyResult(m){const field=simYourField();const ts=moveTargets(simDummyPos,m,field).filter(x=>m.onlyPos===undefined||x.pos===m.onlyPos);const cells=[0,1].map(pos=>({pos:pos,text:simCell(simDummyPos,m,field,pos)}));return{field:field,ts:ts,cells:cells,reflect:simReflect(simDummyPos,m,field)}}
 function simDamage(apos,m,pos){const t=moveTargets(apos,m,simDummyField()).find(x=>x.pos===pos);return t?t.power:null}
 function simCard(){return cardForRule(simNo,simRule)||cardForRule(cardDefs[0].no,simRule)}
@@ -1748,7 +1748,7 @@ const moves=c.levels[simLv].moves;
 movesBox.innerHTML=moves.map((m,mi)=>{
 const df=simCell(simPos,m,simDummyField(),0),db=simCell(simPos,m,simDummyField(),1);
 const refl=simReflect(simPos,m,simDummyField());
-return `<button class="secondary" data-simmove="${mi}" style="text-align:left">▶ ${dmn(m.name)} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}<br><span class="small">${ROW[simPos]}から → 敵前衛 ${df} ／ 敵後衛 ${db}${refl?' ／ 反響で自分に'+refl:''}</span></button>`;
+return `<button class="secondary" data-simmove="${mi}" style="text-align:left">▶ ${dmn(m.name)} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}<br><span class="small">${ROW[simPos]}から → 敵前衛 ${df} ／ 敵後衛 ${db}${refl?' ／ 反響で自分に'+(isSelectRange(m.range)?'最大':'')+refl:''}</span></button>`;
 }).join('');
 const cell=(apos,m,pos)=>{const txt=simCell(apos,m,simDummyField(),pos);return `<td style="padding:6px 4px;text-align:center;${apos===simPos?'background:#3a2f10;':''}">${/^\d/.test(txt)?'<b style="font-size:15px;color:#ffd54d">'+txt+'</b>':'<span class="small">'+txt+'</span>'}</td>`};
 tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛から／後衛から</th></tr>'
