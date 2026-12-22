@@ -72,7 +72,7 @@ document.getElementById('simYourField').innerHTML=[0,1].map(pos=>`<div class="ro
 const movesBox=document.getElementById('simMoves');const tableBox=document.getElementById('simTable');
 if(c.type==='magic'){
 const dmg=(c.no===26||c.no===32)?(c.effectPower!==undefined?c.effectPower:(c.no===26?1:3)):null;
-const _ep=c.effectPower!==undefined?c.effectPower:1;const eff=c.no===24?'味方1体をHP+'+_ep+'回復':c.no===25?'味方1体に盾（受けるダメージ-'+_ep+'）':c.no===30?'味方全員に盾（受けるダメージ-'+_ep+'）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':c.no===35?'味方全員が全体攻撃で受けるダメージ-'+_ep+'（次の自分のターン開始まで）':c.no===39?'盾騎士バルド専用。バルドの攻+2・HP+2（永続）。バルドが入っていないデッキには入れられない':'';
+const _ep=c.effectPower!==undefined?c.effectPower:1;const eff=c.no===24?'味方1体をHP+'+_ep+'回復':c.no===25?'味方1体に盾（受けるダメージ-'+_ep+'）':c.no===30?'味方全員に盾（受けるダメージ-'+_ep+'）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':c.no===35?'味方全員が全体攻撃で受けるダメージ-'+_ep+'（次の自分のターン開始まで）':c.no===39?'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない':'';
 movesBox.innerHTML=`<button class="secondary" data-simmagic="1">▶ ${dn(c)} ◆${c.cost}</button>`;
 tableBox.innerHTML=`<p class="small" style="margin:8px 0 0">${dmg!==null?'敵1体（前衛・後衛どちらでも選択可）に <b style="font-size:18px;color:#ffd54d">'+dmg+'</b> ダメージ':eff}</p>`;
 }else{

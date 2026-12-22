@@ -98,7 +98,7 @@ function execAiMagic(side,opt){
  else if(c.no===25){t.shield=true;t.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:opt.targetPos,label:'盾！',color:'#7ee7ef'});log(dn(t)+'に鋼の守り！（次の'+aiActor(side)+'ターン開始まで）')}
  else if(c.no===30){field.forEach((m,p)=>{if(m){m.shield=true;m.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'盾！',color:'#7ee7ef'})}});log(aiActor(side)+'の味方全員に双盾の守り！')}
  else if(c.no===35){field.forEach((m,p)=>{if(m){m.sankai=true;m.sankaiPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'散開！',color:'#8de0a5'})}});log(aiActor(side)+'の散開の合図！味方全員、全体攻撃ダメージ-'+(c.effectPower!==undefined?c.effectPower:1)+'（次の'+aiActor(side)+'ターン開始まで）')}
- else if(c.no===39){if(t.no!==1)return false;t.oathAtk=(t.oathAtk||0)+2;t.oathHp=(t.oathHp||0)+2;t.atk+=2;t.hp+=2;t.maxHp+=2;currentFx.hits.push({side:side,pos:opt.targetPos,label:'誓い！攻+2 HP+2',color:'#ffd54d'});log(dn(t)+'は攻+2・HP+2（永続）！')}
+ else if(c.no===39){if(t.no!==1)return false;castOath(side,field);field.forEach((m,p)=>{if(m&&m.no===1)currentFx.hits.push({side:side,pos:p,label:'誓い！攻+2 HP+2',color:'#ffd54d'})});log('味方のバルドは攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）！')}
  else if(c.no===26||c.no===32){let dmg=c.effectPower!==undefined?c.effectPower:(c.no===26?1:3);log(ROW[opt.targetPos]+'の'+dn(t)+'に'+dn(c)+'！'+dmg+'ダメージ！');damage(foeSide,opt.targetPos,dmg)}
  else if(c.no===27){let before=t.atk;if(!t.powerDown){t.atk=Math.max(0,t.atk-1);t.powerDown=true}currentFx.hits.push({side:foeSide,pos:opt.targetPos,label:'攻'+(t.atk-before),color:'#b388ff'});log(dn(t)+'のパワーが1下がった！（1ターン）')}
  else if(c.no===28){setLevel(t,t.lv+(Math.random()<.5?-1:1));currentFx.hits.push({side:side,pos:opt.targetPos,label:'Lv'+(t.lv+1),color:'#ffd36a'});log(dn(t)+'はLv'+(t.lv+1)+'になった！')}
@@ -126,7 +126,7 @@ function specMagicPhase(side,gen,phase,next){
 function specName(side){return side==='you'?'AI1':'AI2'}
 function startSpectate(rule){cleanupOnline();bgmSetBattle(true);hideCpuSpeech();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
  you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck(ruleMode);cpuDeck=deck(ruleMode);
- youStone=1;cpuStone=1;youMax=1;cpuMax=1;youKills=0;cpuKills=0;
+ youStone=1;cpuStone=1;youMax=1;cpuMax=1;oathStacks={you:0,cpu:0};youKills=0;cpuKills=0;
  selected=null;pendingMove=null;pendingMagic=null;ended=false;usedMagic=false;resultRecorded=false;specFirstTurn={you:true,cpu:true};specTurns=0;
  for(let i=0;i<3;i++){draw('you');draw('cpu')}
  let ys=superFor([...youDeck,...hand],ruleMode);hand.push(...magicSet(ys?3:4,ruleMode,[...youDeck,...hand]));if(ys)hand.push(ys);
@@ -163,7 +163,7 @@ function specSummon(side,gen,tries){
  if(alive(field).length<2&&tries<3&&cands.length){
   let pick=aiSummonPick(cands,field);
   let c=myHand.splice(pick.idx,1)[0];
-  let pos=pick.pos;field[pos]=clone(c);log(specName(side)+'が'+dn(c)+'を'+ROW[pos]+'に召喚！');render();
+  let pos=pick.pos;field[pos]=clone(c,side);log(specName(side)+'が'+dn(c)+'を'+ROW[pos]+'に召喚！');render();
   setTimeout(()=>specSummon(side,gen,tries+1),800);return}
  specMagicPhase(side,gen,'pre',()=>specAttack(side,gen,[0,1,0,1,0,1]))}
 function specAttack(side,gen,queue){
@@ -196,7 +196,7 @@ function cpuTurn(){
   // CPU summons affordable monsters
   aiSwapRows(cpu,'CPUの');
   aiReposition(cpu,cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&true),'CPUの');
-  let tries=0;while(alive(cpu).length<2&&tries++<3){let cands=cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&true&&[0,1].some(p=>!cpu[p]&&canPlace(x.c,p)));if(!cands.length)break;let pick=aiSummonPick(cands,cpu);let c=cpuHand.splice(pick.idx,1)[0];let pos=pick.pos;cpu[pos]=clone(c);log(`CPUが${dn(c)}を${ROW[pos]}に召喚！`);}
+  let tries=0;while(alive(cpu).length<2&&tries++<3){let cands=cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&true&&[0,1].some(p=>!cpu[p]&&canPlace(x.c,p)));if(!cands.length)break;let pick=aiSummonPick(cands,cpu);let c=cpuHand.splice(pick.idx,1)[0];let pos=pick.pos;cpu[pos]=clone(c,'cpu');log(`CPUが${dn(c)}を${ROW[pos]}に召喚！`);}
   let cpuMagicUsed=tryAiMagic('cpu','pre');
   // CPU attacks weakest available target
   for(let rep=0;rep<3;rep++)cpu.forEach((m,apos)=>{if(ended||!m||m.attacked)return;let scored=[];m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you,((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));if(!ts.length)return;let ch=aiMoveChoice(m,mv,ts,you);if(ch)scored.push(ch)});scored.sort((a,b)=>b.score-a.score);let best=null;if(scored.length){if(cpuLevel==='weak'){if(Math.random()<0.3){best=null;m.attacked=true}else best=scored[Math.floor(Math.random()*scored.length)]}else if(cpuLevel==='normal'){best=(scored.length>1&&Math.random()<0.25)?scored[1]:scored[0]}else best=scored[0]}if(best)execMove('cpu',apos,best.mv,best.chosen)});
