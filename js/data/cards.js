@@ -31,16 +31,16 @@ function origIsAoE(move){return !!move&&['まっすぐ','貫通','一直線','�
 // 全体攻撃に対する特性・散開の合図の軽減を対象リストへ反映する（fieldは受ける側）
 function origAdjustTargets(move,field,ts){
  if(!ORIGINAL_CARDS_ENABLED||!origIsAoE(move)||!field)return ts;
- const rinne=field.some(m=>m&&m.no===33);
+ const rinneUnit=field.find(m=>m&&m.no===33);const rinne=!!rinneUnit;const rinnePower=rinneUnit?(rinneUnit.traitPower!==undefined?rinneUnit.traitPower:1):0;
  const barionFront=!!(field[0]&&field[0].no===36);
  const seresBack=!!(field[1]&&field[1].no===38);
  return ts.filter(t=>!(barionFront&&t.pos===1)).map(t=>{
   let p=t.power;
-  if(rinne)p-=1;
-  if(seresBack&&t.pos===0)p-=1;
+  if(rinne)p-=rinnePower;
+  if(seresBack&&t.pos===0)p-=(field[1].traitPower!==undefined?field[1].traitPower:1);
   const target=field[t.pos];
-  if(target&&target.no===37)p-=1;
-  if(target&&target.sankai)p-=1;
+  if(target&&target.no===37)p-=(target.traitPower!==undefined?target.traitPower:1);
+  if(target&&target.sankai)p-=(target.sankaiPower!==undefined?target.sankaiPower:1);
   return {pos:t.pos,power:Math.max(0,p)};
  });
 }
@@ -51,10 +51,82 @@ function origAfterMove(side,apos,move,targets,atkField,defField,m){
   const echo=defField[t.pos];
   if(!echo||echo.no!==34||echo.hp<=0)continue;
   if(atkField[apos]!==m||m.hp<=0)break;
-  log('特性【反響】！'+dn(echo)+'の反響で'+dn(m)+'に1ダメージ！');
-  damage(side,t.pos===undefined?apos:apos,1);
+   const echoPower=echo.traitPower!==undefined?echo.traitPower:1;
+   log('特性【反響】！'+dn(echo)+'の反響で'+dn(m)+'に'+echoPower+'ダメージ！');
+   damage(side,t.pos===undefined?apos:apos,echoPower);
  }
 }
 function origTraitHtml(c){return c&&c.trait?'<p><b>特性：</b>'+c.trait+'</p>':''}
 // ===== オリジナルカード ここまで =====
+
+// ===== ルール別カード能力（切り分け）ここから =====
+// カードの能力は「オリジナル（current）」と「スピードバトル（DS本家）（new）」で別々に持てる。
+// 数値を調整するときは下の RULE_CARD_OVERRIDES だけを書き換える。空なら両ルールとも現行値。
+// 例（スピードだけシオンLv2の斬撃波を威力2・◆1、癒しの雫を◆2にする場合）:
+//   new:{9:{levels:[null,{moves:[null,{power:2,cost:1}]}]},24:{cost:2}}
+// 上書きできる項目:
+//   カード本体: cost（召喚／マジック◆）, hp, atk, rarity, cat, trait, desc,
+//               effectPower（マジックの回復量・ダメージ量など）, traitPower（特性の軽減／反響量）, actions（1ターンの行動回数）
+//   levels[i]: hp, atk, moves[j]（name, power, cost, range）。null の位置は現行値を維持する。
+//   levelCount: レベル段階数を減らす（例: 1 ならレベルアップしない）。
+// 図鑑・技シミュレート・デッキ編集・対戦（CPU／観戦／オンライン）はすべて cardForRule 経由で能力を読む。
+const RULE_CARD_OVERRIDES={
+ current:{}, // オリジナル
+ new:{}      // スピードバトル（DS本家）
+};
+function normalizeCardRule(rule){return rule==='new'?'new':'current'}
+function cardRuleName(rule){return normalizeCardRule(rule)==='new'?'スピードバトル（DS本家）':'オリジナル'}
+function cloneCardDef(c){return JSON.parse(JSON.stringify(c))}
+function applyCardOverride(c,o){
+ if(o){
+  for(const k of ['cost','atk','hp','rarity','cat','trait','desc','effectPower','traitPower','actions'])if(o[k]!==undefined)c[k]=o[k];
+  if(Array.isArray(o.levels)&&Array.isArray(c.levels)){
+   o.levels.forEach((lo,i)=>{
+    if(!lo)return;
+    if(!c.levels[i]){c.levels[i]=cloneCardDef(lo);return}
+    if(lo.hp!==undefined)c.levels[i].hp=lo.hp;
+    if(lo.atk!==undefined)c.levels[i].atk=lo.atk;
+    if(Array.isArray(lo.moves)){
+     if(!Array.isArray(c.levels[i].moves))c.levels[i].moves=[];
+     lo.moves.forEach((mo,j)=>{
+      if(!mo)return;
+      if(!c.levels[i].moves[j]){c.levels[i].moves[j]=cloneCardDef(mo);return}
+      for(const k of ['name','power','cost','range'])if(mo[k]!==undefined)c.levels[i].moves[j][k]=mo[k];
+     });
+    }
+   });
+  }
+  if(o.levelCount!==undefined&&Array.isArray(c.levels))c.levels=c.levels.slice(0,Math.max(1,o.levelCount));
+ }
+ if(Array.isArray(c.levels)&&c.levels[0]){
+  if(!o||o.hp===undefined)c.hp=c.levels[0].hp;
+  if(!o||o.atk===undefined)c.atk=c.levels[0].atk;
+ }
+ return c;
+}
+function cardForRule(cardOrNo,rule){
+ const base=typeof cardOrNo==='number'?cardDefs.find(c=>c.no===cardOrNo):(cardOrNo&&cardDefs.find(c=>c.no===cardOrNo.no))||cardOrNo;
+ if(!base)return null;
+ const r=normalizeCardRule(rule);
+ const c=applyCardOverride(cloneCardDef(base),(RULE_CARD_OVERRIDES[r]||{})[base.no]);
+ if(c.effectPower===undefined)c.effectPower={24:2,25:1,26:1,27:1,30:1,32:3,35:1}[c.no];
+ if(c.traitPower===undefined&&[33,34,37,38].includes(c.no))c.traitPower=1;
+ if(c.actions===undefined)c.actions=c.no===11?2:c.no===12?3:1;
+ c.rule=r;
+ return c;
+}
+function cardsForRule(rule){return cardDefs.map(c=>cardForRule(c,rule))}
+function cardByNameForRule(name,rule){const base=cardDefs.find(c=>c.name===name);return base?cardForRule(base,rule):null}
+function battleRule(){return typeof ruleMode!=='undefined'?normalizeCardRule(ruleMode):'current'}
+function compForRule(comp,rule){
+ if(!comp)return comp;
+ return{front:comp.front.map(c=>cardForRule(c,rule)),back:comp.back.map(c=>cardForRule(c,rule)),magic:comp.magic.map(c=>cardForRule(c,rule))};
+}
+function cardRuleDiffers(no){
+ const a=cardForRule(no,'current'),b=cardForRule(no,'new');
+ if(!a||!b)return false;
+ delete a.rule;delete b.rule;
+ return JSON.stringify(a)!==JSON.stringify(b);
+}
+// ===== ルール別カード能力 ここまで =====
 
