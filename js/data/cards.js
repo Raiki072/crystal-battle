@@ -19,7 +19,7 @@ const ORIGINAL_CARDS_ENABLED=true;
 if(ORIGINAL_CARDS_ENABLED){
 cardDefs.push(
 {id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技の威力-1（前衛・後衛両方、2体いれば-2）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,trait:'【反響】全体攻撃を受けて生き残ったら、攻撃した敵に1ダメージ（レベルアップしない）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛（レベルアップしない）'},
+{id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,trait:'【反響】全体攻撃を受けて生き残ったら、攻撃した敵に自分のレベルと同じダメージ（Lv1で1、Lv2で2）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]},{hp:6,atk:3,moves:[{name:'ストライク',power:3,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig3',no:35,name:'散開の合図',emoji:'🚩',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,trait:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1',desc:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1'},
 {id:'orig4',no:36,name:'結界獣バリオン',emoji:'🦁',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,trait:'【防壁】前衛にいる間、味方後衛は全体攻撃の対象にならない',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null},{name:'守護突き',power:2,cost:1,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null},{name:'守護突き',power:3,cost:1,range:null}]}],desc:'前衛'},
 {id:'orig5',no:37,name:'霧隠れフクロウ・ノクタ',emoji:'🦉',type:'monster',cat:'後衛',rarity:4,cost:1,atk:2,hp:2,original:true,trait:'【霧隠れ】全体攻撃で受けるダメージ-1',levels:[{hp:2,atk:2,moves:[{name:'霧羽根',power:2,cost:0,range:'1つ飛び'}]},{hp:4,atk:3,moves:[{name:'霧羽根',power:3,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
@@ -45,14 +45,14 @@ function origAdjustTargets(move,field,ts){
   return {pos:t.pos,power:Math.max(0,p)};
  });
 }
-// エコーロックの反響: 全体攻撃を受けて生き残っていたら攻撃側へ1ダメージ（盾で軽減される）
+// エコーロックの反響: 全体攻撃を受けて生き残っていたら攻撃側へ自分のレベルと同じダメージ（Lv1で1、Lv2で2。盾で軽減される）
 function origAfterMove(side,apos,move,targets,atkField,defField,m){
  if(!ORIGINAL_CARDS_ENABLED||!origIsAoE(move))return;
  for(const t of targets){
   const echo=defField[t.pos];
   if(!echo||echo.no!==34||echo.hp<=0)continue;
   if(atkField[apos]!==m||m.hp<=0)break;
-   const echoPower=echo.traitPower!==undefined?echo.traitPower:1;
+   const echoPower=((echo.lv||0)+1)*(echo.traitPower!==undefined?echo.traitPower:1);
    log('特性【反響】！'+dn(echo)+'の反響で'+dn(m)+'に'+echoPower+'ダメージ！');
    damage(side,t.pos===undefined?apos:apos,echoPower);
  }
