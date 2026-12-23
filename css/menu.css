@@ -19,3 +19,6 @@ body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
 .recordLine{font-size:13px;color:#ffe08b;text-align:center;margin:6px 0}
 @media(max-width:380px){.overlay{padding:10px}.modal{padding:14px}}
 .rulesBody{text-align:left;font-size:13px;line-height:1.75;color:#d3e0ef}.rulesBody h2{color:var(--gold);font-size:16px;margin:16px 0 4px}.rulesBody h3{color:var(--cyan);font-size:14px;margin:12px 0 2px}.rulesBody p{margin:4px 0;text-align:left}.rulesBody ul{margin:4px 0;padding-left:20px}.rulesBody b{color:#ffe08b}
+
+/* デッキ確認・編集を閉じる×（スクロールしても右上に残る） */
+.modalCloseBtn{position:sticky;top:0;float:right;z-index:5;width:44px;height:44px;padding:0;margin:-6px -6px 0 8px;border-radius:50%;font-size:26px;line-height:1}

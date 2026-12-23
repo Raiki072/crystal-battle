@@ -133,6 +133,8 @@ function finishDeckEdit(){if(deckEditFromMenu){cacheDeckDraft();$('deckEditOverl
  sanitizeDeckComp();
  if(ownedOnlyMode()&&ownedDeckBad(deckComp)){deckEditNote=blockNote;renderDeckEdit(true);return}
  cacheDeckDraft();$('deckEditOverlay').classList.add('hidden');try{bgmSetDeck(false)}catch(e){}const cb=deckEditCb,comp=deckComp;deckEditCb=null;if(cb)cb(comp)}
+function closeDeckEdit(){cacheDeckDraft();deckEditCb=null;$('deckEditOverlay').classList.add('hidden');try{bgmSetDeck(false);bgmSetBattle(false)}catch(e){}if(typeof onlineMode!=='undefined'&&onlineMode)cleanupOnline();resetFx();battleGen++;ended=true;try{updateSurrenderBtn()}catch(e){}$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()}
+{const cb=$('deckEditCloseBtn');if(cb)cb.onclick=closeDeckEdit}
 $('deckEditYes').onclick=()=>renderDeckEdit(true);{const rb=$('deckRandomBtn');if(rb)rb.onclick=()=>randomizeDeckComp()}
 $('deckEditNo').onclick=finishDeckEdit;
 $('deckEditDone').onclick=finishDeckEdit;
