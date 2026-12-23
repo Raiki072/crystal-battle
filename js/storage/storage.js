@@ -13,3 +13,14 @@ function loadCoins(){try{let v=localStorage.getItem('cb-coins');if(v===null)retu
 function saveCoins(n){const ok=lsSet('cb-coins',String(Math.max(0,Math.floor(n))));renderMenuInfo();return ok}
 function loadCollection(){try{let raw=localStorage.getItem('cb-collection');if(raw===null)return{};let c=JSON.parse(raw);if(c&&typeof c==='object'&&!Array.isArray(c)){let out={};for(let k in c){let no=+k,v=Math.floor(c[k]);if(no>=1&&no<=Math.max(38,cardDefs.length)&&v>0)out[no]=v}return out}lsBackup('cb-collection')}catch(e){lsBackup('cb-collection')}return{}}
 function recordResult(win){if(resultRecorded)return;resultRecorded=true;if(typeof cpuLearnResult==='function')cpuLearnResult(win);let r=loadRecord();if(win)r.win++;else r.lose++;r.history.unshift({win:!!win,rule:ruleMode,online:!!onlineMode,at:Date.now()});r.history=r.history.slice(0,30);const _rok=lsSet('cb-record',JSON.stringify(r));const _cok=saveCoins(loadCoins()+(win?100:30));let rr=$('resultRecord');if(rr)rr.textContent=(_rok&&_cok)?`戦績 ${r.win}勝 ${r.lose}敗 ／ 🪙+${win?100:30}コイン`:'戦績・コインの保存に失敗しました（ブラウザの保存容量やプライベートモードを確認してね）';renderMenuInfo()}
+
+// ===== プレイヤー名 =====
+const PLAYER_NAME_MAX=12,PLAYER_NAME_DEFAULT='プレイヤー';
+function sanitizePlayerName(v){if(typeof v!=='string')return '';let t=v.replace(/[<>&"'`\\]/g,'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim();return [...t].slice(0,PLAYER_NAME_MAX).join('').trim()}
+let playerName=PLAYER_NAME_DEFAULT,oppPlayerName='';
+try{playerName=sanitizePlayerName(localStorage.getItem('cb-player-name')||'')||PLAYER_NAME_DEFAULT}catch(e){}
+function myName(){return sanitizePlayerName(playerName)||PLAYER_NAME_DEFAULT}
+function opponentName(){return sanitizePlayerName(oppPlayerName)||'相手'}
+function applyPlayerName(){let yn=$('youName');if(yn)yn.textContent=(typeof spectateMode!=='undefined'&&spectateMode)?'AI1':myName();if(typeof spectateMode==='undefined'||!spectateMode){let yf=$('youFieldTitle');if(yf)yf.textContent=myName()+'のフィールド';let ht=$('handTitle');if(ht)ht.textContent=myName()+'の手札'}let inp=$('playerNameInput');if(inp&&document.activeElement!==inp)inp.value=playerName===PLAYER_NAME_DEFAULT?'':playerName}
+function setPlayerName(v){let clean=sanitizePlayerName(v);let ok=lsSet('cb-player-name',clean);if(ok){playerName=clean||PLAYER_NAME_DEFAULT;applyPlayerName();if(typeof renderMenuInfo==='function')renderMenuInfo()}return ok}
+function setOppPlayerName(v){let clean=sanitizePlayerName(v);if(!clean)return;oppPlayerName=clean;if(typeof onlineMode!=='undefined'&&onlineMode){let on=$('oppName');if(on)on.textContent=opponentName();let of=$('oppFieldTitle');if(of)of.textContent=opponentName()+'のフィールド'}}

@@ -24,13 +24,13 @@
   <div class="panel status">
     <div><b id="oppName">CPU</b><div class="small" id="cpuLife">ダイヤ上限 1 / 6</div></div>
     <div class="stones">◆ <span id="cpuStone">3</span></div>
-    <div style="text-align:right"><b>YOU</b><div class="small" id="youLife">ダイヤ上限 1 / 6</div></div>
+    <div style="text-align:right"><b id="youName">プレイヤー</b><div class="small" id="youLife">ダイヤ上限 1 / 6</div></div>
     <div class="stones">◆ <span id="youStone">3</span></div>
   </div>
   <section class="panel" id="fieldPanel">
     <div id="cpuSpeech" class="hidden"></div><p class="section-title" id="oppFieldTitle">CPU FIELD</p><div class="lanes" id="cpuField"></div>
     <div style="height:6px"></div>
-    <p class="section-title" id="youFieldTitle">YOUR FIELD</p><div id="emptyFieldMsg" class="emptyFieldMsg hidden">⚠️ モンスターが設定されていません、セットしてください</div><div class="lanes" id="youField"></div>
+    <p class="section-title" id="youFieldTitle">プレイヤーのフィールド</p><div id="emptyFieldMsg" class="emptyFieldMsg hidden">⚠️ モンスターが設定されていません、セットしてください</div><div class="lanes" id="youField"></div>
   </section>
   <section class="panel" id="actionBar">
     <div id="specBar" class="actions hidden" style="margin-top:0"><button id="specStopBtn">⏹ 観戦を止める</button><button class="secondary" id="specRestartBtn">🔄 最初から</button></div>
@@ -43,7 +43,7 @@
     </div>
   </section>
   <section class="panel">
-    <div class="status"><p class="section-title" id="handTitle">YOUR HAND</p><span class="small" id="turnLabel">あなたのターン</span></div>
+    <div class="status"><p class="section-title" id="handTitle">プレイヤーの手札</p><span class="small" id="turnLabel">プレイヤーのターン</span></div>
     <div class="hand" id="hand"></div>
     <div class="actions">
       <button class="secondary" id="bgmBtn">🔊 BGM</button>
@@ -56,7 +56,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.64</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.65</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -64,6 +64,11 @@
   <h1 class="menuTitle">クリスタルバトル</h1>
   <p class="menuSub">モンスターを召喚して戦い、相手モンスターを5体倒そう！<br>敵を倒したモンスターは、倒した敵のレベル分だけ◆1ずつでレベルアップできる。</p>
   <div class="recordLine" id="recordLine"></div>
+  <div class="menuSec">
+    <h2>👤 プレイヤー名</h2>
+    <div class="playerNameRow"><input id="playerNameInput" maxlength="12" placeholder="プレイヤー" autocomplete="off"><button id="playerNameSaveBtn" type="button">保存</button></div>
+    <p class="small" id="playerNameMsg" style="margin:8px 0 0">最大12文字。バトル画面と、オンライン対戦では相手の画面にも表示されるよ。空欄なら「プレイヤー」になる。</p>
+  </div>
   <button class="secondary" id="menuRulesBtnTop" style="width:100%;margin:8px 0 2px">📜 ルール説明を見る（オリジナル／スピードバトル）</button>
   <div class="menuSec">
     <h2>🤖 CPU対戦</h2>
@@ -132,7 +137,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.64</p>
+  <p class="small">v1.4.65</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <button class="secondary modalCloseBtn" id="deckEditCloseBtn" type="button" aria-label="閉じてメニューへ戻る" title="閉じてメニューへ戻る">×</button>
@@ -165,6 +170,7 @@
     <p>カードの能力はオリジナルとスピードバトルで別々に設定できる。図鑑・技シミュレート・デッキ編集では、表示するルールを切り替えてそのルールの能力を確認できる（例：歌姫ルルの魅惑の閃光はオリジナルでは◆0、スピードバトルでは◆1）。</p>
     <h2>🃏 対戦の流れ</h2>
     <ul>
+      <li>プレイヤー名はメニュー上部で設定できる（最大12文字、端末内に保存）。バトル画面に表示され、オンライン対戦では相手の画面にも表示される。空欄のときは「プレイヤー」と表示される。</li>
       <li>デッキはモンスター10枚＋マジック4枚。開始前の画面で入れ替えできる（同じモンスターは2枚まで）。編集中デッキはルール毎に自動でキャッシュされ、対戦開始時にそのまま出てくる（🎲ランダムで作り直しもできる）。メニューで作って名前を付けて保存したデッキは、この画面でそのルール用の中から選んで使える。</li>
       <li>手札はモンスター3枚＋マジック4枚で開始。毎ターン開始時にモンスターを1枚引く。手札上限はマジック込みで7枚。</li>
       <li>フィールドは前衛1枠・後衛1枠。どのモンスターも前衛・後衛どちらにも置ける。</li>
