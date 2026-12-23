@@ -10,6 +10,7 @@ function loadSavedDecksByRule(){try{let raw=localStorage.getItem('cb-saved-decks
 function loadSavedDecks(rule){return loadSavedDecksByRule()[rule==='new'?'new':'current']}
 function storeSavedDecks(a,rule){const all=loadSavedDecksByRule();all[rule==='new'?'new':'current']=a.slice(0,20);try{localStorage.setItem('cb-saved-decks-by-rule',JSON.stringify(all));const back=JSON.parse(localStorage.getItem('cb-saved-decks-by-rule'));return JSON.stringify(back)===JSON.stringify(all)}catch(e){return false}}
 function compToSaved(name){return{name:name,front:deckComp.front.map(c=>c.no),back:deckComp.back.map(c=>c.no),magic:deckComp.magic.map(c=>c.no),ts:Date.now()}}
+function savedDeckHasOriginal(d){return !!d&&[...(d.front||[]),...(d.back||[]),...(d.magic||[])].some(no=>{const c=cardDefs.find(x=>x.no===no);return c&&c.original})}
 function savedToComp(d,rule){const r=normalizeCardRule(rule||(typeof deckEditRule!=='undefined'?deckEditRule:battleRule()));const byNo=no=>cardForRule(no,r);const front=d.front.map(byNo),back=d.back.map(byNo),magic=d.magic.map(byNo);
  if(front.length!==5||back.length!==5||magic.length!==4)return null;
  if([...front,...back].some(c=>!c||c.type!=='monster'||c.cat==='スーパー'))return null;

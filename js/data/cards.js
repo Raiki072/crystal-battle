@@ -77,6 +77,8 @@ const RULE_CARD_OVERRIDES={
  new:{}      // スピードバトル（DS本家）
 };
 function normalizeCardRule(rule){return rule==='new'?'new':'current'}
+// オリジナルカード（No.033〜040）はオリジナルモードのみ。スピードバトルではプール・デッキ・図鑑・シミュレートのどこにも出ない。
+function cardAvailableForRule(cardOrNo,rule){const base=typeof cardOrNo==='number'?cardDefs.find(c=>c.no===cardOrNo):(cardOrNo&&cardDefs.find(c=>c.no===cardOrNo.no))||cardOrNo;return !!base&&!(normalizeCardRule(rule)==='new'&&base.original)}
 function cardRuleName(rule){return normalizeCardRule(rule)==='new'?'スピードバトル（DS本家）':'オリジナル'}
 function cloneCardDef(c){return JSON.parse(JSON.stringify(c))}
 function applyCardOverride(c,o){
@@ -110,6 +112,7 @@ function cardForRule(cardOrNo,rule){
  const base=typeof cardOrNo==='number'?cardDefs.find(c=>c.no===cardOrNo):(cardOrNo&&cardDefs.find(c=>c.no===cardOrNo.no))||cardOrNo;
  if(!base)return null;
  const r=normalizeCardRule(rule);
+ if(r==='new'&&base.original)return null; // オリジナルカードはスピードバトルに存在しない
  const c=applyCardOverride(cloneCardDef(base),(RULE_CARD_OVERRIDES[r]||{})[base.no]);
  if(c.effectPower===undefined)c.effectPower={24:2,25:1,26:1,27:1,30:1,32:3,35:1}[c.no];
  if(c.traitPower===undefined&&[33,34,37,38].includes(c.no))c.traitPower=1;
@@ -117,7 +120,7 @@ function cardForRule(cardOrNo,rule){
  c.rule=r;
  return c;
 }
-function cardsForRule(rule){return cardDefs.map(c=>cardForRule(c,rule))}
+function cardsForRule(rule){return cardDefs.filter(c=>cardAvailableForRule(c,rule)).map(c=>cardForRule(c,rule))}
 function cardByNameForRule(name,rule){const base=cardDefs.find(c=>c.name===name);return base?cardForRule(base,rule):null}
 function battleRule(){return typeof ruleMode!=='undefined'?normalizeCardRule(ruleMode):'current'}
 function compForRule(comp,rule){
@@ -126,7 +129,7 @@ function compForRule(comp,rule){
 }
 function cardRuleDiffers(no){
  const a=cardForRule(no,'current'),b=cardForRule(no,'new');
- if(!a||!b)return false;
+ if(!a||!b)return false; // 片方のルールに無いカード（オリジナルカード）は能力差ではなく有無の差
  delete a.rule;delete b.rule;
  return JSON.stringify(a)!==JSON.stringify(b);
 }
