@@ -126,7 +126,7 @@ const k=fxKind(m,c);
 const hits=ts.map(t=>({el:document.getElementById('simTgt'+t.pos),amount:t.power})).filter(x=>x.el);
 if((m.name==='自爆'||m.name==='大爆発'))hits.push({el:atk,amount:m.power});
 const whiff=!hits.length;if(whiff){const _cells=[0,1].map(p=>simCell(simPos,m,simDummyField(),p));hits.push({el:atk,label:_cells.includes('軽減で0')?'軽減で0':(_cells.includes('対象外')?'対象外':'届かない'),color:'#9aa3c7'})}
-pushFx({kind:whiff?'pop':k.kind,icon:whiff?'💨':k.icon,color:k.color,local:true,fromEl:atk,selfBoom:(m.name==='自爆'||m.name==='大爆発'),hits});playFx();
+pushFx({kind:whiff?'pop':k.kind,icon:whiff?'💨':k.icon,color:k.color,local:true,moveName:m.name,fromEl:atk,selfBoom:(m.name==='自爆'||m.name==='大爆発'),hits});playFx();
 });
 movesBox.querySelectorAll('[data-simmagic]').forEach(b=>b.onclick=()=>{
 const atk=document.getElementById('simAtk');if(!atk)return;

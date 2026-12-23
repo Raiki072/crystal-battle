@@ -79,6 +79,28 @@ setTimeout(()=>fromMon.classList.remove('fxLunge'),500);resumeSummonFx(fromMon,_
 }
 impact();finish(650);return;
 }
+if(ev.kind==='proj'&&ev.moveName==='ボーンショット'&&fromC){
+/* 骨投げ専用モーション: 溜め→骨が回転しながら放物線→着弾 */
+const _t0=hits[0];const _ts0=_t0&&!_t0.el?fxSlotEl(_t0.side,_t0.pos):null;
+const _tc0=_t0?fxCenter(_t0.el||(_ts0?_ts0.querySelector('.monster'):null)||_ts0):null;
+if(fromMon&&_tc0){
+const _dir=_tc0.x>=fromC.x?1:-1,_se=cancelSummonFx(fromMon);
+fromMon.classList.add('fxLunge');
+fromMon.style.transform='translate('+(-14*_dir)+'px,5px) rotate('+(-9*_dir)+'deg) scale(.94,1.05)';
+setTimeout(()=>{fromMon.style.transform='translate('+(16*_dir)+'px,-12px) rotate('+(11*_dir)+'deg) scale(1.06,.96)'},190);
+setTimeout(()=>{fromMon.style.transform=''},340);
+setTimeout(()=>fromMon.classList.remove('fxLunge'),560);resumeSummonFx(fromMon,_se,380);
+}
+hits.forEach(h=>{const tSlot=h.el?null:fxSlotEl(h.side,h.pos);const tC=fxCenter(h.el||(tSlot?tSlot.querySelector('.monster'):null)||tSlot);if(!tC)return;
+let d=document.createElement('div');d.className='fx fxBone';d.textContent='🦴';d.style.left=fromC.x+'px';d.style.top=(fromC.y-18)+'px';layer.appendChild(d);
+const dx=tC.x-fromC.x,dy=(tC.y-6)-(fromC.y-18),arc=Math.max(56,Math.min(120,Math.hypot(dx,dy)*.38));
+const frames=[];for(let i=0;i<=10;i++){const t=i/10;frames.push({transform:'translate(-50%,-50%) translate('+(dx*t)+'px,'+(dy*t-Math.sin(Math.PI*t)*arc)+'px) rotate('+(720*t)+'deg) scale('+(.8+.35*Math.sin(Math.PI*t))+')',offset:t})}
+if(d.animate)d.animate(frames,{duration:470,delay:180,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});
+else{requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=tC.x+'px';d.style.top=tC.y+'px'}))}
+for(let i=1;i<=4;i++){const t=i/5;let sp=document.createElement('div');sp.className='fx fxBoneTrail';sp.textContent='✨';sp.style.left=(fromC.x+dx*t)+'px';sp.style.top=(fromC.y-18+dy*t-Math.sin(Math.PI*t)*arc)+'px';sp.style.animationDelay=(180+470*t)+'ms';layer.appendChild(sp);setTimeout(()=>sp.remove(),1250)}
+setTimeout(()=>d.remove(),720)});
+setTimeout(impact,650);finish(1000);return;
+}
 if(ev.kind==='proj'&&fromC){
 hits.forEach(h=>{const tSlot=h.el?null:fxSlotEl(h.side,h.pos);const tC=fxCenter(h.el||(tSlot?tSlot.querySelector('.monster'):null)||tSlot);if(!tC)return;
 let d=document.createElement('div');d.className='fx fxProj';d.textContent=ev.icon||'🔥';d.style.left=fromC.x+'px';d.style.top=fromC.y+'px';layer.appendChild(d);

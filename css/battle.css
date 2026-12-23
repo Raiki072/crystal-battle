@@ -94,3 +94,20 @@ footer{text-align:center;color:#8195ad;font-size:10px;padding:10px 0 18px}
 #simFieldPanel .monster.enemy.summon3d::after{left:calc(50% + 86px)}
 #simFieldPanel .monster.targetable .name{outline:2px solid #ff6e6e;box-shadow:0 0 12px rgba(255,90,90,.85)}
 @media(max-width:330px){#simFieldPanel .monster{grid-template-columns:58px 160px;column-gap:8px}#simFieldPanel .monster.enemy{grid-template-columns:160px 58px}#simFieldPanel .monster .cardArt{width:58px;height:58px}#simFieldPanel .monster .emoji span{width:58px!important;height:58px!important;font-size:44px!important;line-height:58px!important}}
+
+/* v1.4.63 2.5Dビルボード本家寄せステージ（body.stage25d のときだけ。OFFで旧表示） */
+body.stage25d #fieldPanel,body.stage25d #simFieldPanel{position:relative;overflow:hidden;border-color:#7f9cc4;background:linear-gradient(180deg,#2e4da0 0%,#2e4da0 30%,#3d5f9e 34%,#465a76 34.5%,#465a76 100%);box-shadow:0 10px 28px #07101eaa,inset 0 0 0 1px #ffffff22}
+body.stage25d #fieldPanel::before,body.stage25d #simFieldPanel::before{content:'';position:absolute;left:-12%;right:-12%;top:34%;bottom:-6%;pointer-events:none;background-image:radial-gradient(circle at 50% 50%,transparent 0 9px,rgba(255,255,255,.10) 10px 11px,transparent 12px),conic-gradient(from 45deg,#5b6f8c 25%,#465a76 0 50%,#5b6f8c 0 75%,#465a76 0);background-size:112px 56px,112px 56px;background-position:center;background-repeat:repeat;transform:perspective(420px) rotateX(24deg);transform-origin:50% 0;opacity:.95}
+body.stage25d #fieldPanel::after,body.stage25d #simFieldPanel::after{content:'';position:absolute;left:0;right:0;top:34%;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,#cfe2ffcc,transparent)}
+body.stage25d #fieldPanel>* ,body.stage25d #simFieldPanel>*{position:relative;z-index:1}
+body.stage25d #fieldPanel .section-title,body.stage25d #simFieldPanel .section-title{color:#dbe9ff;text-shadow:0 1px 3px #10224d}
+body.stage25d #fieldPanel .rowlabel,body.stage25d #simFieldPanel .rowlabel{color:#eaf2ff;text-shadow:0 1px 3px #10224d;font-weight:800}
+body.stage25d #fieldPanel .slot,body.stage25d #simFieldPanel .slot{background:transparent;border:1px dashed rgba(220,235,255,.35);height:86px;min-height:86px;max-height:86px}
+body.stage25d #fieldPanel .monster,body.stage25d #simFieldPanel .monster{height:84px;background:transparent;border:0}
+body.stage25d #fieldPanel .monster .cardArt,body.stage25d #simFieldPanel .monster .cardArt{width:74px;height:74px;filter:drop-shadow(0 3px 2px rgba(10,20,40,.35))}
+body.stage25d #fieldPanel .row-back .monster .cardArt,body.stage25d #simFieldPanel .row-back .monster .cardArt{width:64px;height:64px}
+body.stage25d #fieldPanel .monster .emoji::after,body.stage25d #simFieldPanel .monster .emoji::after{width:88%;height:15px;bottom:-6px;background:radial-gradient(ellipse at center,rgba(10,20,40,.55) 0%,rgba(10,20,40,.34) 55%,rgba(10,20,40,0) 75%)}
+body.stage25d #fieldPanel .monster .name,body.stage25d #simFieldPanel .monster .name{background:rgba(16,28,64,.85);color:#ffe9a8;padding:2px 10px}
+body.stage25d #fieldPanel .monster .stats,body.stage25d #simFieldPanel .monster .stats{background:rgba(16,28,64,.78);color:#fff;padding:2px 10px}
+body.stage25d #fieldPanel .empty,body.stage25d #simFieldPanel .empty{background:rgba(16,28,64,.55);color:#dbe9ff;padding:3px 12px;border-radius:99px}
+@media(max-width:330px){body.stage25d #fieldPanel .monster .cardArt,body.stage25d #simFieldPanel .monster .cardArt{width:66px;height:66px}body.stage25d #fieldPanel .row-back .monster .cardArt,body.stage25d #simFieldPanel .row-back .monster .cardArt{width:58px;height:58px}}

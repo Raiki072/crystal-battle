@@ -33,3 +33,9 @@
 @keyframes rareGlow{from{filter:brightness(1)}to{filter:brightness(1.18)}}
 @keyframes superGlow{from{filter:brightness(1) saturate(1.2);transform:scale(1)}to{filter:brightness(1.25) saturate(1.6);transform:scale(1.05)}}
 .packRareLabel{color:#b3005e;font-size:13px}
+
+/* v1.4.63 骨投げ専用モーション */
+.fxBone{font-size:42px;z-index:5;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.fxBoneTrail{font-size:16px;opacity:0;animation:fxBoneTrail .45s ease-out forwards}
+@keyframes fxBoneTrail{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}35%{opacity:.95}100%{opacity:0;transform:translate(-50%,-90%) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.fxBoneTrail{animation:none!important}}

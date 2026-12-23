@@ -49,13 +49,14 @@
       <button class="secondary" id="bgmBtn">🔊 BGM</button>
       <button class="secondary" id="bgmTrackBtn">🎵 疾走バトル</button>
       <button class="secondary" id="seBtn">🔊 SE</button>
+      <button class="secondary" id="stageBtn">🎭 2.5D表示 ON</button>
     </div>
     <p class="small" style="margin:10px 0 0">デッキはランダムで前衛5枚＋後衛5枚が選ばれ、開始前に編集できる（編集時はモンスター10枚の前衛・後衛内訳自由、同じキャラ2枚まで）。メニューの「🃏 デッキ編集」で作って保存したデッキは、開始前の画面でそのルール用の中から選んで使える。手札はモンスター3枚＋マジック4枚枠で、進化元と紐づくスーパーが入る場合はマジック3枚＋スーパー1枚。スーパーは直接召喚できず、進化元で敵を倒したターンだけ進化できる（Lv2からは◆1、Lv1でもLv2以上の敵を倒せば◆2で一気）（敵モンスターは全部倒れる。王血覚醒ぽよまるは代わりに相手全員を特性なしぽよまる化）。前衛・後衛の分類はありますが、どのモンスターも前衛・後衛どちらにも置けます。通常攻撃・近接技は前衛から敵前衛にだけ届きます（敵前衛がいないとき後衛には届きません）。空きがあれば前衛・後衛へ移動でき（移動したモンスターはそのターン攻撃不可）、両方埋まっていれば前衛と後衛の入れ替えもできます（入れ替えた2匹ともそのターン行動不可。どちらかが行動済みの場合は入れ替え・移動できません）。マジックは対象が複数いれば、光っているモンスターをタップして対象を選べます（キャンセルも可能）。荒牛バイソンロードの「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がります。デッキ編集では「所持カードだけ」に切り替えると、パックで集めたカードだけで編集できます。対戦中は「🏳️ 投了」ボタンで投了でき、敗北として戦績に記録されます（オンラインでは相手の勝利になります）。</p>
   </section>
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.62</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.63</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -130,7 +131,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.62</p>
+  <p class="small">v1.4.63</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <button class="secondary modalCloseBtn" id="deckEditCloseBtn" type="button" aria-label="閉じてメニューへ戻る" title="閉じてメニューへ戻る">×</button>
@@ -231,6 +232,7 @@
 <script src="js/collection/pack.js"></script>
 <script src="js/collection/dex.js"></script>
 <script src="js/effects/animation.js"></script>
+<script src="js/effects/stage25d.js"></script>
 <script src="js/effects/particles.js"></script>
 <script src="js/effects/sound.js"></script>
 <script src="js/ai/cpu.js"></script>
