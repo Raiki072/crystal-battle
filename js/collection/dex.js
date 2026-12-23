@@ -3,7 +3,7 @@ let dexFilter='全部';let dexSelected=1;let dexRule='current';
 function dexRender(){
  const _dt=document.getElementById('dexTitle');if(_dt)_dt.textContent='カード図鑑（全'+cardDefs.length+'枚）';
  const cats=['全部','前衛','後衛','スーパー','マジック'];
- document.getElementById('dexFilters').innerHTML='<span class="small" style="align-self:center">能力表示：</span>'+['current','new'].map(r=>`<button class="secondary" data-dexrule="${r}" aria-pressed="${dexRule===r}" style="${dexRule===r?'outline:2px solid #ffd54d':''}">${r==='new'?'スピードバトル':'オリジナル'}</button>`).join('')+cats.map(c=>`<button class="secondary" data-dexf="${c}" style="${dexFilter===c?'outline:2px solid #ffd54d':''}">${c}</button>`).join('');
+ document.getElementById('dexFilters').innerHTML='<div style="flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="small" style="grid-column:1/-1;font-weight:700">能力表示（ルール分け）</div>'+['current','new'].map(r=>`<button class="secondary" data-dexrule="${r}" aria-pressed="${dexRule===r}" style="padding:11px 6px;${dexRule===r?'background:linear-gradient(#ffd94d,#f5b301);color:#3a2a00;outline:2px solid #ffd54d':'background:#223a63;color:#cfe0f5;box-shadow:0 3px 0 #17283d'}">${r==='new'?'スピードバトル（DS本家）':'オリジナル'}</button>`).join('')+'</div>'+cats.map(c=>`<button class="secondary" data-dexf="${c}" style="${dexFilter===c?'outline:2px solid #ffd54d':''}">${c}</button>`).join('');
  document.querySelectorAll('[data-dexrule]').forEach(b=>b.onclick=()=>{dexRule=b.dataset.dexrule;dexRender();dexShow(dexSelected)});
  const q=document.getElementById('dexSearch').value.trim();
  const list=cardsForRule(dexRule).filter(c=>(dexFilter==='全部'||c.cat===dexFilter)&&(!q||dn(c).includes(q)||c.name.includes(q)||(c.motif&&c.motif.includes(q))));
