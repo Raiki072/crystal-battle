@@ -26,7 +26,7 @@ function execMoveInner(side,apos,move,chosenPos){
  let targets=moveTargets(apos,move,defField,((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));
  if(isSelectRange(move.range))targets=chosenPos!==undefined?targets.filter(t=>t.pos===chosenPos):targets.slice(0,1);
  if(!targets.length){log(dmn(move.name)+'は'+moveZeroLabel(apos,move,defField,((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0))+'！');return false}
- if(side==='you'){if(youStone<move.cost){log('ストーンが足りない！');return false}youStone-=move.cost}
+ if(side==='you'){if(youStone<move.cost){log('ダイヤが足りない！');return false}youStone-=move.cost}
  else{if(cpuStone<move.cost)return false;cpuStone-=move.cost}
  m.attacked=true;
  if(side==='you'&&typeof cpuLearnObserve==='function')cpuLearnObserve('attack',{no:m.no,cost:move.cost,aoe:(typeof origIsAoE==='function'?origIsAoE(move):['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(move.range)),targets:targets.map(x=>x.pos)});
