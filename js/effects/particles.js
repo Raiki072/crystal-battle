@@ -1,0 +1,2 @@
+// ダメージ・紙吹雪などの演出
+function confettiFx(){const colors=['#ffd36a','#7ee7ef','#ff8fb3','#8de0a5','#c6b9ef'];for(let i=0;i<50;i++){let d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=colors[i%colors.length];d.style.animationDuration=(1.4+Math.random()*1.4)+'s';d.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}}

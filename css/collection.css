@@ -1,0 +1,35 @@
+/* 図鑑・パック・デッキ編集 */
+.packCard{display:inline-block;width:17%;margin:1%;vertical-align:top;background:linear-gradient(155deg,#e6d7ad,#9e875e);color:#252a32;border-radius:12px;padding:6px 2px;font-size:11px;font-weight:800;word-break:break-all}
+.packCard img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ownedRow{display:flex;justify-content:space-between;font-size:13px;padding:4px 2px;border-bottom:1px solid #2c425e}
+/* v1.1.5 フィールド縦幅をコンパクトに */
+.packCard img{max-width:100%;height:auto;aspect-ratio:1}
+#dexStage .monster{min-width:0}
+#dexStage .cardArt{max-width:100%;height:auto;aspect-ratio:1}
+
+/* v1.3.0 CPUキャラクター・パックレア演出・所持のみモード */
+.ownedOnlyRow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:8px 0;text-align:left}
+.ownedOnlyRow input{width:20px;height:20px}
+.deckRuleTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.deckRuleTabs button{background:#223a63;color:#cfe0f5;border:2px solid #33507e;box-shadow:0 3px 0 #17283d;padding:11px 6px}.deckRuleTabs button.on{background:linear-gradient(#ffd94d,#f5b301);color:#3a2a00;border-color:#ffd94d;box-shadow:0 3px 0 #9b6824}.savedDeckBox{border:2px solid var(--line,#334);border-radius:12px;padding:8px;margin:8px 0;text-align:left}
+.savedDeckRow{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.savedDeckRow .sdName{flex:1;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.savedDeckRow button{padding:6px 10px;font-size:13px}
+#savedDeckName{flex:1;min-width:0;padding:8px;border-radius:8px;font-size:14px}
+
+.deckChips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.deckChips .ownedOnlyRow{margin:0;background:#16283f;border:2px solid #33507e;border-radius:999px;padding:7px 12px}
+.deckChips #deckBgmBtn{border-radius:999px;padding:7px 12px;font-size:13px}
+.deckSec{border:2px solid var(--line,#334);border-radius:12px;padding:8px;margin:10px 0;text-align:left}
+.deckSecTitle{margin:0 0 6px;font-size:13px;font-weight:800}
+.savedDeckBox{border:none;padding:0;margin:0}
+.savedDeckRow{display:block;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #2a4568}
+.savedDeckRow .sdName{display:block;font-weight:800;font-size:15px;margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdBtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sdNameRow{display:flex;align-items:center;gap:6px;margin:0 0 6px}.sdNameRow .sdName{flex:1;margin:0;min-width:0}.sdRenameBtn{flex:none;padding:4px 8px;font-size:12px}
+.sdBtns button{padding:8px 2px;font-size:13px;min-width:0}
+.savedDeckSaveRow{display:flex;align-items:center;gap:6px;margin-top:4px}
+.savedDeckSaveRow button{padding:8px 10px;font-size:13px;white-space:nowrap}
+.deckEditActions{position:sticky;bottom:-14px;background:#20334d;padding:10px 0 4px;margin-top:14px;z-index:2}
+#deckEditNoteBar{grid-column:1/-1;margin:0;padding:9px 10px;border:2px solid #ffd36a;border-radius:10px;background:#4a3510;color:#ffe9a8;font-weight:800;font-size:13px;line-height:1.5;text-align:left}
+#deckEditOwnedOffBtn{grid-column:1/-1}
+

@@ -1,0 +1,2 @@
+// ダメージ計算
+function damage(side,ti,amount){let f=side==='cpu'?cpu:you,m=f[ti];if(!m)return;if(m.shield){const _sp=m.shieldPower!==undefined?m.shieldPower:1;amount=Math.max(0,amount-_sp);log('盾がダメージを'+_sp+'減らした！')}m.hp-=amount;if(currentFx)currentFx.hits.push({side:side,pos:ti,amount:amount,died:m.hp<=0});if(m.hp<=0){f[ti]=null;if(side==='cpu'){youKills++;cpuMax=Math.min(6,cpuMax+1)}else{cpuKills++;youMax=Math.min(6,youMax+1)}if(!onlineMode&&!spectateMode)showCpuSpeech(side==='cpu'?'hurt':'kill');log(dn(m)+'を撃破！ 持ち主のダイヤ上限+1')}}
