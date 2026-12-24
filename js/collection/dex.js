@@ -31,10 +31,11 @@ function simYourField(){const c=simCard();const f=[null,null];const _sp=(cardFor
 function simDummyField(){return[simPlaceUnit(simEnemyNo[0],simEnemyLv[0],false),simPlaceUnit(simEnemyNo[1],simEnemyLv[1],false)]}
 function simRawMovePower(apos,m,pos){if(m.onlyPos!==undefined&&pos!==m.onlyPos)return null;switch(m.range){case '1つ飛び':return pos===(apos===0?1:0)?m.power:null;case '2つ飛び':case '2つ＆桂馬飛び':return apos===1&&pos===1?m.power:null;case 'まっすぐ':case '貫通':case '一直線':case 'どこでも':return m.power;case '減るまっすぐ':case '単体・後衛-1':return m.power-(pos===1?1:0);case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':return m.power-(pos===1?1:0)-(apos===1?1:0);default:return apos===0&&pos===0?m.power:null}}
 function simRawPower(apos,m,pos){return simRawMovePower(apos,m,pos)}
-function simCell(apos,m,field,pos,atkField){if(!field[pos])return'不在';const raw=simRawMovePower(apos,m,pos);if(raw===null||raw<=0)return(m.onlyPos!==undefined&&pos!==m.onlyPos)?'対象外':'届かない';const _b=atkField&&typeof origDondokoBonus==='function'?origDondokoBonus(atkField,apos,m):0;const ts=moveTargets(apos,m,field,_b);const t=ts.find(x=>x.pos===pos);if(!t){const barion=field[0]&&field[0].no===36;if(pos===1&&typeof origPurunGuard==='function'&&origPurunGuard(field)&&typeof origIsSingle==='function'&&origIsSingle(m)){const f=ts.find(x=>x.pos===0);return f?'かばう→前衛'+(f.power+_b):'かばう・軽減で0'}return(barion&&pos===1&&typeof origIsAoE==='function'&&origIsAoE(m))?'対象外':'軽減で0'}const eff=t.power+_b;return eff<raw?eff+'（'+raw+'→'+eff+'軽減）':String(eff)}
+function simCell(apos,m,field,pos,atkField){if(!field[pos])return'不在';const raw=simRawMovePower(apos,m,pos);if(raw===null||raw<=0)return(m.onlyPos!==undefined&&pos!==m.onlyPos)?'対象外':'届かない';const _b=atkField&&typeof origMoveBonus==='function'?origMoveBonus(atkField[apos]||{no:0},atkField,apos,m):0;const ts=moveTargets(apos,m,field,_b);const t=ts.find(x=>x.pos===pos);if(!t){const barion=field[0]&&field[0].no===36;if(pos===1&&typeof origPurunGuard==='function'&&origPurunGuard(field)&&typeof origIsSingle==='function'&&origIsSingle(m)){const f=ts.find(x=>x.pos===0);return f?'かばう→前衛'+(f.power+_b):'かばう・軽減で0'}return(barion&&pos===1&&typeof origIsAoE==='function'&&origIsAoE(m))?'対象外':'軽減で0'}const eff=t.power+_b;return eff<raw?eff+'（'+raw+'→'+eff+'軽減）':String(eff)}
 function simReflect(apos,m,field){if(!(typeof origIsAoE==='function'&&origIsAoE(m)))return 0;let n=0;moveTargets(apos,m,field).filter(x=>m.onlyPos===undefined||x.pos===m.onlyPos).forEach(x=>{const u=field[x.pos];if(u&&u.no===34&&u.hp>x.power){const r=((u.lv||0)+1)*(u.traitPower!==undefined?u.traitPower:1);n=isSelectRange(m.range)?Math.max(n,r):n+r}});return n} // 単体選択技は選んだ1体からだけ反響するので合算せず最大値。全体攻撃は合算
 function simDummyResult(m){const field=simYourField();const ts=moveTargets(simDummyPos,m,field).filter(x=>m.onlyPos===undefined||x.pos===m.onlyPos);const cells=[0,1].map(pos=>({pos:pos,text:simCell(simDummyPos,m,field,pos)}));return{field:field,ts:ts,cells:cells,reflect:simReflect(simDummyPos,m,field)}}
-function simDamage(apos,m,pos){const _b=typeof origDondokoBonus==='function'?origDondokoBonus(simYourField(),apos,m):0;const t=moveTargets(apos,m,simDummyField(),_b).find(x=>x.pos===pos);return t?t.power+_b:null}
+function simBonus(apos,m){const f=simYourField();const u=f[apos]||{no:simCard().no};return typeof origMoveBonus==='function'?origMoveBonus(u,f,apos,m):0}
+function simDamage(apos,m,pos){const _b=simBonus(apos,m);const t=moveTargets(apos,m,simDummyField(),_b).find(x=>x.pos===pos);return t?t.power+_b:null}
 function simCard(){return cardForRule(simNo,simRule)||cardForRule(cardDefs[0].no,simRule)}
 function simRender(){
 const c=simCard();simNo=c.no;
@@ -85,11 +86,11 @@ return `<button class="secondary" data-simmove="${mi}" style="text-align:left">�
 const cell=(apos,m,pos)=>{const txt=simCell(apos,m,simDummyField(),pos,simYourField());return `<td style="padding:6px 4px;text-align:center;${apos===simPos?'background:#3a2f10;':''}">${/^\d/.test(txt)?'<b style="font-size:15px;color:#ffd54d">'+txt+'</b>':'<span class="small">'+txt+'</span>'}</td>`};
 tableBox.innerHTML='<div style="overflow-x:auto"><table style="width:100%;min-width:300px;border-collapse:collapse;margin-top:10px;font-size:13px"><tr><th style="padding:4px;text-align:left">技＼攻撃側</th><th style="padding:4px">前衛から<br>前衛／後衛</th><th style="padding:4px">後衛から<br>前衛／後衛</th><th style="padding:4px">合計<br>前衛から／後衛から</th></tr>'
 +moves.map(m=>{
-const totals=[0,1].map(apos=>{const _b=typeof origDondokoBonus==='function'?origDondokoBonus(simYourField(),apos,m):0;const ts=moveTargets(apos,m,simDummyField(),_b);if(!ts.length)return '—';if(isSelectRange(m.range))return '単体';return ts.reduce((a,t)=>a+t.power+_b,0)});
+const totals=[0,1].map(apos=>{const _b=simBonus(apos,m);const ts=moveTargets(apos,m,simDummyField(),_b);if(!ts.length)return '—';if(isSelectRange(m.range))return '単体';return ts.reduce((a,t)=>a+t.power+_b,0)});
 const note=isSelectRange(m.range)?(m.range==='どこでも'?'単体選択・全体対策対象':'単体選択'):(['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(m.range)?'全体':(m.range?'単体':'前衛→敵前衛のみ'));
 const recoil=(m.name==='自爆'||m.name==='大爆発')?'・反動'+m.power:'';
 return `<tr><td style="padding:6px 4px"><b>${dmn(m.name)}</b><div class="small">${note}${recoil}</div></td><td style="padding:6px 4px;text-align:center;${simPos===0?'outline:2px solid #ffd54d':''}">${cell(0,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(0,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center;${simPos===1?'outline:2px solid #ffd54d':''}">${cell(1,m,0).replace(/<\/?td[^>]*>/g,'')} ／ ${cell(1,m,1).replace(/<\/?td[^>]*>/g,'')}</td><td style="padding:6px 4px;text-align:center">${totals[0]} ／ ${totals[1]}</td></tr>`;
-}).join('')+'</table></div><p class="small">配置キャラの特性込みのダメージ（盾・弱体なし。ダミーHP99には特性がない）。金枠が選択中の攻撃側の位置。</p>';
+}).join('')+'</table></div><p class="small">配置キャラの特性込みのダメージ（盾・弱体なし。ダミーHP99には特性がない。ボルトンの充電・モリモリの成長は0の状態で表示）。金枠が選択中の攻撃側の位置。</p>';
 }
 const dmBox=document.getElementById('simDummyMoves');
 if(dmBox){
@@ -120,7 +121,7 @@ if(labels.length){pushFx({kind:'pop',icon:'✨',local:true,fromEl:src,hits:label
 movesBox.querySelectorAll('[data-simmove]').forEach(b=>b.onclick=()=>{
 const atk=document.getElementById('simAtk');if(!atk)return;
 const m=c.levels[simLv].moves[+b.dataset.simmove];if(!m)return;
-const _sb=typeof origDondokoBonus==='function'?origDondokoBonus(simYourField(),simPos,m):0;let ts=moveTargets(simPos,m,simDummyField(),_sb).map(x=>({...x,power:x.power+_sb}));
+const _sb=simBonus(simPos,m);let ts=moveTargets(simPos,m,simDummyField(),_sb).map(x=>({...x,power:x.power+_sb}));
 if(isSelectRange(m.range)&&ts.length>1)ts=[ts.find(t=>t.pos===0)||ts[0]];
 const k=fxKind(m,c);
 const hits=ts.map(t=>({el:document.getElementById('simTgt'+t.pos),amount:t.power})).filter(x=>x.el);

@@ -1,2 +1,2 @@
 // ターン管理
-$('endBtn').onclick=()=>{if(spectateMode||fxBusy)return;if(turn==='you'&&!ended&&!you[0]&&!you[1]&&hand.some(c=>c.type==='monster'&&c.cat!=='スーパー'&&true)){log('モンスターが設定されていません、セットしてください');return}if(turn==='you'&&!ended){pendingMove=null;you.forEach(m=>{if(m){clearLevelRights(m)}});if(onlineMode)endOnlineTurn();else cpuTurn()}};
+$('endBtn').onclick=()=>{if(spectateMode||fxBusy)return;if(typeof pendingSummonTrait!=='undefined'&&pendingSummonTrait){log('先に召喚時特性の対象を選んでね（選ばずに進めることもできるよ）');return}if(turn==='you'&&!ended&&!you[0]&&!you[1]&&hand.some(c=>c.type==='monster'&&c.cat!=='スーパー'&&true)){log('モンスターが設定されていません、セットしてください');return}if(turn==='you'&&!ended){pendingMove=null;you.forEach(m=>{if(m){clearLevelRights(m)}});if(onlineMode)endOnlineTurn();else cpuTurn()}};

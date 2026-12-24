@@ -23,7 +23,7 @@ function execMove(side,apos,move,chosenPos){return onlineAction(()=>execMoveInne
 function execMoveInner(side,apos,move,chosenPos){
  const atkField=side==='you'?you:cpu,defField=side==='you'?cpu:you,m=atkField[apos];
  if(!m||m.attacked)return false;
- const _bonus=typeof origMoveBonus==='function'?origMoveBonus(m,atkField,apos,move):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));const _dondoko=typeof origDondokoBonus==='function'?origDondokoBonus(atkField,apos,move):0;
+ const _bonus=typeof origMoveBonus==='function'?origMoveBonus(m,atkField,apos,move):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));const _dondoko=typeof origDondokoBonus==='function'?origDondokoBonus(atkField,apos,move):0;const _charge=typeof origChargeBonus==='function'?origChargeBonus(m,move):0;
  let targets=moveTargets(apos,move,defField,_bonus);
  if(isSelectRange(move.range)){if(chosenPos===1&&typeof origPurunGuard==='function'&&origPurunGuard(defField))chosenPos=0;targets=chosenPos!==undefined?targets.filter(t=>t.pos===chosenPos):targets.slice(0,1)}
  if(!targets.length){log(dmn(move.name)+'は'+moveZeroLabel(apos,move,defField,_bonus)+'！');return false}
@@ -32,13 +32,14 @@ function execMoveInner(side,apos,move,chosenPos){
  m.attacked=true;
  if(side==='you'&&typeof cpuLearnObserve==='function')cpuLearnObserve('attack',{no:m.no,cost:move.cost,aoe:(typeof origIsAoE==='function'?origIsAoE(move):['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(move.range)),targets:targets.map(x=>x.pos)});
  const fxk=fxKind(move,m);currentFx={kind:fxk.kind,icon:fxk.icon,color:fxk.color,fromSide:side,fromPos:apos,moveName:move.name,selfBoom:(move.name==='自爆'||move.name==='大爆発'),hits:[]};log((spectateMode?(side==='you'?'AI1の':'AI2の'):(side==='cpu'?'CPUの':''))+dn(m)+'の'+dmn(move.name)+'！');
- const hadPowerUp=!!m.powerUp;const _aoeNote=aoeNote(apos,move,defField,_bonus,isSelectRange(move.range)&&targets.length?targets[0].pos:undefined);if(_aoeNote)log('全体攻撃対策で軽減！'+_aoeNote);targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power+_bonus);if(t.redirected)log('特性【かばう】！'+dn(target)+'が後衛をかばった！');if(t.purunReduced)log('特性【かばう】！'+dn(target)+'は物理ダメージ-1！');log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+(hadPowerUp?'（パワーアップ中+1）':'')+(_dondoko?'（太鼓の応援+1）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m)grantLevelCredits(m,target.lv)}});
+ const hadPowerUp=!!m.powerUp;const _aoeNote=aoeNote(apos,move,defField,_bonus,isSelectRange(move.range)&&targets.length?targets[0].pos:undefined);if(_aoeNote)log('全体攻撃対策で軽減！'+_aoeNote);targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power+_bonus);if(t.redirected)log('特性【かばう】！'+dn(target)+'が後衛をかばった！');if(t.purunReduced)log('特性【かばう】！'+dn(target)+'は物理ダメージ-1！');log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+(hadPowerUp?'（パワーアップ中+1）':'')+(_dondoko?'（太鼓の応援+1）':'')+(_charge?'（充電+'+_charge+'）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m)grantLevelCredits(m,target.lv)}});
  if(typeof origAfterMove==='function')origAfterMove(side,apos,move,targets,atkField,defField,m); // ORIGINAL_HOOK
+ if(_charge>0&&atkField[apos]===m){m.charge=0;log('特性【蓄電】！'+dn(m)+'は充電を放出して0に戻った！')}
  if(hadPowerUp)m.powerUp=false;
  if(move.name==='自爆'||move.name==='大爆発'){let selfPw=Math.max(0,move.power-(m.powerDown?1:0)+(hadPowerUp?1:0)+(m.oathAtk||0));m.hp-=selfPw;if(currentFx)currentFx.hits.push({side:side,pos:apos,amount:selfPw,died:m.hp<=0});log(dn(m)+'は爆発の反動で自分も'+selfPw+'ダメージ！');if(m.hp<=0){atkField[apos]=null;clearLevelRights(m);log(dn(m)+'は爆発して倒れた！')}}
  let cpuWipeFx=null;
  let _ec=m.lv>=1?1:2;let _mlc=(side==='cpu'&&typeof masterLevelChoice!=='undefined')?masterLevelChoice:null;if((side==='cpu'||spectateMode)&&_mlc!=='none'&&typeof _mlc!=='number'&&atkField[apos]===m&&m.canSuper&&(m.levelCredits||0)>=_ec&&(side==='you'?youStone:cpuStone)>=_ec){let atkHand=side==='you'?hand:cpuHand;let hi=atkHand.findIndex(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name);if(hi>=0&&(_mlc==='evolve'||typeof aiShouldEvolve!=='function'||aiShouldEvolve(side,m,atkHand[hi],_ec))){if(side==='you')youStone-=_ec;else cpuStone-=_ec;let sup=clone(atkHand[hi],side);atkHand.splice(hi,1);sup.invested=(m.invested||0)+_ec;sup.cost=m.cost;sup.attacked=true;sup.actionsUsed=(m.actionsUsed||0)+1;if(m.sealed)sup.sealed=true;atkField[apos]=sup;log((spectateMode?(side==='you'?'AI1の':'AI2の'):'CPUの')+dn(m)+'は'+dn(sup)+'に進化した！');cpuWipeFx=evolveFieldEffect(side,apos,sup)}}
- if((side==='cpu'||spectateMode)&&_mlc!=='none'&&atkField[apos]===m&&m.canLevel&&(side==='you'?youStone:cpuStone)>=1&&m.lv<m.levels.length-1){let steps=Math.min(m.levelCredits||0,m.levels.length-1-m.lv,side==='you'?youStone:cpuStone,typeof _mlc==='number'?_mlc:99);if(steps>0){if(side==='you')youStone-=steps;else cpuStone-=steps;m.invested=(m.invested||0)+steps;m.lv+=steps;m.maxHp=m.levels[m.lv].hp+(m.oathHp||0);m.hp=m.maxHp;m.atk=Math.max(0,m.levels[m.lv].atk+(m.oathAtk||0)-(m.powerDown?1:0));m.levelCredits=(m.levelCredits||0)-steps;syncLevelRights(m);log((spectateMode?(side==='you'?'AI1の':'AI2の'):'CPUの')+dn(m)+'は'+(steps>1?steps+'段階上がって':'')+'Lv'+(m.lv+1)+'にレベルアップ！')}}
+ if((side==='cpu'||spectateMode)&&_mlc!=='none'&&atkField[apos]===m&&m.canLevel&&(side==='you'?youStone:cpuStone)>=1&&m.lv<m.levels.length-1){let steps=Math.min(m.levelCredits||0,m.levels.length-1-m.lv,side==='you'?youStone:cpuStone,typeof _mlc==='number'?_mlc:99);if(steps>0){if(side==='you')youStone-=steps;else cpuStone-=steps;m.invested=(m.invested||0)+steps;m.lv+=steps;m.maxHp=m.levels[m.lv].hp+(m.oathHp||0)+(m.growth||0);m.hp=m.maxHp;m.atk=Math.max(0,m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0)-(m.powerDown?1:0));m.levelCredits=(m.levelCredits||0)-steps;syncLevelRights(m);log((spectateMode?(side==='you'?'AI1の':'AI2の'):'CPUの')+dn(m)+'は'+(steps>1?steps+'段階上がって':'')+'Lv'+(m.lv+1)+'にレベルアップ！')}}
  let maxAct=m.actions||1;m.actionsUsed=(m.actionsUsed||0)+1;if(atkField[apos]===m&&m.actionsUsed<maxAct){m.attacked=false;log(dn(m)+'はまだ行動できる！（'+(m.actionsUsed+1)+'回目）')}
  if(currentFx){if(currentFx.hits.length||currentFx.selfBoom)pushFx(currentFx);currentFx=null}if(cpuWipeFx)pushFx(cpuWipeFx);if(fxQueue.length)fxBusy=true;pendingMove=null;checkWin();render();playFx();return true;
 }
@@ -48,7 +49,7 @@ function magicTargetList(c){
  if(c.no===39)return list('you',you).filter(t=>you[t.pos].no===1);
  if([24,25,28].includes(c.no))return list('you',you);
  if([26,27,29,32].includes(c.no))return list('cpu',cpu).filter(t=>!(typeof origPurunGuard==='function'&&origPurunGuard(cpu)&&t.pos===1));
- if(c.no===31)return [...(you[0]&&you[1]?list('you',you):[]),...(cpu[0]&&cpu[1]?list('cpu',cpu):[])];
+ if(c.no===31)return [...(you[0]&&you[1]&&!(typeof origFieldBound==='function'&&origFieldBound(you))?list('you',you):[]),...(cpu[0]&&cpu[1]&&!(typeof origFieldBound==='function'&&origFieldBound(cpu))?list('cpu',cpu):[])];
  if([45,46,47,48,49,50,51].includes(c.no)&&typeof origMagicTargets==='function')return origMagicTargets(c.no,you,cpu,hand,youDeck,typeof lastMagicNo!=='undefined'?lastMagicNo.cpu:0).map(t=>({side:t.side==='me'?'you':t.side==='foe'?'cpu':null,pos:t.pos}));
  return [];
 }
@@ -56,6 +57,8 @@ function magic(i){return onlineAction(()=>{
  if(pendingMagic){pendingMagic=null;log('マジックの対象選択をキャンセルした。');render();return}
  if(turn!=='you'||ended||fxBusy)return;
  let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<c.cost)return;
+ if(c.bananaSealed){log('「'+dn(c)+'」はバナナに封じられてる！次の自分のターンまで使えないよ');return}
+ if(typeof pendingSummonTrait!=='undefined'&&pendingSummonTrait){log('先に召喚時特性の対象を選んでね');return}
  const targets=magicTargetList(c);
  if([30,35,45,46,50,51].includes(c.no)){if(typeof origMagicTargets==='function'&&!origMagicTargets(c.no,you,cpu,hand,youDeck,0).length){log(c.no===46?'星屑の補給は使えない！（手札のモンスターが4枚か、山札にモンスターがない）':c.no===50?'命の天秤は使えない！（味方が2体いないか、HPがすでに均等）':c.no===51?'手札リシャッフルは使えない！（手札にモンスターがないか、山札が空）':'対象がいない！');return}if(!alive(you).length&&(c.no===30||c.no===35||c.no===45)){log('対象がいない！');return}magicInner(i,null);return}
  if(!targets.length){log(c.no===31?'位置転換できる側がいない！（前衛と後衛が両方いる側が必要）':c.no===39?'「聖盾の誓い」は盾騎士バルドにしか使えない！（場にバルドがいない）':c.no===49?'逆転の鏡は使えない！（相手がまだマジックを使っていないか、最後が逆転の鏡か、コピー先の対象がいない）':c.no===47?'帰還の羽は使えない！（戻せる味方モンスターがいない）':c.no===48?'封印の札は使えない！（特性のある敵がいない）':'対象がいない！');return}
@@ -64,7 +67,7 @@ function magic(i){return onlineAction(()=>{
  log(dn(c)+'の対象をタップしてね'+(c.no===31?'（入れ替える側のモンスター）':''));
  render();
 })}
-function magicInner(i,target){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<c.cost)return;
+function magicInner(i,target){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<c.cost||c.bananaSealed)return;
 pendingMagic=null;
 const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',fromPos:you[0]?0:1,moveName:c.name,hits:[]};
  let tPos=target&&target.side==='cpu'?target.pos:(cpu[0]?0:1);if(typeof origMagicRedirectPos==='function'&&origMagicRedirectPos(cpu,tPos)!==tPos){tPos=0;log('特性【かばう】！'+dn(cpu[0])+'が後衛をかばった！')}const t=cpu[tPos],mPos=target&&target.side==='you'?target.pos:(you[0]?0:1),me=you[mPos];
@@ -86,5 +89,5 @@ const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',f
  else if(effNo===27){if(!t){log('対象がいない！');currentFx=null;return}let beforeAtk=t.atk;if(!t.powerDown){t.atk=Math.max(0,t.atk-1);t.powerDown=true}currentFx.hits.push({side:'cpu',pos:tPos,label:'攻'+(t.atk-beforeAtk),color:'#b388ff'});log(ROW[tPos]+'の'+dn(t)+(beforeAtk===t.atk?'はすでに弱体化している！':'のパワーが1下がった！（1ターン）'))}
  else if(effNo===28){if(!me){log('対象がいない！');currentFx=null;return}setLevel(me,me.lv+(Math.random()<.5?-1:1));currentFx.hits.push({side:'you',pos:mPos,label:'Lv'+(me.lv+1),color:'#ffd36a'});log(ROW[mPos]+'の'+dn(me)+'はLv'+(me.lv+1)+'になった！')}
  else if(effNo===29){if(!t){log('対象がいない！');currentFx=null;return}let beforeLv=t.lv;setLevel(t,t.lv-1);currentFx.hits.push({side:'cpu',pos:tPos,label:'Lv'+(t.lv+1),color:'#b388ff'});log(ROW[tPos]+'の'+dn(t)+(t.lv===beforeLv?'はこれ以上レベルが下がらない！':'はLv'+(t.lv+1)+'に下がった！'))}
- else if(effNo===31){let f=target?(target.side==='cpu'?cpu:you):(alive(cpu).length===2?cpu:you);if(!(f[0]&&f[1])){log('位置転換できる側がいない！');currentFx=null;return}let tmp=f[0];f[0]=f[1];f[1]=tmp;[0,1].forEach(p=>{if(f[p])currentFx.hits.push({side:f===cpu?'cpu':'you',pos:p,label:'位置転換',color:'#7ee7ef'})});log('位置転換！'+(f===cpu?(onlineMode?'相手側':'CPU側'):'自分側')+'の前衛と後衛が入れ替わった！')}
+ else if(effNo===31){let f=target?(target.side==='cpu'?cpu:you):(alive(cpu).length===2?cpu:you);if(!(f[0]&&f[1])||(typeof origFieldBound==='function'&&origFieldBound(f))){log('位置転換できる側がいない！（影踏み中は入れ替えできない）');currentFx=null;return}let tmp=f[0];f[0]=f[1];f[1]=tmp;[0,1].forEach(p=>{if(f[p])currentFx.hits.push({side:f===cpu?'cpu':'you',pos:p,label:'位置転換',color:'#7ee7ef'})});log('位置転換！'+(f===cpu?(onlineMode?'相手側':'CPU側'):'自分側')+'の前衛と後衛が入れ替わった！')}
  if(typeof lastMagicNo!=='undefined')lastMagicNo.you=c.no; if(typeof cpuLearnObserve==='function')cpuLearnObserve('magic',{no:c.no});youStone-=c.cost;{let _mi=hand.indexOf(c);if(_mi>=0)hand.splice(_mi,1)}selected=null;usedMagic=true;if(currentFx){if(currentFx.hits.length)pushFx(currentFx);currentFx=null}if(fxQueue.length)fxBusy=true;checkWin();render();playFx()}
