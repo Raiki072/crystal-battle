@@ -26,3 +26,87 @@ function restoreDeckDraft(rule){const d=loadDeckDrafts()[rule==='new'?'new':'cur
 function randomizeDeckComp(){deckComp=genDeckComp(deckEditRule);deckCompFromDraft=false;deckEditSel=null;if(ownedOnlyMode())sanitizeDeckComp();deckEditNote=cacheDeckDraft()?' ランダムなデッキにしました（編集中デッキとしてキャッシュ済み）。':' ランダムなデッキにしました。ただしキャッシュ保存に失敗したので、閉じると残らないかもしれません。';if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote+=' ただし「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始・保存できません。差し替えるか「所持カードだけ」をオフにしてね。';renderDeckEdit(deckEditEditing)}
 function ownedDeckBad(comp){const col=loadCollection(),cnt={},bases=new Set([...comp.front,...comp.back].map(c=>BASE2SUPER[c.name]).filter(Boolean));let sup=0,bad=false;[...comp.front,...comp.back].forEach(c=>{cnt[c.no]=(cnt[c.no]||0)+1;if(cnt[c.no]>Math.min(2,col[c.no]||0))bad=true});if(new Set(comp.magic.map(c=>c.no)).size!==comp.magic.length)bad=true;comp.magic.forEach(c=>{if(c.cat==='スーパー'){sup++;if(!bases.has(c.name)||!(col[c.no]>0))bad=true}else if(!(col[c.no]>0))bad=true});if(sup>1)bad=true;return bad}
 function renameSavedDeck(decks,idx,input){const d=decks[idx];if(!d)return{ok:false,msg:''};if(d.locked)return{ok:false,msg:' 「'+d.name+'」はロック中なので名前を変更できません。先に🔒解除してね。'};if(input===null||input===undefined)return{ok:false,msg:''};const name=String(input).trim().slice(0,20);if(!name)return{ok:false,msg:' 名前が空欄なので変更しませんでした。'};if(name===d.name)return{ok:false,msg:' 名前は今と同じなので変更しませんでした。'};if(decks.some((x,j)=>j!==idx&&x.name===name))return{ok:false,msg:' 「'+name+'」という名前の保存デッキが既にあるよ。別の名前にしてね。'};const old=d.name;d.name=name;return{ok:true,msg:' 保存デッキ「'+old+'」の名前を「'+name+'」に変更しました。'}}
+
+// ===== デッキの書き出し／取り込み（物理ファイル） =====
+// 形式: {app:'crystal-battle',type:'saved-decks'|'deck',version:1,exportedAt,rule?,deck?/decks:{current:[],new:[]}}
+// 取り込みは既存を上書きしない。同じ名前で中身が違うものは別名で追加し、
+// 名前も中身も同じもの・壊れたもの・上限20件を超えるものは理由付きで飛ばす。
+function deckExportEntry(d,rule){
+ const names=a=>(a||[]).map(no=>{const c=cardDefs.find(x=>x.no===no);return c?c.name:('No.'+no)});
+ return{name:String(d.name||'デッキ').slice(0,20),rule:rule==='new'?'new':'current',front:(d.front||[]).slice(),back:(d.back||[]).slice(),magic:(d.magic||[]).slice(),locked:!!d.locked,cardNames:{front:names(d.front),back:names(d.back),magic:names(d.magic)}};
+}
+function deckExportBundle(all){
+ return{app:'crystal-battle',type:'saved-decks',version:1,exportedAt:new Date().toISOString(),
+  decks:{current:(all.current||[]).map(d=>deckExportEntry(d,'current')),new:(all.new||[]).map(d=>deckExportEntry(d,'new'))}};
+}
+function deckExportSingle(d,rule){
+ return{app:'crystal-battle',type:'deck',version:1,exportedAt:new Date().toISOString(),rule:rule==='new'?'new':'current',deck:deckExportEntry(d,rule)};
+}
+function deckFileStamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())}
+function deckFileNamePart(s){return String(s||'deck').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,40)||'deck'}
+function downloadDeckFile(filename,obj){
+ const text=JSON.stringify(obj,null,2);
+ const blob=new Blob([text],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+ return text.length;
+}
+function normalizeImportRule(r,fallback){
+ if(r==='new'||r==='speed'||r==='スピードバトル')return'new';
+ if(r==='current'||r==='original'||r==='オリジナル')return'current';
+ return fallback==='new'?'new':'current';
+}
+// 取り込みファイルの中身を [{rule,deck}] に正規化する。読めなければ null。
+// 自前の形式のほか、{current:[],new:[]}・デッキ配列・単体デッキも受け付ける。
+function parseDeckImport(text,fallbackRule){
+ let o;try{o=JSON.parse(text)}catch(e){return null}
+ const out=[];
+ const push=(rule,d)=>{if(d&&typeof d==='object'&&!Array.isArray(d))out.push({rule:normalizeImportRule(d.rule||rule,fallbackRule),deck:d})};
+ if(Array.isArray(o)){o.forEach(d=>push(fallbackRule,d));return out}
+ if(!o||typeof o!=='object')return null;
+ if(o.deck)push(o.rule||fallbackRule,o.deck);
+ if(o.decks&&typeof o.decks==='object'&&!Array.isArray(o.decks)){
+  ['current','new'].forEach(r=>{if(Array.isArray(o.decks[r]))o.decks[r].forEach(d=>push(r,d))});
+ }else if(Array.isArray(o.decks)){o.decks.forEach(d=>push(o.rule||fallbackRule,d))}
+ if(Array.isArray(o.current)||Array.isArray(o.new)){
+  ['current','new'].forEach(r=>{if(Array.isArray(o[r]))o[r].forEach(d=>push(r,d))});
+ }
+ if(!out.length&&Array.isArray(o.front)&&Array.isArray(o.back)&&Array.isArray(o.magic))push(o.rule||fallbackRule,o);
+ return out.length?out:null;
+}
+function deckCompKey(d){return JSON.stringify([d.front,d.back,d.magic])}
+// existingByRule を壊さず、取り込み結果 {all,added,renamed,skipped:[理由]} を返す。
+function mergeImportedDecks(existingByRule,items){
+ const all={current:(existingByRule.current||[]).map(d=>({...d,front:d.front.slice(),back:d.back.slice(),magic:d.magic.slice()})),
+            new:(existingByRule.new||[]).map(d=>({...d,front:d.front.slice(),back:d.back.slice(),magic:d.magic.slice()}))};
+ let added=0,renamed=0;const skipped=[];
+ for(const item of items){
+  const rule=item.rule==='new'?'new':'current',src=item.deck||{};
+  const rawName=typeof src.name==='string'?src.name.trim().slice(0,20):'';
+  const label=rawName||'（名前なし）';
+  const nums=a=>Array.isArray(a)&&a.every(n=>Number.isInteger(n));
+  if(!nums(src.front)||!nums(src.back)||!nums(src.magic)){skipped.push(label+'：カード番号の形式が違う');continue}
+  const entry={name:rawName||'デッキ',front:src.front.slice(),back:src.back.slice(),magic:src.magic.slice(),ts:Date.now()};
+  if(src.locked)entry.locked=true;
+  const comp=savedToComp(entry,rule);
+  if(!comp){skipped.push(label+'：'+(rule==='new'&&savedDeckHasOriginalOnly(entry)?'オリジナルカード入りでスピードバトルでは使えない':'デッキとして成立していない（枚数・重複・進化元の組み合わせ）'));continue}
+  if(deckOathBad(comp)){skipped.push(label+'：'+OATH_DECK_MSG);continue}
+  const list=all[rule];
+  if(list.some(d=>d.name===entry.name&&deckCompKey(d)===deckCompKey(entry))){skipped.push(label+'：同じ名前・同じ中身が既にある');continue}
+  if(list.length>=20){skipped.push(label+'：保存デッキ上限20件に達している');continue}
+  if(list.some(d=>d.name===entry.name)){
+   let name='';
+   for(let n=1;;n++){const suffix=n===1?'（取り込み）':'（取り込み'+n+'）';name=entry.name.slice(0,Math.max(1,20-suffix.length))+suffix;if(!list.some(d=>d.name===name))break}
+   entry.name=name;renamed++;
+  }
+  list.push(entry);added++;
+ }
+ return{all,added,renamed,skipped};
+}
+function storeSavedDecksByRule(all){
+ const clean={current:(all.current||[]).slice(0,20),new:(all.new||[]).slice(0,20)};
+ try{localStorage.setItem('cb-saved-decks-by-rule',JSON.stringify(clean));
+  return JSON.stringify(JSON.parse(localStorage.getItem('cb-saved-decks-by-rule')))===JSON.stringify(clean)}catch(e){return false}
+}
