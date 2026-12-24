@@ -17,21 +17,22 @@ function moveTargets(apos,move,field,bonus){
  return ts.filter(t=>t.power+bonus>0);
 }
 function moveZeroLabel(apos,move,field,bonus){const stripped=field.map(m=>m?{no:0,hp:m.hp}:null);const raw=moveTargets(apos,move,stripped,Math.max(bonus||0,0));if(!raw.length)return'届かない';return(bonus||0)<0?'弱体・軽減で0':'軽減で0'} // 射程内だが散開・特性・弱体で威力0のとき「届かない」と表示しない
-function aoeNote(apos,move,field,bonus,onlyPos){if(!(typeof origIsAoE==='function'&&origIsAoE(move)))return'';const raw=moveTargets(apos,move,field.map(m=>m?{no:0,hp:m.hp}:null),bonus).filter(r=>onlyPos===undefined||r.pos===onlyPos);const ts=moveTargets(apos,move,field,bonus);let diff=false;const parts=raw.map(r=>{const t=ts.find(x=>x.pos===r.pos);const eff=t?Math.max(0,t.power+(bonus||0)):0;if(eff!==Math.max(0,r.power+(bonus||0)))diff=true;return ROW[r.pos]+(t?eff:((field[0]&&field[0].no===36&&r.pos===1)?'対象外':'軽減で0'))});return diff?'（全体攻撃軽減後：'+parts.join('・')+'）':''} // リンネ等の軽減が見えるように表示する
+function aoeNote(apos,move,field,bonus,onlyPos){if(!(typeof origIsAoE==='function'&&origIsAoE(move)))return'';const raw=moveTargets(apos,move,field.map(m=>m?{no:0,hp:m.hp}:null),bonus).filter(r=>onlyPos===undefined||r.pos===onlyPos);const ts=moveTargets(apos,move,field,bonus);let diff=false;const parts=raw.map(r=>{const t=ts.find(x=>x.pos===r.pos);const eff=t?Math.max(0,t.power+(bonus||0)):0;if(eff!==Math.max(0,r.power+(bonus||0)))diff=true;return ROW[r.pos]+(t?eff:((field[0]&&field[0].no===36&&r.pos===1)?'対象外':(r.pos===1&&typeof origPurunGuard==='function'&&origPurunGuard(field))?'かばう→前衛':'軽減で0'))});return diff?'（全体攻撃軽減後：'+parts.join('・')+'）':''} // リンネ等の軽減が見えるように表示する
 function isSelectRange(r){return r==='どこでも'||r==='単体・後衛-1'||r==='単体・後衛-1／後衛から-1'}
 function execMove(side,apos,move,chosenPos){return onlineAction(()=>execMoveInner(side,apos,move,chosenPos))}
 function execMoveInner(side,apos,move,chosenPos){
  const atkField=side==='you'?you:cpu,defField=side==='you'?cpu:you,m=atkField[apos];
  if(!m||m.attacked)return false;
- let targets=moveTargets(apos,move,defField,((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));
- if(isSelectRange(move.range))targets=chosenPos!==undefined?targets.filter(t=>t.pos===chosenPos):targets.slice(0,1);
- if(!targets.length){log(dmn(move.name)+'は'+moveZeroLabel(apos,move,defField,((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0))+'！');return false}
+ const _bonus=typeof origMoveBonus==='function'?origMoveBonus(m,atkField,apos,move):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));const _dondoko=typeof origDondokoBonus==='function'?origDondokoBonus(atkField,apos,move):0;
+ let targets=moveTargets(apos,move,defField,_bonus);
+ if(isSelectRange(move.range)){if(chosenPos===1&&typeof origPurunGuard==='function'&&origPurunGuard(defField))chosenPos=0;targets=chosenPos!==undefined?targets.filter(t=>t.pos===chosenPos):targets.slice(0,1)}
+ if(!targets.length){log(dmn(move.name)+'は'+moveZeroLabel(apos,move,defField,_bonus)+'！');return false}
  if(side==='you'){if(youStone<move.cost){log('ダイヤが足りない！');return false}youStone-=move.cost}
  else{if(cpuStone<move.cost)return false;cpuStone-=move.cost}
  m.attacked=true;
  if(side==='you'&&typeof cpuLearnObserve==='function')cpuLearnObserve('attack',{no:m.no,cost:move.cost,aoe:(typeof origIsAoE==='function'?origIsAoE(move):['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(move.range)),targets:targets.map(x=>x.pos)});
  const fxk=fxKind(move,m);currentFx={kind:fxk.kind,icon:fxk.icon,color:fxk.color,fromSide:side,fromPos:apos,moveName:move.name,selfBoom:(move.name==='自爆'||move.name==='大爆発'),hits:[]};log((spectateMode?(side==='you'?'AI1の':'AI2の'):(side==='cpu'?'CPUの':''))+dn(m)+'の'+dmn(move.name)+'！');
- const hadPowerUp=!!m.powerUp;const _aoeNote=aoeNote(apos,move,defField,(hadPowerUp?1:0)+(m.oathAtk||0)-(m.powerDown?1:0),isSelectRange(move.range)&&targets.length?targets[0].pos:undefined);if(_aoeNote)log('全体攻撃対策で軽減！'+_aoeNote);targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power-(m.powerDown?1:0)+(hadPowerUp?1:0)+(m.oathAtk||0));log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+(hadPowerUp?'（パワーアップ中+1）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m)grantLevelCredits(m,target.lv)}});
+ const hadPowerUp=!!m.powerUp;const _aoeNote=aoeNote(apos,move,defField,_bonus,isSelectRange(move.range)&&targets.length?targets[0].pos:undefined);if(_aoeNote)log('全体攻撃対策で軽減！'+_aoeNote);targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power+_bonus);if(t.redirected)log('特性【かばう】！'+dn(target)+'が後衛をかばった！');if(t.purunReduced)log('特性【かばう】！'+dn(target)+'は物理ダメージ-1！');log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+(hadPowerUp?'（パワーアップ中+1）':'')+(_dondoko?'（太鼓の応援+1）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m)grantLevelCredits(m,target.lv)}});
  if(typeof origAfterMove==='function')origAfterMove(side,apos,move,targets,atkField,defField,m); // ORIGINAL_HOOK
  if(hadPowerUp)m.powerUp=false;
  if(move.name==='自爆'||move.name==='大爆発'){let selfPw=Math.max(0,move.power-(m.powerDown?1:0)+(hadPowerUp?1:0)+(m.oathAtk||0));m.hp-=selfPw;if(currentFx)currentFx.hits.push({side:side,pos:apos,amount:selfPw,died:m.hp<=0});log(dn(m)+'は爆発の反動で自分も'+selfPw+'ダメージ！');if(m.hp<=0){atkField[apos]=null;clearLevelRights(m);log(dn(m)+'は爆発して倒れた！')}}
@@ -46,7 +47,7 @@ function magicTargetList(c){
  const list=(side,field)=>field.map((m,pos)=>m?{side,pos}:null).filter(Boolean);
  if(c.no===39)return list('you',you).filter(t=>you[t.pos].no===1);
  if([24,25,28].includes(c.no))return list('you',you);
- if([26,27,29,32].includes(c.no))return list('cpu',cpu);
+ if([26,27,29,32].includes(c.no))return list('cpu',cpu).filter(t=>!(typeof origPurunGuard==='function'&&origPurunGuard(cpu)&&t.pos===1));
  if(c.no===31)return [...(you[0]&&you[1]?list('you',you):[]),...(cpu[0]&&cpu[1]?list('cpu',cpu):[])];
  return [];
 }
@@ -65,7 +66,7 @@ function magic(i){return onlineAction(()=>{
 function magicInner(i,target){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<c.cost)return;
 pendingMagic=null;
 const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',fromPos:you[0]?0:1,moveName:c.name,hits:[]};
- const tPos=target&&target.side==='cpu'?target.pos:(cpu[0]?0:1),t=cpu[tPos],mPos=target&&target.side==='you'?target.pos:(you[0]?0:1),me=you[mPos];
+ let tPos=target&&target.side==='cpu'?target.pos:(cpu[0]?0:1);if(typeof origMagicRedirectPos==='function'&&origMagicRedirectPos(cpu,tPos)!==tPos){tPos=0;log('特性【かばう】！'+dn(cpu[0])+'が後衛をかばった！')}const t=cpu[tPos],mPos=target&&target.side==='you'?target.pos:(you[0]?0:1),me=you[mPos];
  if(c.no===24){if(!me){log('回復する味方がいない！');currentFx=null;return}let beforeHp=me.hp;me.hp=Math.min(me.maxHp,me.hp+(c.effectPower!==undefined?c.effectPower:2));currentFx.hits.push({side:'you',pos:mPos,label:'+'+(me.hp-beforeHp),color:'#8de0a5'});log(ROW[mPos]+'の'+dn(me)+'を'+(me.hp-beforeHp)+'回復！')}
  else if(c.no===25){if(!me){log('対象がいない！');currentFx=null;return}me.shield=true;me.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:'you',pos:mPos,label:'盾！',color:'#7ee7ef'});log(ROW[mPos]+'の'+dn(me)+'に鋼の守り！')}
  else if(c.no===30){if(!alive(you).length){log('対象がいない！');currentFx=null;return}you.forEach((m,p)=>{if(m){m.shield=true;m.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:'you',pos:p,label:'盾！',color:'#7ee7ef'})}});log('味方全員に双盾の守り！')}
