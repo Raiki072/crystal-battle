@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="クリスタルバトル">
@@ -17,6 +18,7 @@
 <link rel="stylesheet" href="css/effects.css">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/collection.css">
+<link rel="stylesheet" href="css/android.css">
 </head>
 <body>
 <header><div class="logo">✦ CRYSTAL BATTLE</div><div class="pill" id="roundLabel">SPEED DUEL</div></header>
@@ -56,7 +58,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.79</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.80</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -137,7 +139,8 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.79</p>
+  <p class="small">📱 AndroidはChromeのメニュー「ホーム画面に追加」で全画面表示になるよ。</p>
+  <p class="small">v1.4.80</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <button class="secondary modalCloseBtn" id="deckEditCloseBtn" type="button" aria-label="閉じてメニューへ戻る" title="閉じてメニューへ戻る">×</button>

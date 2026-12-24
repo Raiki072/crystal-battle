@@ -1,0 +1,89 @@
+/* v1.4.80 Android（Chrome）最適化
+   スクショの症状: 横幅の広いAndroidでメニューが中央の細い列になり文字が小さい。
+   対策: 広い画面では幅と文字を広げ、アドレスバーで高さが変わるChrome向けにdvhを使い、
+   入力欄は16px（自動ズーム防止）、タップ領域は44px以上を確保する。 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{
+  font-family:Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:contain;
+  padding-left:max(12px,env(safe-area-inset-left));
+  padding-right:max(12px,env(safe-area-inset-right));
+  padding-bottom:max(8px,env(safe-area-inset-bottom));
+}
+button,input,select,textarea{font:inherit}
+input,select,textarea{font-size:16px!important}
+button{min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+img{-webkit-user-drag:none;user-select:none}
+.card,.packCard{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.small,.log,.rulesBody{overflow-wrap:anywhere}
+.log,.menuModal,.modal,#dex,#simOverlay{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.log::-webkit-scrollbar,.menuModal::-webkit-scrollbar,.modal::-webkit-scrollbar{width:6px}
+.log::-webkit-scrollbar-thumb,.menuModal::-webkit-scrollbar-thumb,.modal::-webkit-scrollbar-thumb{background:#4b6687;border-radius:99px}
+
+/* Chromeのアドレスバー表示/非表示で高さが変わってもモーダルがはみ出さない */
+.overlay{height:100vh;height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.modal{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto}
+.menuModal{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+#deckEditOverlay .modal{max-height:calc(100vh - 20px)!important;max-height:calc(100dvh - 20px)!important}
+#dex,#simOverlay{height:100vh;height:100dvh;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+
+/* 狭いAndroid: 余白を削って中身を広く */
+@media(max-width:400px){
+  .overlay{padding:8px}
+  .modal{padding:16px 12px}
+  .menuSec{padding:10px}
+  .panel{padding:10px}
+  body{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+}
+
+/* 広いAndroid（大型端末・折りたたみ・タブレット・表示サイズ小）:
+   中央の細い列にせず、幅と文字サイズを画面に合わせる */
+@media(min-width:600px){
+  body{font-size:17px}
+  header,main,footer{max-width:760px;margin-left:auto;margin-right:auto}
+  main{max-width:760px}
+  .modal{max-width:560px;padding:26px}
+  .menuModal{max-width:min(680px,96vw)}
+  #deckEditOverlay .modal{max-width:min(680px,96vw)!important}
+  #simOverlay>div{max-width:680px!important}
+  #dex>*{max-width:760px;margin-left:auto;margin-right:auto}
+  #dexSearch{display:block}
+  .menuTitle{font-size:40px}
+  .menuSub{font-size:15px}
+  .menuSec{padding:16px;margin:12px 0}
+  .menuSec h2{font-size:17px}
+  .menuSec button{padding:15px}
+  .small{font-size:12.5px;line-height:1.65}
+  .recordLine{font-size:15px}
+  .rulesBody{font-size:15px}
+  .logo{font-size:22px}
+  .lanes{max-width:460px}
+  #fieldPanel .monster,#simFieldPanel .monster{grid-template-columns:76px 240px;column-gap:12px}
+  #fieldPanel .monster.enemy,#simFieldPanel .monster.enemy{grid-template-columns:240px 76px}
+  #fieldPanel .monster .cardArt,#simFieldPanel .monster .cardArt{width:76px;height:76px}
+  #fieldPanel .monster .name{font-size:15px}
+  #fieldPanel .monster .stats{font-size:13px}
+  body.stage25d #fieldPanel .slot,body.stage25d #simFieldPanel .slot{height:96px;min-height:96px;max-height:96px}
+  body.stage25d #fieldPanel .monster,body.stage25d #simFieldPanel .monster{height:94px}
+  body.stage25d #fieldPanel .monster .cardArt,body.stage25d #simFieldPanel .monster .cardArt{width:88px;height:88px}
+  body.stage25d #fieldPanel .row-back .monster .cardArt,body.stage25d #simFieldPanel .row-back .monster .cardArt{width:76px;height:76px}
+  .card .name{font-size:13px}
+  .card .desc{font-size:11.5px}
+  .log{font-size:13px;max-height:96px}
+}
+@media(min-width:900px){
+  header,main,footer{max-width:820px}
+  main{max-width:820px}
+  .menuModal,#deckEditOverlay .modal{max-width:min(720px,96vw)!important}
+}
+
+/* 横向き（高さが低い）: 上詰めにしてスクロールしやすく */
+@media(orientation:landscape) and (max-height:520px){
+  .overlay{align-items:flex-start}
+  .modal{padding:14px 18px}
+  .menuTitle{font-size:26px}
+  .menuSec{margin:8px 0}
+}
