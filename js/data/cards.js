@@ -31,9 +31,9 @@ cardDefs.push(
 {id:'orig6',no:38,name:'結界巫女セレス',emoji:'🔮',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【結界】後衛にいる間、味方前衛が全体攻撃で受けるダメージ-1',levels:[{hp:4,atk:1,moves:[{name:'結界の矢',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'結界の矢',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig7',no:39,name:'聖盾の誓い',motif:'スパルタス覚醒',emoji:'🛡️',type:'magic',cat:'マジック',rarity:5,cost:2,original:true,trait:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない',desc:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（最大HPも+2、バトル終了まで。後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない'},
 {id:'orig8',no:40,name:'パパトット',motif:'パパトット',emoji:'🐔',type:'monster',cat:'スーパー',rarity:5,cost:0,atk:3,hp:6,original:true,trait:'【王血覚醒】進化時、相手の場のモンスター全員を特性なしのぽよまるに変える（敵全滅の代わり。◆上限・撃破数は増えない）',levels:[{hp:6,atk:3,moves:[{name:'アタック',power:3,cost:0,range:null}]}],desc:'スーパー（HP6・攻3、レベルアップなし）'},
-{id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の◆0・単体技（物理アタック）の威力+1。全体・貫通・有料技・マジック・自爆は対象外。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
+{id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の全ての攻撃技の威力+1（単体・全体・貫通・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
 {id:'orig10',no:42,name:'旗振りペンギン・フラッグ',emoji:'🚩',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【進軍の旗】場にいる間、相方は前後移動・入れ替えをしたターンでも攻撃できる（1ターンに1体まで。攻撃済み・フラッグ自身は対象外）',levels:[{hp:4,atk:1,moves:[{name:'旗なびかせ',power:1,cost:0,range:'どこでも'}]},{hp:5,atk:2,moves:[{name:'旗なびかせ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
-{id:'orig11',no:43,name:'薬草うさぎ・ミント',emoji:'🌿',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【リフレッシュハーブ】召喚時と自分のターン開始時、相方1体のHPを1回復し、弱体（パワー-1）を解除する',levels:[{hp:3,atk:1,moves:[{name:'はっぱ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'はっぱ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
+{id:'orig11',no:43,name:'薬草うさぎ・ミント',emoji:'🌿',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【リフレッシュハーブ】召喚時と自分のターン開始時、相方1体のHPを1回復する',levels:[{hp:3,atk:1,moves:[{name:'はっぱ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'はっぱ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
 {id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:6,original:true,originalOnly:true,trait:'【かばう】前衛にいる間、味方後衛への単体技・マジックは代わりにプルンが受ける（全体・貫通は通常どおり）。物理アタック（◆0・単体技）で受けるダメージ-1',levels:[{hp:6,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:7,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig13',no:45,name:'応援ファンファーレ',emoji:'🎺',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1（使用後に召喚した味方にも有効。ドンドコと重なる）',desc:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1。使用後に召喚した味方にも有効で、ドンドコの【太鼓の応援】と重なる。全体・貫通・有料技・マジック・自爆は対象外'},
 {id:'orig14',no:46,name:'星屑の補給',emoji:'⭐',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,originalOnly:true,trait:'モンスターを1枚ドローする',desc:'モンスターを1枚ドローする。手札のモンスターが4枚のときや山札にモンスターがないときは使えない'},
@@ -44,7 +44,7 @@ cardDefs.push(
 {id:'orig19',no:51,name:'手札リシャッフル',emoji:'🔀',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,originalOnly:true,trait:'手札のモンスターを全部山札に戻してシャッフルし、同じ枚数だけ引き直す（手札事故の対策）',desc:'手札のモンスターを全部山札に戻してシャッフルし、同じ枚数だけ引き直す。マジックとスーパーは手札に残る。手札にモンスターがないときや山札が空のときは使えない'},
 {id:'orig20',no:52,name:'影踏みキツネ・カゲフミ',emoji:'🦊',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【影踏み】召喚時、敵1体を選ぶ。次の相手ターン中、その敵は移動・入れ替えできない（攻撃はできる）',levels:[{hp:3,atk:1,moves:[{name:'影爪',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'影爪',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
 {id:'orig21',no:53,name:'蓄電ウナギ・ボルトン',emoji:'⚡',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:5,original:true,originalOnly:true,trait:'【蓄電】ダメージを受けるたび充電+1（最大3）。「ほうでん」の威力は充電の数だけ上がり、使うと充電は0に戻る',levels:[{hp:5,atk:1,moves:[{name:'ほうでん',power:1,cost:1,range:'どこでも'}]},{hp:6,atk:2,moves:[{name:'ほうでん',power:2,cost:1,range:'どこでも'}]}],desc:'前衛'},
-{id:'orig22',no:54,name:'呪い人形ワラシベ',emoji:'🪆',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,originalOnly:true,trait:'【道連れ】召喚時、敵1体を選んで呪う。ワラシベが倒れたら、呪った敵も道連れで倒れる（確定。道連れで倒れたモンスターの【道連れ】は発動しない）',levels:[{hp:5,atk:1,moves:[{name:'釘打ち',power:1,cost:0,range:null}]},{hp:6,atk:2,moves:[{name:'釘打ち',power:2,cost:0,range:null}]}],desc:'前衛'},
+{id:'orig22',no:54,name:'呪い人形ワラシベ',emoji:'🪆',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,originalOnly:true,trait:'【道連れ】召喚時、敵1体を選んで呪う。ワラシベが倒れたら、呪った敵の現在HPを3分の1にする（切り上げ、最低1。道連れでは倒れない）',levels:[{hp:5,atk:1,moves:[{name:'釘打ち',power:1,cost:0,range:null}]},{hp:6,atk:2,moves:[{name:'釘打ち',power:2,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig23',no:55,name:'盗賊サル・バナナ',emoji:'🍌',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【のぞき見】召喚時、相手の手札マジック1枚をランダムに確認し、次の相手ターン中そのマジックを使えなくする',levels:[{hp:3,atk:1,moves:[{name:'バナナ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'バナナ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
 {id:'orig24',no:56,name:'成長キノコ・モリモリ',emoji:'🍄',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【すくすく】自分のターン開始時、最大HP+1・HP+1・攻／技威力+1（最大+2まで。召喚ターンは不発、レベルアップしても成長は残る）',levels:[{hp:3,atk:1,moves:[{name:'胞子パンチ',power:1,cost:0,range:null}]},{hp:4,atk:2,moves:[{name:'胞子パンチ',power:2,cost:0,range:null}]}],desc:'前衛'}
 
@@ -78,13 +78,13 @@ function origMagicUsable(no,field,foe,handArr,deckArr,lastNo){return origMagicTa
 function origIsAoE(move){return !!move&&['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(move.range)}
 // 全体攻撃に対する特性・散開の合図の軽減を対象リストへ反映する（fieldは受ける側）
 function origIsSingle(move){return !!move&&[null,undefined,'1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(move.range)}
-// 物理アタック＝◆0の単体技（自爆・大爆発は除く）。ドンドコのバフとプルンの軽減はこの定義で共通。
+// 物理アタック＝◆0の単体技（自爆・大爆発は除く）。ファンファーレのバフとプルンの軽減はこの定義。ドンドコは全ての攻撃技が対象。
 function origIsPhysical(move){return !!move&&move.cost===0&&move.name!=='自爆'&&move.name!=='大爆発'&&origIsSingle(move)}
-function origDondokoBonus(atkField,apos,move){if(!ORIGINAL_CARDS_ENABLED||!atkField||!origIsPhysical(move))return 0;const other=atkField[1-apos];return other&&other.no===41&&origTraitActive(other)?1:0}
+function origDondokoBonus(atkField,apos,move){if(!ORIGINAL_CARDS_ENABLED||!atkField||!move)return 0;const other=atkField[1-apos];return other&&other.no===41&&origTraitActive(other)?1:0}
 function origMoveBonus(m,atkField,apos,move){return ((m&&m.powerUp)?1:0)+((m&&m.oathAtk)||0)-((m&&m.powerDown)?1:0)+origDondokoBonus(atkField,apos,move)+((m&&m.fanfare&&origIsPhysical(move))?1:0)+origChargeBonus(m,move)+origGrowthBonus(m)}
 function origPurunGuard(field){return !!(ORIGINAL_CARDS_ENABLED&&field&&field[0]&&field[0].no===44&&origTraitActive(field[0])&&field[1])}
 function origMagicRedirectPos(field,pos){return origPurunGuard(field)&&pos===1?0:pos}
-function origMintHeal(field,pos){const mint=field&&field[pos],partner=field&&field[1-pos];if(!mint||mint.no!==43||!origTraitActive(mint)||!partner)return false;const heal=Math.min(1,partner.maxHp-partner.hp),cleansed=!!partner.powerDown;if(heal>0)partner.hp+=heal;if(cleansed){partner.powerDown=false;partner.atk=Math.max(0,partner.levels[partner.lv].atk+(partner.oathAtk||0)+(partner.growth||0))}if(heal>0||cleansed)log('特性【リフレッシュハーブ】！'+dn(mint)+'が'+dn(partner)+'を'+(heal>0?'HP'+heal+'回復':'')+(heal>0&&cleansed?'・':'')+(cleansed?'弱体解除':'')+'！');return heal>0||cleansed}
+function origMintHeal(field,pos){const mint=field&&field[pos],partner=field&&field[1-pos];if(!mint||mint.no!==43||!origTraitActive(mint)||!partner)return false;const heal=Math.min(1,partner.maxHp-partner.hp);if(heal>0){partner.hp+=heal;log('特性【リフレッシュハーブ】！'+dn(mint)+'が'+dn(partner)+'をHP'+heal+'回復！')}return heal>0}
 function origMintTurnStart(field){if(!field)return;field.forEach((m,p)=>{if(m&&m.no===43)origMintHeal(field,p);if(m&&m.no===56&&origTraitActive(m)&&(m.growth||0)<2){m.growth=(m.growth||0)+1;m.maxHp+=1;m.hp+=1;m.atk+=1;log('特性【すくすく】！'+dn(m)+'が成長した！（最大HP+1・HP+1・攻/技威力+1、成長'+m.growth+'/2）')}})}
 function origFlagGrant(field,movedPos){const flag=field&&field[1-movedPos],m=field&&field[movedPos];if(!m||m.no===42||!flag||flag.no!==42||!origTraitActive(flag)||flag.flagBoostUsed)return false;flag.flagBoostUsed=true;m.attacked=false;log('特性【進軍の旗】！'+dn(m)+'は入れ替えしたターンでも攻撃できる！');return true}
 function origAdjustTargets(move,field,ts){
@@ -131,7 +131,7 @@ function origAfterMove(side,apos,move,targets,atkField,defField,m){
 
 // ===== 第5弾モンスター（No.052〜056）の特性 =====
 // 影踏み: shadowBound の間は移動・入れ替え不可（押し出し・攻撃は可）。期限は次の相手ターン終了まで。
-// 道連れ: ワラシベの curseUid が呪った敵の uid。ワラシベが倒れたらその敵も確定で倒れる（連鎖なし）。
+// 道連れ: ワラシベの curseUid が呪った敵の uid。ワラシベが倒れたらその敵の現在HPを3分の1にする（切り上げ、最低1、倒れない）。
 // のぞき見: 相手手札マジックの bananaSealed が次の相手ターン中だけ使用不可。
 function origBound(m){return !!(m&&m.shadowBound)}
 function origFieldBound(field){return !!(field&&field.some(m=>origBound(m)))}
@@ -142,16 +142,18 @@ function origOnDamage(m,amount){
  if(m.no===53&&origTraitActive(m)&&(m.charge||0)<3){m.charge=(m.charge||0)+1;log('特性【蓄電】！'+dn(m)+'の充電が'+m.charge+'になった！')}
 }
 // ワラシベが倒れたときの道連れ。deadSide はワラシベの持ち主側（'you'|'cpu'）。
-// 呪った敵がまだ場にいれば確定で倒す（盾・HP無関係、撃破権利なし、連鎖なし）。
+// 呪った敵がまだ場にいれば現在HPを3分の1にする（切り上げ、最低1。盾では軽減されず、倒れないので撃破権利・ダイヤ上限の変化なし）。
+function origCurseHp(hp){return Math.max(1,Math.ceil(hp/3))}
 function origWarashibeDeath(dead,deadSide){
  if(!ORIGINAL_CARDS_ENABLED||!dead||dead.no!==54||!dead.curseUid)return false;
  const foeField=deadSide==='you'?cpu:you;
  const pos=foeField.findIndex(m=>m&&m.uid===dead.curseUid);
  if(pos<0)return false;
- const victim=foeField[pos];victim.hp=0;foeField[pos]=null;
- if(deadSide==='you'){youKills++;cpuMax=Math.min(6,cpuMax+1)}else{cpuKills++;youMax=Math.min(6,youMax+1)}
- log('特性【道連れ】！'+dn(dead)+'の呪いで'+dn(victim)+'も道連れで倒れた！ 持ち主のダイヤ上限+1');
- if(typeof currentFx!=='undefined'&&currentFx)currentFx.hits.push({side:deadSide==='you'?'cpu':'you',pos:pos,amount:null,died:true,label:'道連れ！'});
+ const victim=foeField[pos],before=victim.hp,after=origCurseHp(before),amount=before-after;
+ victim.hp=after;
+ log('特性【道連れ】！'+dn(dead)+'の呪いで'+dn(victim)+'のHPが'+before+'→'+after+'（3分の1）になった！');
+ if(typeof currentFx!=='undefined'&&currentFx)currentFx.hits.push({side:deadSide==='you'?'cpu':'you',pos:pos,amount:amount,died:false,label:'道連れ！HP'+after});
+ if(amount>0&&typeof origOnDamage==='function')origOnDamage(victim,amount);
  return true;
 }
 // 召喚時特性の対象選び（CPU・観戦AI用に一番価値の高い敵を選ぶ）
@@ -166,7 +168,7 @@ function origApplySummonChoice(side,pos){
  const target=foeField[pos];
  if(!src||!target)return false;
  if(src.no===52){target.shadowBound=true;log('特性【影踏み】！'+dn(src)+'が'+dn(target)+'の影を踏んだ！次の相手ターン中、移動・入れ替えできない！')}
- else if(src.no===54){src.curseUid=target.uid;log('特性【道連れ】！'+dn(src)+'が'+dn(target)+'を呪った！ワラシベが倒れたら道連れで倒れる！')}
+ else if(src.no===54){src.curseUid=target.uid;log('特性【道連れ】！'+dn(src)+'が'+dn(target)+'を呪った！ワラシベが倒れたらHPが3分の1になる！')}
  else return false;
  pendingSummonTrait=null;return true;
 }
@@ -190,7 +192,7 @@ function origSummonTrait(side,pos){
   }else{
    const tp=origSummonTargetPos(foeField),target=foeField[tp];
    if(m.no===52){target.shadowBound=true;log('特性【影踏み】！'+dn(m)+'が'+dn(target)+'の影を踏んだ！次の相手ターン中、移動・入れ替えできない！')}
-   else{m.curseUid=target.uid;log('特性【道連れ】！'+dn(m)+'が'+dn(target)+'を呪った！ワラシベが倒れたら道連れで倒れる！')}
+   else{m.curseUid=target.uid;log('特性【道連れ】！'+dn(m)+'が'+dn(target)+'を呪った！ワラシベが倒れたらHPが3分の1になる！')}
   }
  }else if(m.no===55){
   if(typeof onlineMode!=='undefined'&&onlineMode&&isPlayer){

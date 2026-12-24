@@ -153,7 +153,7 @@ const el=$('cpuCharPreview');if(!el)return;const ch=cpuChar();
 if(cpuLevel==='master'){let s=cpuLearnSummary();el.innerHTML=`<img class="cpuMasterArt" src="${CPU_MASTER_ART}" alt="${ch.name}"><div style="flex:1"><b>${ch.name}</b><div class="small">${ch.title}／「${ch.start[0]}」</div><div class="small">🧠 ${s.text}<br>CPU対戦のたびにあなたの召喚・攻撃・マジック・レベルアップを端末内に記録し、対策デッキと行動に反映するよ。<br>🧠補正なし：HP・手札・ドロー・◆・マジック回数はあなたと同じ。1ターンの召喚・マジック・攻撃順・レベルアップ／進化の◆配分まで読み切って最善手を選ぶよ。</div><div class="cpuLearnBar"><i style="width:${s.pct}%"></i></div><button type="button" class="secondary cpuLearnReset" id="cpuLearnResetBtn">学習データをリセット</button></div>`;let rb=$('cpuLearnResetBtn');if(rb)rb.onclick=()=>{if(confirm('ノワールの学習データをリセットする？'))cpuLearnReset()};return}
 el.innerHTML=`<span class="cpuFace" style="background:${ch.color}">${ch.face}</span><div><b>${ch.name}</b><div class="small">${ch.title}／「${ch.start[0]}」</div></div>`;
 }
-function aiMoveChoice(m,mv,ts,foe,atkField,apos){let _b=typeof origMoveBonus==='function'?origMoveBonus(m,atkField,apos,mv):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));let effs=ts.map(t=>Math.max(0,t.power+_b-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let master=cpuIsMaster();let vals=ts.map((t,ti)=>{let pw=effs[ti];let kill=pw>=foe[t.pos].hp;let v=Math.min(pw,foe[t.pos].hp)+(kill?(master?4+aiMonsterValue(foe[t.pos])*.45:3):0);if(master&&kill){if(BASE2SUPER[m.name]&&(typeof cpuHand!=='undefined')&&cpuHand.some(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name))v+=9;else if(m.lv<m.levels.length-1)v+=2.2;if(foe[t.pos].lv>=1)v+=1.5}if(master&&!kill&&foe[t.pos].hp-pw===1)v+=.7;return v});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*(master?0.12:0.5);if(master&&(mv.name==='自爆'||mv.name==='大爆発')){let selfPw=Math.max(0,mv.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0)));score-=selfPw*.55+(m.hp<=selfPw?4:0)}(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti],e=foe[t.pos];if(e&&e.no===54&&e.curseUid&&effs[ti]>=e.hp){const victim=atkField.find(a=>a&&a.uid===e.curseUid);if(victim)score-=2.5+aiMonsterValue(victim)*0.5}});if(typeof origIsAoE==='function'&&origIsAoE(mv)){(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti];if(foe[t.pos].no===34&&foe[t.pos].hp>effs[ti]){const refl=Math.max(0,((foe[t.pos].lv||0)+1)*(foe[t.pos].traitPower!==undefined?foe[t.pos].traitPower:1)-(m.shield?(m.shieldPower!==undefined?m.shieldPower:1):0));score-=refl+(m.hp<=refl?3:0)}})}if(cpuIsMaster()){let p=cpuLearnProfile(),d=p.d;let hitPos=isSelectRange(mv.range)?[ts[bi].pos]:ts.map(x=>x.pos);hitPos.forEach(pos=>{let e=foe[pos];if(!e)return;score+=Math.min(1.6,(+d.cards[e.no]||0)*.045)*p.maturity;if(p.levelRate>.7&&(BASE2SUPER[e.name]||e.lv>0))score+=.8*p.maturity;if(e.hp<=2)score+=.35});if(typeof origIsAoE==='function'&&origIsAoE(mv)&&ts.length>1)score+=.5}
+function aiMoveChoice(m,mv,ts,foe,atkField,apos){let _b=typeof origMoveBonus==='function'?origMoveBonus(m,atkField,apos,mv):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));let effs=ts.map(t=>Math.max(0,t.power+_b-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let master=cpuIsMaster();let vals=ts.map((t,ti)=>{let pw=effs[ti];let kill=pw>=foe[t.pos].hp;let v=Math.min(pw,foe[t.pos].hp)+(kill?(master?4+aiMonsterValue(foe[t.pos])*.45:3):0);if(master&&kill){if(BASE2SUPER[m.name]&&(typeof cpuHand!=='undefined')&&cpuHand.some(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name))v+=9;else if(m.lv<m.levels.length-1)v+=2.2;if(foe[t.pos].lv>=1)v+=1.5}if(master&&!kill&&foe[t.pos].hp-pw===1)v+=.7;return v});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*(master?0.12:0.5);if(master&&(mv.name==='自爆'||mv.name==='大爆発')){let selfPw=Math.max(0,mv.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0)));score-=selfPw*.55+(m.hp<=selfPw?4:0)}(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti],e=foe[t.pos];if(e&&e.no===54&&e.curseUid&&effs[ti]>=e.hp){const victim=atkField.find(a=>a&&a.uid===e.curseUid);if(victim)score-=(victim.hp-Math.max(1,Math.ceil(victim.hp/3)))*0.8}});if(typeof origIsAoE==='function'&&origIsAoE(mv)){(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti];if(foe[t.pos].no===34&&foe[t.pos].hp>effs[ti]){const refl=Math.max(0,((foe[t.pos].lv||0)+1)*(foe[t.pos].traitPower!==undefined?foe[t.pos].traitPower:1)-(m.shield?(m.shieldPower!==undefined?m.shieldPower:1):0));score-=refl+(m.hp<=refl?3:0)}})}if(cpuIsMaster()){let p=cpuLearnProfile(),d=p.d;let hitPos=isSelectRange(mv.range)?[ts[bi].pos]:ts.map(x=>x.pos);hitPos.forEach(pos=>{let e=foe[pos];if(!e)return;score+=Math.min(1.6,(+d.cards[e.no]||0)*.045)*p.maturity;if(p.levelRate>.7&&(BASE2SUPER[e.name]||e.lv>0))score+=.8*p.maturity;if(e.hp<=2)score+=.35});if(typeof origIsAoE==='function'&&origIsAoE(mv)&&ts.length>1)score+=.5}
 return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
 // 王血覚醒ぽよまる(No.040)の変換進化は敵全滅ではなく「特性なしぽよまる(HP4・攻2)化」なので、
 // 瀕死・弱体中の敵を回復・強化してしまう局面では進化しない。敵の現在価値と変換後の価値を比べ、
@@ -434,8 +434,8 @@ function masterEval(st){
  }
  v+=st.stone*0.04;
  if(st.bananaSealed)v+=0.8; // バナナで相手マジックを1枚封じた分
- st.me.forEach(m=>{if(m&&m.no===54&&m.curseUid){const t=st.foe.find(e=>e&&e.uid===m.curseUid);if(t)v+=Math.min(2.2,masterMonsterValue(t)*0.35)}}); // 道連れの脅し
- st.foe.forEach(m=>{if(m&&m.no===54&&m.curseUid){const t=st.me.find(e=>e&&e.uid===m.curseUid);if(t)v-=Math.min(2.2,masterMonsterValue(t)*0.35)}});
+ st.me.forEach(m=>{if(m&&m.no===54&&m.curseUid){const t=st.foe.find(e=>e&&e.uid===m.curseUid);if(t)v+=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}}); // 道連れの脅し
+ st.foe.forEach(m=>{if(m&&m.no===54&&m.curseUid){const t=st.me.find(e=>e&&e.uid===m.curseUid);if(t)v-=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}});
  if(p&&p.aoeRate>0.18){
   // 全体攻撃が多い相手には軽減特性・盾の価値を上げる
   st.me.forEach(m=>{if(m&&[33,34,36,37,38].includes(m.no))v+=0.8*p.maturity;
@@ -454,7 +454,7 @@ function masterSummonSim(st,handIdx,pos){
  st.hand.splice(handIdx,1);
  st.me[pos]=m;if(st.fanfare)m.fanfare=true;
  masterApplyOathSim(st,m);
- if(m.no===43&&!m.traitless&&!m.sealed){const partner=st.me[1-pos];if(partner){partner.hp=Math.min(partner.maxHp,partner.hp+1);if(partner.powerDown){partner.powerDown=false;partner.atk=Math.max(0,partner.levels[partner.lv].atk+(partner.oathAtk||0))}}}
+ if(m.no===43&&!m.traitless&&!m.sealed){const partner=st.me[1-pos];if(partner)partner.hp=Math.min(partner.maxHp,partner.hp+1)}
  if(m.no===52&&!m.traitless&&!m.sealed){const tp=typeof origSummonTargetPos==='function'?origSummonTargetPos(st.foe):-1;if(tp>=0)st.foe[tp].shadowBound=true}
  if(m.no===54&&!m.traitless&&!m.sealed){const tp=typeof origSummonTargetPos==='function'?origSummonTargetPos(st.foe):-1;if(tp>=0)m.curseUid=st.foe[tp].uid}
  if(m.no===55&&!m.traitless&&!m.sealed)st.bananaSealed=true;
@@ -475,7 +475,7 @@ function masterDamageSim(st,fieldSide,pos,amount){
   else st.meMax=Math.min(6,st.meMax+1);
   if(m.no===54&&m.curseUid){
    const of=fieldSide==='foe'?st.me:st.foe,op=of.findIndex(e=>e&&e.uid===m.curseUid);
-   if(op>=0){of[op]=null;if(fieldSide==='foe')st.meMax=Math.min(6,st.meMax+1);else st.foeMax=Math.min(6,st.foeMax+1)}
+   if(op>=0){const victim=of[op],before=victim.hp;victim.hp=Math.max(1,Math.ceil(before/3));if(before>victim.hp&&victim.no===53&&!victim.sealed&&!victim.traitless&&(victim.charge||0)<3)victim.charge=(victim.charge||0)+1}
   }
  }
 }
@@ -549,7 +549,7 @@ function masterAttackSims(st,apos,mv,chosen){
    const poyo=cardForRule(2,battleRule());
    s.foe.forEach((em,p)=>{if(em){const nm={...poyo,hp:poyo.hp,maxHp:poyo.hp,atk:poyo.atk,lv:0,attacked:false,actionsUsed:0,traitless:true,uid:'sim'+Math.random().toString(36).slice(2)};delete nm.trait;delete nm.traitPower;s.foe[p]=nm}});
   }else{
-   const _wiped=s.foe.filter(Boolean);s.foe.forEach((em,p)=>{if(em){s.foe[p]=null;s.foeMax=Math.min(6,s.foeMax+1)}});_wiped.forEach(em=>{if(em.no===54&&em.curseUid){const op=s.me.findIndex(e=>e&&e.uid===em.curseUid);if(op>=0){s.me[op]=null;s.meMax=Math.min(6,s.meMax+1)}}});
+   const _wiped=s.foe.filter(Boolean);s.foe.forEach((em,p)=>{if(em){s.foe[p]=null;s.foeMax=Math.min(6,s.foeMax+1)}});_wiped.forEach(em=>{if(em.no===54&&em.curseUid){const op=s.me.findIndex(e=>e&&e.uid===em.curseUid);if(op>=0)s.me[op].hp=Math.max(1,Math.ceil(s.me[op].hp/3))}});
   }
   out.push({st:s,levelChoice:'evolve'});
  }
