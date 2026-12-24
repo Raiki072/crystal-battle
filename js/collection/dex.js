@@ -72,7 +72,7 @@ document.getElementById('simYourField').innerHTML=[0,1].map(pos=>`<div class="ro
 const movesBox=document.getElementById('simMoves');const tableBox=document.getElementById('simTable');
 if(c.type==='magic'){
 const dmg=(c.no===26||c.no===32)?(c.effectPower!==undefined?c.effectPower:(c.no===26?1:3)):null;
-const _ep=c.effectPower!==undefined?c.effectPower:1;const eff=c.no===24?'味方1体をHP+'+_ep+'回復':c.no===25?'味方1体に盾（受けるダメージ-'+_ep+'）':c.no===30?'味方全員に盾（受けるダメージ-'+_ep+'）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':c.no===35?'味方全員が全体攻撃で受けるダメージ-'+_ep+'（次の自分のターン開始まで）':c.no===39?'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない':'';
+const _ep=c.effectPower!==undefined?c.effectPower:1;const eff=c.no===24?'味方1体をHP+'+_ep+'回復':c.no===25?'味方1体に盾（受けるダメージ-'+_ep+'）':c.no===30?'味方全員に盾（受けるダメージ-'+_ep+'）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':c.no===35?'味方全員が全体攻撃で受けるダメージ-'+_ep+'（次の自分のターン開始まで）':c.no===39?'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない':c.no===45?'このターン中、味方全員の物理アタック（◆0・単体技）威力+1（後から召喚した味方にも有効）':c.no===46?'モンスターを1枚ドロー':c.no===47?'味方1体を手札に戻す（このターンは再召喚不可、スーパー対象外）':c.no===48?'敵1体の特性を次の自分のターン開始まで無効化':c.no===49?'相手が最後に使ったマジックをコピーして発動（対象選び直し可）':c.no===50?'味方2体の現在HPを合計そのままで均等化':c.no===51?'手札のモンスターを全部山札に戻してシャッフルし、同じ枚数引き直す':'';
 movesBox.innerHTML=`<button class="secondary" data-simmagic="1">▶ ${dn(c)} ◆${c.cost}</button>`;
 tableBox.innerHTML=`<p class="small" style="margin:8px 0 0">${dmg!==null?'敵1体（前衛・後衛どちらでも選択可）に <b style="font-size:18px;color:#ffd54d">'+dmg+'</b> ダメージ':eff}</p>`;
 }else{
@@ -130,9 +130,9 @@ pushFx({kind:whiff?'pop':k.kind,icon:whiff?'💨':k.icon,color:k.color,local:tru
 });
 movesBox.querySelectorAll('[data-simmagic]').forEach(b=>b.onclick=()=>{
 const atk=document.getElementById('simAtk');if(!atk)return;
-const k=magicFxKind(c);const heal=c.no===24||c.no===25||c.no===28||c.no===30||c.no===35||c.no===39;
+const k=magicFxKind(c);const heal=[24,25,28,30,35,39,45,46,47,50,51].includes(c.no);
 const tgt=document.getElementById('simTgt'+(simDummyField()[0]?0:1));
-const lbl=(c.no===24?'+'+(c.effectPower!==undefined?c.effectPower:2):c.no===25||c.no===30?'盾！':c.no===35?'散開！':c.no===39?'誓い！攻+2 HP+2':c.no===27?'攻-1':c.no===28?'Lv±1':c.no===29?'Lv-1':undefined);
+const lbl=(c.no===24?'+'+(c.effectPower!==undefined?c.effectPower:2):c.no===25||c.no===30?'盾！':c.no===35?'散開！':c.no===39?'誓い！攻+2 HP+2':c.no===27?'攻-1':c.no===28?'Lv±1':c.no===29?'Lv-1':c.no===45?'応援+1':c.no===46?'1ドロー':c.no===47?'帰還！':c.no===48?'封印！':c.no===49?'コピー！':c.no===50?'HP均等化':c.no===51?'シャッフル！':undefined);
 let hits;
 if(c.no===31){hits=[0,1].filter(p=>simDummyField()[p]).map(p=>({el:document.getElementById('simTgt'+p),label:'位置転換',color:'#7ee7ef'})).filter(h=>h.el);if(!hits.length)hits=[{el:atk,label:'位置転換',color:'#7ee7ef'}]}
 else hits=[{el:heal?atk:(tgt||atk),amount:(!heal&&!tgt)?null:((c.no===26||c.no===32)?(c.effectPower!==undefined?c.effectPower:(c.no===26?1:3)):null),label:(!heal&&!tgt)?'対象がいない':lbl,color:lbl?'#8de0a5':undefined}];
