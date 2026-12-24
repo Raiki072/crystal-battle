@@ -56,7 +56,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.71</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.72</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -87,7 +87,7 @@
     <h2>🃏 デッキ編集</h2>
     <button id="menuDeckCurrentBtn">オリジナル用デッキを編集</button>
     <button class="secondary" id="menuDeckNewBtn">スピードバトル用デッキを編集</button>
-    <p class="small" style="margin:8px 0 0">対戦を始めなくても、ここからデッキを作れる。編集中デッキはルール毎に自動でキャッシュされて、閉じても・再読み込みしても残り、対戦開始時にもそのまま出てくるよ。複数残したいときは名前を付けて保存してね。保存デッキもルール毎に分かれる。デッキ編集画面の保存デッキ欄から、今のデッキ／保存デッキ全部をJSONファイルに書き出したり、書き出したファイルを取り込んだりもできる（取り込みは上書きせず追加）。</p>
+    <p class="small" style="margin:8px 0 0">対戦を始めなくても、ここからデッキを作れる。編集中デッキはルール毎に自動でキャッシュされて、閉じても・再読み込みしても残り、対戦開始時にもそのまま出てくるよ。複数残したいときは名前を付けて保存してね。保存デッキもルール毎に分かれる。デッキ編集画面を開くと、保存デッキ欄の一番上に「📤📥 デッキのファイル書き出し／取り込み」があるよ。今のデッキ／保存デッキ全部をJSONファイルに書き出したり、書き出したファイルを取り込んだりできる（取り込みは上書きせず追加）。</p>
   </div>
   <div class="menuSec">
     <h2>🌐 オンライン対戦（2人）</h2>
@@ -137,7 +137,7 @@
     </div>
     <label class="ownedOnlyRow"><input type="checkbox" id="ownedOnlyMenu"> 所持カードだけでデッキ編集する</label><div id="packArea"></div>
   </div>
-  <p class="small">v1.4.71</p>
+  <p class="small">v1.4.72</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <button class="secondary modalCloseBtn" id="deckEditCloseBtn" type="button" aria-label="閉じてメニューへ戻る" title="閉じてメニューへ戻る">×</button>
