@@ -73,7 +73,7 @@ document.getElementById('simYourField').innerHTML=[0,1].map(pos=>`<div class="ro
 const movesBox=document.getElementById('simMoves');const tableBox=document.getElementById('simTable');
 if(c.type==='magic'){
 const dmg=(c.no===26||c.no===32)?(c.effectPower!==undefined?c.effectPower:(c.no===26?1:3)):null;
-const _ep=c.effectPower!==undefined?c.effectPower:1;const eff=c.no===24?'味方1体をHP+'+_ep+'回復':c.no===25?'味方1体に盾（受けるダメージ-'+_ep+'）':c.no===30?'味方全員に盾（受けるダメージ-'+_ep+'）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':c.no===35?'味方全員が全体攻撃で受けるダメージ-'+_ep+'（次の自分のターン開始まで）':c.no===39?'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない':c.no===45?'このターン中、味方全員の物理アタック（◆0・単体技）威力+1（後から召喚した味方にも有効）':c.no===46?'モンスターを1枚ドロー':c.no===47?'味方1体を手札に戻す（このターンは再召喚不可、スーパー対象外）':c.no===48?'敵1体の特性を次の自分のターン開始まで無効化':c.no===49?'相手が最後に使ったマジックをコピーして発動（対象選び直し可）':c.no===50?'味方2体の現在HPを合計そのままで均等化':c.no===51?'手札のモンスターを全部山札に戻してシャッフルし、同じ枚数引き直す':'';
+const _ep=c.effectPower!==undefined?c.effectPower:1;const eff=c.no===24?'味方1体をHP+'+_ep+'回復':c.no===25?'味方1体に盾（受けるダメージ-'+_ep+'）':c.no===30?'味方全員に盾（受けるダメージ-'+_ep+'）':c.no===27?'敵1体のパワー-1（1ターン）':c.no===28?'味方1体のレベル±1':c.no===29?'敵1体をレベルダウン':c.no===31?'前衛と後衛を入れ替え（どちらかの側）':c.no===35?'味方全員が全体攻撃と【どこでも】単体技で受けるダメージ-'+_ep+'（次の自分のターン開始まで）':c.no===39?'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない':c.no===45?'このターン中、味方全員の物理アタック（◆0・単体技）威力+1（後から召喚した味方にも有効）':c.no===46?'モンスターを1枚ドロー':c.no===47?'味方1体を手札に戻す（このターンは再召喚不可、スーパー対象外）':c.no===48?'敵1体の特性を次の自分のターン開始まで無効化':c.no===49?'相手が最後に使ったマジックをコピーして発動（対象選び直し可）':c.no===50?'味方2体の現在HPを合計そのままで均等化':c.no===51?'手札のモンスターを全部山札に戻してシャッフルし、同じ枚数引き直す':'';
 movesBox.innerHTML=`<button class="secondary" data-simmagic="1">▶ ${dn(c)} ◆${c.cost}</button>`;
 tableBox.innerHTML=`<p class="small" style="margin:8px 0 0">${dmg!==null?'敵1体（前衛・後衛どちらでも選択可）に <b style="font-size:18px;color:#ffd54d">'+dmg+'</b> ダメージ':eff}</p>`;
 }else{
@@ -100,7 +100,7 @@ dmBox.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:cen
 +'<select id="simDummyPowerSel" aria-label="ダミー攻撃の威力" style="flex:0 0 92px;padding:9px;border-radius:10px;background:#1b1f3a;color:#fff;border:1px solid #555;font-size:15px">'+[1,2,3,4,5,6].map(p=>'<option value="'+p+'"'+(p===simDummyPower?' selected':'')+'>威力'+p+'</option>').join('')+'</select>'
 +'<button class="secondary" data-simdummymove="0" style="flex:0 0 auto;padding:9px 16px;font-weight:900">▶ 撃つ</button></div>'
 +'<div id="simDummyResult" style="position:sticky;bottom:0;margin-top:8px;padding:8px 10px;border-radius:10px;background:#141833;border:1px solid #ffd54d;font-size:15px">ダミー'+ROW[simDummyPos]+'から '+dm.label+' → 前衛 <b style="color:#ffd54d">'+dr.cells[0].text+'</b> ／ 後衛 <b style="color:#ffd54d">'+dr.cells[1].text+'</b>'+(dr.reflect?' ／ 反響でダミーに'+dr.reflect:'')+'</div>';
-document.getElementById('simDummyNote').innerHTML='<p class="small" style="margin:6px 0 0">'+(origOn?'配置キャラの特性・散開の合図込みの実ダメージ（撃つでモーション、フィールドへスクロール）。単体技には全体攻撃対策の特性は効かない。':'ダミーの攻撃で受けるダメージ（撃つでモーション）。')+'</p>';
+document.getElementById('simDummyNote').innerHTML='<p class="small" style="margin:6px 0 0">'+(origOn?'配置キャラの特性・散開の合図込みの実ダメージ（撃つでモーション、フィールドへスクロール）。【どこでも】単体技には全体攻撃対策の特性が効く（それ以外の単体技には効かない）。':'ダミーの攻撃で受けるダメージ（撃つでモーション）。')+'</p>';
 document.getElementById('simDummyKindSel').onchange=e=>{simDummyKind=e.target.value;simRender()};
 document.getElementById('simDummyPowerSel').onchange=e=>{simDummyPower=+e.target.value;simRender()};
 dmBox.querySelectorAll('[data-simdummymove]').forEach(b=>b.onclick=()=>{

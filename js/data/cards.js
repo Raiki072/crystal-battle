@@ -23,12 +23,12 @@ ART["13"]=BONE_RABBIT_ANIMATED?BONE_RABBIT_ANIMATED_ART:BONE_RABBIT_STATIC_ART;
 const ORIGINAL_CARDS_ENABLED=true;
 if(ORIGINAL_CARDS_ENABLED){
 cardDefs.push(
-{id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,originalOnly:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技の威力-1（前衛・後衛両方、2体いれば-2）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,originalOnly:true,trait:'【反響】全体攻撃を受けて生き残ったら、攻撃した敵に自分のレベルと同じダメージ（Lv1で1、Lv2で2）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]},{hp:6,atk:3,moves:[{name:'ストライク',power:3,cost:0,range:null}]}],desc:'前衛'},
-{id:'orig3',no:35,name:'散開の合図',emoji:'🚩',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,originalOnly:true,trait:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1',desc:'次の自分のターン開始まで、味方全員が全体攻撃で受けるダメージ-1'},
-{id:'orig4',no:36,name:'結界獣バリオン',emoji:'🦁',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,originalOnly:true,trait:'【防壁】前衛にいる間、味方後衛は全体攻撃の対象にならない',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null},{name:'守護突き',power:2,cost:1,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null},{name:'守護突き',power:3,cost:1,range:null}]}],desc:'前衛'},
-{id:'orig5',no:37,name:'霧隠れフクロウ・ノクタ',emoji:'🦉',type:'monster',cat:'後衛',rarity:4,cost:1,atk:2,hp:2,original:true,originalOnly:true,trait:'【霧隠れ】全体攻撃で受けるダメージ-1',levels:[{hp:2,atk:2,moves:[{name:'霧羽根',power:2,cost:0,range:'1つ飛び'}]},{hp:4,atk:3,moves:[{name:'霧羽根',power:3,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig6',no:38,name:'結界巫女セレス',emoji:'🔮',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【結界】後衛にいる間、味方前衛が全体攻撃で受けるダメージ-1',levels:[{hp:4,atk:1,moves:[{name:'結界の矢',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'結界の矢',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
+{id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,originalOnly:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技と【どこでも】単体技の威力-1（対象が前衛でも後衛でも、2体いれば-2）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
+{id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,originalOnly:true,trait:'【反響】全体攻撃、または【どこでも】単体技を受けて生き残ったら、攻撃した敵に自分のレベルと同じダメージ（Lv1で1、Lv2で2）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]},{hp:6,atk:3,moves:[{name:'ストライク',power:3,cost:0,range:null}]}],desc:'前衛'},
+{id:'orig3',no:35,name:'散開の合図',emoji:'🚩',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,originalOnly:true,trait:'次の自分のターン開始まで、味方全員が全体攻撃と【どこでも】単体技で受けるダメージ-1',desc:'次の自分のターン開始まで、味方全員が全体攻撃と【どこでも】単体技で受けるダメージ-1'},
+{id:'orig4',no:36,name:'結界獣バリオン',emoji:'🦁',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,originalOnly:true,trait:'【防壁】前衛にいる間、味方後衛は全体攻撃と【どこでも】単体技の対象にならない',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null},{name:'守護突き',power:2,cost:1,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null},{name:'守護突き',power:3,cost:1,range:null}]}],desc:'前衛'},
+{id:'orig5',no:37,name:'霧隠れフクロウ・ノクタ',emoji:'🦉',type:'monster',cat:'後衛',rarity:4,cost:1,atk:2,hp:2,original:true,originalOnly:true,trait:'【霧隠れ】全体攻撃と【どこでも】単体技で受けるダメージ-1',levels:[{hp:2,atk:2,moves:[{name:'霧羽根',power:2,cost:0,range:'1つ飛び'}]},{hp:4,atk:3,moves:[{name:'霧羽根',power:3,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
+{id:'orig6',no:38,name:'結界巫女セレス',emoji:'🔮',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【結界】後衛にいる間、味方前衛が全体攻撃と【どこでも】単体技で受けるダメージ-1',levels:[{hp:4,atk:1,moves:[{name:'結界の矢',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'結界の矢',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig7',no:39,name:'聖盾の誓い',motif:'スパルタス覚醒',emoji:'🛡️',type:'magic',cat:'マジック',rarity:5,cost:2,original:true,trait:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない',desc:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（最大HPも+2、バトル終了まで。後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない'},
 {id:'orig8',no:40,name:'パパトット',motif:'パパトット',emoji:'🐔',type:'monster',cat:'スーパー',rarity:5,cost:0,atk:3,hp:6,original:true,trait:'【王血覚醒】進化時、相手の場のモンスター全員を特性なしのぽよまるに変える（敵全滅の代わり。◆上限・撃破数は増えない）',levels:[{hp:6,atk:3,moves:[{name:'アタック',power:3,cost:0,range:null}]}],desc:'スーパー（HP6・攻3、レベルアップなし）'},
 {id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の全ての攻撃技の威力+1（単体・全体・貫通・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
@@ -76,7 +76,7 @@ function origMagicTargets(no,field,foe,handArr,deckArr,lastNo){const list=(side,
  return[]}
 function origMagicUsable(no,field,foe,handArr,deckArr,lastNo){return origMagicTargets(no,field,foe,handArr,deckArr,lastNo).length>0}
 function origIsAoE(move){return !!move&&['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(move.range)}
-// 全体攻撃に対する特性・散開の合図の軽減を対象リストへ反映する（fieldは受ける側）
+// 全体攻撃・【どこでも】単体技に対する特性・散開の合図の軽減を対象リストへ反映する（fieldは受ける側）
 function origIsSingle(move){return !!move&&[null,undefined,'1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(move.range)}
 // 物理アタック＝◆0の単体技（自爆・大爆発は除く）。ファンファーレのバフとプルンの軽減はこの定義。ドンドコは全ての攻撃技が対象。
 function origIsPhysical(move){return !!move&&move.cost===0&&move.name!=='自爆'&&move.name!=='大爆発'&&origIsSingle(move)}
@@ -116,7 +116,7 @@ function origAdjustTargets(move,field,ts){
  }
  return out;
 }
-// エコーロックの反響: 全体攻撃を受けて生き残っていたら攻撃側へ自分のレベルと同じダメージ（Lv1で1、Lv2で2。盾で軽減される）
+// エコーロックの反響: 全体攻撃・【どこでも】単体技を受けて生き残っていたら攻撃側へ自分のレベルと同じダメージ（Lv1で1、Lv2で2。盾で軽減される）
 function origAfterMove(side,apos,move,targets,atkField,defField,m){
  if(!ORIGINAL_CARDS_ENABLED||!origIsAoE(move))return;
  for(const t of targets){

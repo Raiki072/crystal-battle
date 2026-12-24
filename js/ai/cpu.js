@@ -85,7 +85,7 @@ function cpuLearnSummary(){
  let p=cpuLearnProfile(),d=p.d,top=cpuLearnTopCard();
  let topName=top&&typeof cardForRule==='function'&&cardForRule(top.no,'current')?dn(cardForRule(top.no,'current')):null;
  let pct=Math.round(p.maturity*100);
- return{ pct,text:'学習度 '+pct+'%（観測 '+d.battles+'戦・'+d.actions+'行動）'+(topName?'／よく使うカード：'+topName:'')+(d.attacks?'／全体攻撃率 '+Math.round(p.aoeRate*100)+'%':'')+(cpuLearnSaveFailed?'／⚠️学習データの保存に失敗してるよ':'')};
+ return{ pct,text:'学習度 '+pct+'%（観測 '+d.battles+'戦・'+d.actions+'行動）'+(topName?'／よく使うカード：'+topName:'')+(d.attacks?'／全体攻撃・【どこでも】率 '+Math.round(p.aoeRate*100)+'%':'')+(cpuLearnSaveFailed?'／⚠️学習データの保存に失敗してるよ':'')};
 }
 function cpuLearnReset(){
  cpuLearnCache=cpuLearnDefault();
@@ -237,7 +237,7 @@ function execAiMagic(side,opt){
  else if(effNo===24){let before=t.hp;t.hp=Math.min(t.maxHp,t.hp+(c.effectPower!==undefined?c.effectPower:2));currentFx.hits.push({side:side,pos:opt.targetPos,label:'+'+(t.hp-before),color:'#8de0a5'});log(dn(t)+'を'+(t.hp-before)+'回復！')}
  else if(effNo===25){t.shield=true;t.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:opt.targetPos,label:'盾！',color:'#7ee7ef'});log(dn(t)+'に鋼の守り！（次の'+aiActor(side)+'ターン開始まで）')}
  else if(effNo===30){field.forEach((m,p)=>{if(m){m.shield=true;m.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'盾！',color:'#7ee7ef'})}});log(aiActor(side)+'の味方全員に双盾の守り！')}
- else if(effNo===35){field.forEach((m,p)=>{if(m){m.sankai=true;m.sankaiPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'散開！',color:'#8de0a5'})}});log(aiActor(side)+'の散開の合図！味方全員、全体攻撃ダメージ-'+(c.effectPower!==undefined?c.effectPower:1)+'（次の'+aiActor(side)+'ターン開始まで）')}
+ else if(effNo===35){field.forEach((m,p)=>{if(m){m.sankai=true;m.sankaiPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'散開！',color:'#8de0a5'})}});log(aiActor(side)+'の散開の合図！味方全員、全体攻撃と【どこでも】単体技のダメージ-'+(c.effectPower!==undefined?c.effectPower:1)+'（次の'+aiActor(side)+'ターン開始まで）')}
  else if(effNo===39){if(!t||t.no!==1)return false;castOath(side,field);field.forEach((m,p)=>{if(m&&m.no===1)currentFx.hits.push({side:side,pos:p,label:'誓い！攻+2 HP+2',color:'#ffd54d'})});log('味方のバルドは攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）！')}
  else if(effNo===26||effNo===32){let dmg=c.no===49?(effNo===26?1:3):(c.effectPower!==undefined?c.effectPower:(effNo===26?1:3));log(ROW[opt.targetPos]+'の'+dn(t)+'に'+dn(effCard)+'！'+dmg+'ダメージ！');damage(foeSide,opt.targetPos,dmg)}
  else if(effNo===27){let before=t.atk;if(!t.powerDown){t.atk=Math.max(0,t.atk-1);t.powerDown=true}currentFx.hits.push({side:foeSide,pos:opt.targetPos,label:'攻'+(t.atk-before),color:'#b388ff'});log(dn(t)+'のパワーが1下がった！（1ターン）')}
