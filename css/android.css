@@ -1,4 +1,4 @@
-/* v1.4.80 Android（Chrome）最適化
+/* v1.4.81 Android（Chrome）最適化（v1.4.80＋通常幅スマホの全幅化）
    スクショの症状: 横幅の広いAndroidでメニューが中央の細い列になり文字が小さい。
    対策: 広い画面では幅と文字を広げ、アドレスバーで高さが変わるChrome向けにdvhを使い、
    入力欄は16px（自動ズーム防止）、タップ領域は44px以上を確保する。 */
@@ -86,4 +86,80 @@ img{-webkit-user-drag:none;user-select:none}
   .modal{padding:14px 18px}
   .menuTitle{font-size:26px}
   .menuSec{margin:8px 0}
+}
+
+
+/* v1.4.81 もう一踏ん張り: 通常のAndroid縦持ち（CSS幅360〜430px前後）は
+   600px以上の拡大が効かず、左右に余白が残って文字が小さかった。
+   メニュー・モーダル・バトルを画面幅いっぱいに使い、文字とタップ領域を一段上げる。 */
+@media(max-width:599px){
+  body{
+    font-size:16px;
+    padding-left:max(6px,env(safe-area-inset-left));
+    padding-right:max(6px,env(safe-area-inset-right));
+  }
+  header,main,footer{width:100%;max-width:none}
+  header{padding:10px 4px 6px}
+  .logo{font-size:20px}
+  .pill{font-size:12.5px;padding:7px 11px}
+  .panel{padding:12px 10px;margin:8px 0;border-radius:15px}
+  .status{font-size:14px}
+  .section-title{font-size:12.5px}
+  .small{font-size:13px;line-height:1.65}
+  button{min-height:52px;font-size:16px;padding:14px 12px}
+  .overlay{
+    padding:max(6px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+  }
+  .modal,.menuModal{
+    width:100%;max-width:none;
+    max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);
+    padding:16px 12px;border-radius:16px;
+  }
+  #deckEditOverlay .modal{
+    width:100%;max-width:none!important;
+    max-height:calc(100vh - 12px)!important;max-height:calc(100dvh - 12px)!important;
+    padding:16px 10px;
+  }
+  #simOverlay>div{width:100%;max-width:none!important}
+  .menuTitle{font-size:37px}
+  .menuSub{font-size:14.5px;line-height:1.65}
+  .recordLine{font-size:14px}
+  .menuSec{padding:14px 12px;margin:10px 0;border-radius:15px}
+  .menuSec h2{font-size:16.5px;margin-bottom:10px}
+  .menuSec button{padding:15px 12px;margin:6px 0}
+  .menuSel,.playerNameRow input{min-height:52px;padding:13px 12px}
+  .cpuCharPreview{padding:10px 12px}
+  .rulesBody{font-size:14.5px;line-height:1.8}
+  .rulesBody h2{font-size:17px}
+  .rulesBody h3{font-size:15px}
+  /* バトル: フィールドを全幅にし、キャラと名前・攻/HPを大きく */
+  .lanes{width:100%;max-width:none}
+  #fieldPanel,#simFieldPanel{padding:9px 8px}
+  #fieldPanel .monster,#simFieldPanel .monster{grid-template-columns:76px minmax(0,1fr);column-gap:12px}
+  #fieldPanel .monster.enemy,#simFieldPanel .monster.enemy{grid-template-columns:minmax(0,1fr) 76px}
+  #fieldPanel .monster .name,#simFieldPanel .monster .name{font-size:14.5px}
+  #fieldPanel .monster .stats,#simFieldPanel .monster .stats{font-size:12.5px}
+  body.stage25d #fieldPanel .monster .cardArt,body.stage25d #simFieldPanel .monster .cardArt{width:80px;height:80px}
+  body.stage25d #fieldPanel .row-back .monster .cardArt,body.stage25d #simFieldPanel .row-back .monster .cardArt{width:70px;height:70px}
+  .actions{gap:9px}
+  .actions button{font-size:15.5px;padding:14px 8px}
+  .hand{gap:8px}
+  .card{min-height:126px;padding:9px 6px}
+  .card .name{font-size:13px}
+  .card .desc{font-size:11.5px;line-height:1.4}
+  .log{font-size:13px;line-height:1.6;max-height:98px}
+  .deckSec{padding:10px 8px}
+  .deckSecTitle{font-size:14px}
+  .sdBtns button{font-size:13.5px;padding:10px 2px}
+  .packCard{font-size:12px}
+}
+/* さらに狭い端末でも文字は落とさず、余白だけ削る */
+@media(max-width:380px){
+  .overlay{padding:4px 2px}
+  .modal,.menuModal{padding:14px 9px}
+  .menuSec{padding:12px 10px}
+  #fieldPanel .monster,#simFieldPanel .monster{grid-template-columns:70px minmax(0,1fr);column-gap:9px}
+  #fieldPanel .monster.enemy,#simFieldPanel .monster.enemy{grid-template-columns:minmax(0,1fr) 70px}
+  body.stage25d #fieldPanel .monster .cardArt,body.stage25d #simFieldPanel .monster .cardArt{width:74px;height:74px}
+  body.stage25d #fieldPanel .row-back .monster .cardArt,body.stage25d #simFieldPanel .row-back .monster .cardArt{width:65px;height:65px}
 }
