@@ -24,17 +24,17 @@ const ORIGINAL_CARDS_ENABLED=true;
 if(ORIGINAL_CARDS_ENABLED){
 cardDefs.push(
 {id:'orig1',no:33,name:'静寂の鐘守リンネ',emoji:'🔔',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:2,original:true,originalOnly:true,trait:'【静寂の結界】場にいる間、相手の全体攻撃技と【どこでも】単体技の威力-1（対象が前衛でも後衛でも、2体いれば-2）',levels:[{hp:2,atk:1,moves:[{name:'静寂の音',power:1,cost:0,range:'1つ飛び'}]},{hp:2,atk:2,moves:[{name:'静寂の音',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,originalOnly:true,trait:'【反響】全体攻撃、または【どこでも】単体技を受けて生き残ったら、攻撃した敵に自分のレベルと同じダメージ（Lv1で1、Lv2で2）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]},{hp:6,atk:3,moves:[{name:'ストライク',power:3,cost:0,range:null}]}],desc:'前衛'},
+{id:'orig2',no:34,name:'反響ゴーレム・エコーロック',emoji:'🗿',type:'monster',cat:'前衛',rarity:5,cost:2,atk:2,hp:5,original:true,originalOnly:true,trait:'【反響】前衛にいる時、全体攻撃、または【どこでも】単体技を受けて生き残ったら、攻撃した敵に自分のレベルと同じダメージ（Lv1で1、Lv2で2）',levels:[{hp:5,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]},{hp:6,atk:3,moves:[{name:'ストライク',power:3,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig3',no:35,name:'散開の合図',emoji:'🚩',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,originalOnly:true,trait:'次の自分のターン開始まで、味方全員が全体攻撃と【どこでも】単体技で受けるダメージ-1',desc:'次の自分のターン開始まで、味方全員が全体攻撃と【どこでも】単体技で受けるダメージ-1'},
 {id:'orig4',no:36,name:'結界獣バリオン',emoji:'🦁',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,originalOnly:true,trait:'【防壁】前衛にいる間、味方後衛は全体攻撃と【どこでも】単体技の対象にならない',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null},{name:'守護突き',power:2,cost:1,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null},{name:'守護突き',power:3,cost:1,range:null}]}],desc:'前衛'},
 {id:'orig5',no:37,name:'霧隠れフクロウ・ノクタ',emoji:'🦉',type:'monster',cat:'後衛',rarity:4,cost:1,atk:2,hp:2,original:true,originalOnly:true,trait:'【霧隠れ】全体攻撃と【どこでも】単体技で受けるダメージ-1',levels:[{hp:2,atk:2,moves:[{name:'霧羽根',power:2,cost:0,range:'1つ飛び'}]},{hp:4,atk:3,moves:[{name:'霧羽根',power:3,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig6',no:38,name:'結界巫女セレス',emoji:'🔮',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【結界】後衛にいる間、味方前衛が全体攻撃と【どこでも】単体技で受けるダメージ-1',levels:[{hp:4,atk:1,moves:[{name:'結界の矢',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'結界の矢',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig7',no:39,name:'聖盾の誓い',motif:'スパルタス覚醒',emoji:'🛡️',type:'magic',cat:'マジック',rarity:5,cost:2,original:true,trait:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない',desc:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（最大HPも+2、バトル終了まで。後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない'},
 {id:'orig8',no:40,name:'パパトット',motif:'パパトット',emoji:'🐔',type:'monster',cat:'スーパー',rarity:5,cost:0,atk:3,hp:6,original:true,trait:'【王血覚醒】進化時、相手の場のモンスター全員を特性なしのぽよまるに変える（敵全滅の代わり。◆上限・撃破数は増えない）',levels:[{hp:6,atk:3,moves:[{name:'アタック',power:3,cost:0,range:null}]}],desc:'スーパー（HP6・攻3、レベルアップなし）'},
-{id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、1ターンに1回だけ、相方（自分以外の味方）の攻撃技1回の威力+1（単体・全体・貫通・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
+{id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の攻撃技の威力+1（単体・全体・貫通・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
 {id:'orig10',no:42,name:'旗振りペンギン・フラッグ',emoji:'🚩',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【進軍の旗】場にいる間、相方は前後移動・入れ替えをしたターンでも攻撃できる（1ターンに1体まで。攻撃済み・フラッグ自身は対象外）',levels:[{hp:4,atk:1,moves:[{name:'旗なびかせ',power:1,cost:0,range:'どこでも'}]},{hp:5,atk:2,moves:[{name:'旗なびかせ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
 {id:'orig11',no:43,name:'薬草うさぎ・ミント',emoji:'🌿',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【リフレッシュハーブ】召喚時と自分のターン開始時、相方1体のHPを1回復する',levels:[{hp:3,atk:1,moves:[{name:'はっぱ投げ',power:1,cost:0,range:'どこでも'}]},{hp:4,atk:2,moves:[{name:'はっぱ投げ',power:2,cost:0,range:'どこでも'}]}],desc:'後衛'},
-{id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:5,original:true,originalOnly:true,trait:'【かばう】前衛にいる間、味方後衛への単体技・マジックは代わりにプルンが受ける（全体・貫通は通常どおり）。物理アタック（◆0・単体技）で受けるダメージ-1',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
+{id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:6,original:true,originalOnly:true,trait:'【かばう】前衛にいる間、味方後衛への単体技・マジックは代わりにプルンが受ける（全体・貫通は通常どおり）。物理アタック（◆0・単体技）で受けるダメージ-1',levels:[{hp:6,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:7,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig13',no:45,name:'応援ファンファーレ',emoji:'🎺',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1（使用後に召喚した味方にも有効。ドンドコと重なる）',desc:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1。使用後に召喚した味方にも有効で、ドンドコの【太鼓の応援】と重なる。全体・貫通・有料技・マジック・自爆は対象外'},
 {id:'orig14',no:46,name:'星屑の補給',emoji:'⭐',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,originalOnly:true,trait:'モンスターを1枚ドローする',desc:'モンスターを1枚ドローする。手札のモンスターが4枚のときや山札にモンスターがないときは使えない'},
 {id:'orig15',no:47,name:'帰還の羽',emoji:'🪶',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'味方モンスター1体を手札に戻す（HP・レベル・バフはリセット。戻したターンは再召喚できない。スーパーは対象外）',desc:'味方モンスター1体を手札に戻す。HP・レベル・バフ／弱体はリセットされ、次に召喚するとLv1・HP満タン。戻したターンは再召喚できない。スーパーは対象外'},
@@ -80,9 +80,9 @@ function origIsAoE(move){return !!move&&['まっすぐ','貫通','一直線','�
 function origIsSingle(move){return !!move&&[null,undefined,'1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(move.range)}
 // 物理アタック＝◆0の単体技（自爆・大爆発は除く）。ファンファーレのバフとプルンの軽減はこの定義。ドンドコは全ての攻撃技が対象。
 function origIsPhysical(move){return !!move&&move.cost===0&&move.name!=='自爆'&&move.name!=='大爆発'&&origIsSingle(move)}
-function origDondokoBonus(atkField,apos,move){if(!ORIGINAL_CARDS_ENABLED||!atkField||!move)return 0;const other=atkField[1-apos];return other&&other.no===41&&!other.dondokoUsed&&origTraitActive(other)?1:0}
-// ドンドコ【太鼓の応援】は1ターン1回。相方が実際に攻撃した時点で消費する（対象選択キャンセル・ダイヤ不足では消費しない）
-function origDondokoConsume(atkField,apos,move){if(!origDondokoBonus(atkField,apos,move))return false;atkField[1-apos].dondokoUsed=true;return true}
+function origDondokoBonus(atkField,apos,move){if(!ORIGINAL_CARDS_ENABLED||!atkField||!move)return 0;const other=atkField[1-apos];return other&&other.no===41&&origTraitActive(other)?1:0}
+// ドンドコ【太鼓の応援】は回数制限なし（v1.4.82の1ターン1回調整は取り消し）
+function origDondokoConsume(atkField,apos,move){return false}
 function origMoveBonus(m,atkField,apos,move){return ((m&&m.powerUp)?1:0)+((m&&m.oathAtk)||0)-((m&&m.powerDown)?1:0)+origDondokoBonus(atkField,apos,move)+((m&&m.fanfare&&origIsPhysical(move))?1:0)+origChargeBonus(m,move)+origGrowthBonus(m)}
 function origPurunGuard(field){return !!(ORIGINAL_CARDS_ENABLED&&field&&field[0]&&field[0].no===44&&origTraitActive(field[0])&&field[1])}
 function origMagicRedirectPos(field,pos){return origPurunGuard(field)&&pos===1?0:pos}
@@ -118,10 +118,11 @@ function origAdjustTargets(move,field,ts){
  }
  return out;
 }
-// エコーロックの反響: 全体攻撃・【どこでも】単体技を受けて生き残っていたら攻撃側へ自分のレベルと同じダメージ（Lv1で1、Lv2で2。盾で軽減される）
+// エコーロックの反響: 前衛にいる時だけ、全体攻撃・【どこでも】単体技を受けて生き残っていたら攻撃側へ自分のレベルと同じダメージ（Lv1で1、Lv2で2。盾で軽減される）
 function origAfterMove(side,apos,move,targets,atkField,defField,m){
  if(!ORIGINAL_CARDS_ENABLED||!origIsAoE(move))return;
  for(const t of targets){
+  if(t.pos!==0)continue; // 後衛のエコーロックは反響しない
   const echo=defField[t.pos];
   if(!echo||echo.no!==34||!origTraitActive(echo)||echo.hp<=0)continue;
   if(atkField[apos]!==m||m.hp<=0)break;
