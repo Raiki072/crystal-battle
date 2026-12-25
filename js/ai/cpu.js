@@ -284,7 +284,7 @@ function aiTurn(side,gen){
  if(++specTurns>160){ended=true;bgmSetBattle(false);$('resultEmoji').textContent='🤝';$('resultTitle').textContent='引き分け';$('resultText').textContent='長引いたので観戦を終了したよ。';$('resultRecord').textContent='';setResultButtons('もう一度観戦');let _dm=$('resultOverlay').querySelector('.modal');_dm.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');return}
  turn=side;selected=null;pendingMove=null;pendingMagic=null;specMagicUsed=false;
 if(typeof origTurnStartMagic==='function')origTurnStartMagic(side,side==='you'?you:cpu,side==='you'?cpu:you,side==='you'?hand:cpuHand,side==='you'?youDeck:cpuDeck,side==='you'?cpuHand:hand); const field=side==='you'?you:cpu,foe=side==='you'?cpu:you,myHand=side==='you'?hand:cpuHand;
- field.forEach(m=>{if(m){m.shield=false;m.sankai=false;m.attacked=false;m.actionsUsed=0;m.flagBoostUsed=false}});
+ field.forEach(m=>{if(m){m.shield=false;m.sankai=false;m.attacked=false;m.actionsUsed=0;m.flagBoostUsed=false;m.dondokoUsed=false}});
  if(side==='you')youStone=youMax;else cpuStone=cpuMax
  if(!specFirstTurn[side])draw(side);
  specFirstTurn[side]=false;
@@ -377,7 +377,7 @@ function masterMonsterValue(m,pos,field){
  if(m.no===53&&!m.sealed)v+=(m.charge||0)*0.55+0.3; // ボルトンの充電
  if(m.no===56&&!m.sealed)v+=(2-(m.growth||0))*0.45; // モリモリの成長余地
  if(m.shadowBound)v-=0.7; // 影踏み中は動けない
- if(field){const o=field[1-pos];if(m.no===41&&!m.sealed&&o)v+=1.1;if(m.no===42&&!m.sealed&&o&&!m.flagBoostUsed)v+=0.8;if(m.no===43&&!m.sealed&&o)v+=o.hp<o.maxHp?0.9:0.45;if(m.no===44&&!m.sealed&&pos===0&&o)v+=1.0;if(o&&o.no===41&&!o.sealed&&m.no!==41)v+=0.7}
+ if(field){const o=field[1-pos];if(m.no===41&&!m.sealed&&o)v+=1.1;if(m.no===42&&!m.sealed&&o&&!m.flagBoostUsed)v+=0.8;if(m.no===43&&!m.sealed&&o)v+=o.hp<o.maxHp?0.9:0.45;if(m.no===44&&!m.sealed&&pos===0&&o)v+=1.0;if(o&&o.no===41&&!o.sealed&&!o.dondokoUsed&&m.no!==41)v+=0.7}
  return v;
 }
 // そのモンスターが次のターンに与えられる最大ダメージ（撃破ボーナス込み）
@@ -497,6 +497,7 @@ function masterAttackSims(st,apos,mv,chosen){
  const m=base.me[apos];
  base.stone-=mv.cost;
  m.attacked=true;
+ if(typeof origDondokoConsume==='function')origDondokoConsume(base.me,apos,mv);
  const hadPowerUp=!!m.powerUp;
  let credits=m.levelCredits||0;
  for(const t of targets){
@@ -662,7 +663,7 @@ function masterActions(st){
  return out;
 }
 function masterSignature(st){
- const f=field=>field.map(m=>m?[m.no,m.hp,m.lv,m.attacked?1:0,m.shield?1:0,m.powerDown?1:0,m.powerUp?1:0,m.sankai?1:0,m.actionsUsed||0,m.flagBoostUsed?1:0,m.sealed?1:0,m.fanfare?1:0,m.shadowBound?1:0,m.charge||0,m.growth||0,m.curseUid||''].join(','):'-').join('|');
+ const f=field=>field.map(m=>m?[m.no,m.hp,m.lv,m.attacked?1:0,m.shield?1:0,m.powerDown?1:0,m.powerUp?1:0,m.sankai?1:0,m.actionsUsed||0,m.flagBoostUsed?1:0,m.dondokoUsed?1:0,m.sealed?1:0,m.fanfare?1:0,m.shadowBound?1:0,m.charge||0,m.growth||0,m.curseUid||''].join(','):'-').join('|');
  return[f(st.me),f(st.foe),st.stone,st.meMax,st.foeMax,st.magicUsed?1:0,st.oath,
   st.hand.map(c=>c.no+(c.returnedThisTurn?'r':'')+(c.bananaSealed?'b':'')).sort().join(','),(st.deck||[]).map(c=>c.no).join(','),st.fanfare?1:0,st.lastFoe||0,st.bananaSealed?1:0].join('#');
 }
@@ -759,7 +760,7 @@ function masterTakeTurn(){
 }
 
 function cpuTurn(){
- if(ended)return;let gen=battleGen;turn='cpu';if(typeof origTurnStartMagic==='function')origTurnStartMagic('cpu',cpu,you,cpuHand,cpuDeck,hand);cpu.forEach(m=>{if(m){m.shield=false;m.sankai=false;m.flagBoostUsed=false}});you.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0);m.powerDown=false}});cpuStone=cpuMax;if(!cpuFirstTurn){draw('cpu')}cpuFirstTurn=false;pushForward(cpu,'CPUの');if(typeof origMintTurnStart==='function')origMintTurnStart(cpu);render();setTimeout(()=>{if(gen!==battleGen||ended)return;pushForward(cpu,'CPUの');
+ if(ended)return;let gen=battleGen;turn='cpu';if(typeof origTurnStartMagic==='function')origTurnStartMagic('cpu',cpu,you,cpuHand,cpuDeck,hand);cpu.forEach(m=>{if(m){m.shield=false;m.sankai=false;m.flagBoostUsed=false;m.dondokoUsed=false}});you.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0);m.powerDown=false}});cpuStone=cpuMax;if(!cpuFirstTurn){draw('cpu')}cpuFirstTurn=false;pushForward(cpu,'CPUの');if(typeof origMintTurnStart==='function')origMintTurnStart(cpu);render();setTimeout(()=>{if(gen!==battleGen||ended)return;pushForward(cpu,'CPUの');
   if(cpuIsMaster()){
    // ノワール: 補正なしで1ターンを読み切るプランナーに任せる
    masterMagicUsedTurn=false;
@@ -783,6 +784,6 @@ function cpuTurn(){
   while(cpuMagicLeft>0&&!ended){if(tryAiMagic('cpu','post'))cpuMagicLeft--;else break}
   }
   if(!alive(you).length&&alive(cpu).length>=2)log('フィールドを立て直そう！');
-  checkWin();waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;m.flagBoostUsed=false}});if(typeof origMintTurnStart==='function')origMintTurnStart(you);cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;clearLevelRights(m)}});you.forEach(m=>{if(m){m.shield=false;m.sankai=false}});cpu.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0);m.powerDown=false}});let _firstYou=youFirstTurn;if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;if(typeof origTurnStartMagic==='function')origTurnStartMagic('you',you,cpu,hand,youDeck,cpuHand);render();log(myName()+'のターン！ダイヤが上限まで回復。')}});
+  checkWin();waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;m.flagBoostUsed=false;m.dondokoUsed=false}});if(typeof origMintTurnStart==='function')origMintTurnStart(you);cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;clearLevelRights(m)}});you.forEach(m=>{if(m){m.shield=false;m.sankai=false}});cpu.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0);m.powerDown=false}});let _firstYou=youFirstTurn;if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;if(typeof origTurnStartMagic==='function')origTurnStartMagic('you',you,cpu,hand,youDeck,cpuHand);render();log(myName()+'のターン！ダイヤが上限まで回復。')}});
  },650)}
 
