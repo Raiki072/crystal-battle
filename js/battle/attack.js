@@ -1,5 +1,6 @@
 // 攻撃処理・マジック使用
 function moveTargets(apos,move,field,bonus){
+ if(!move||move.power<=0)return[]; // 威力0のダミー通常攻撃（後衛キャラ等）はバフが乗っても使えない
  bonus=bonus||0;
  const has=p=>!!field[p];
  let ts;
