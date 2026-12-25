@@ -34,7 +34,7 @@ cardDefs.push(
 {id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の攻撃技の威力+1（単体・全体・貫通・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig10',no:42,name:'旗振りペンギン・フラッグ',emoji:'🚩',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【進軍の旗】場にいる間、相方は前後移動・入れ替えをしたターンでも攻撃できる（1ターンに1体まで。攻撃済み・フラッグ自身は対象外）',levels:[{hp:4,atk:1,moves:[{name:'旗なびかせ',power:1,cost:0,range:'1つ飛び'}]},{hp:5,atk:2,moves:[{name:'旗なびかせ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig11',no:43,name:'薬草うさぎ・ミント',emoji:'🌿',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【リフレッシュハーブ】召喚時と自分のターン開始時、相方1体のHPを1回復する',levels:[{hp:3,atk:1,moves:[{name:'はっぱ投げ',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'はっぱ投げ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:6,original:true,originalOnly:true,trait:'【かばう】前衛にいる間、味方後衛への単体技・マジックは代わりにプルンが受ける（全体・貫通は通常どおり）。物理アタック（◆0・単体技）で受けるダメージ-1',levels:[{hp:6,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:7,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
+{id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:6,original:true,originalOnly:true,trait:'【かばう】前衛にいる間、味方後衛への単体技・マジックは代わりにプルンが受ける（全体・貫通は通常どおり）。前衛からの物理アタック（◆0・単体技）で受けるダメージ-1（後衛からの攻撃は軽減できない）',levels:[{hp:6,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:7,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig13',no:45,name:'応援ファンファーレ',emoji:'🎺',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1（使用後に召喚した味方にも有効。ドンドコと重なる）',desc:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1。使用後に召喚した味方にも有効で、ドンドコの【太鼓の応援】と重なる。全体・貫通・有料技・マジック・自爆は対象外'},
 {id:'orig15',no:47,name:'帰還の羽',emoji:'🪶',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'味方モンスター1体を手札に戻す（HP・レベル・バフはリセット。戻したターンは再召喚できない。スーパーは対象外）',desc:'味方モンスター1体を手札に戻す。HP・レベル・バフ／弱体はリセットされ、次に召喚するとLv1・HP満タン。戻したターンは再召喚できない。スーパーは対象外'},
 {id:'orig16',no:48,name:'封印の札',emoji:'🔒',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'敵1体の特性を次の自分のターン開始まで無効化する',desc:'敵モンスター1体の特性を、次の自分のターン開始まで無効化する（封印した直後から効く）。発動済みの召喚時特性は遡って消えない。封印中にレベルアップ／進化しても封印は続く'},
@@ -93,7 +93,7 @@ function origMagicRedirectPos(field,pos){return origPurunGuard(field)&&pos===1?0
 function origMintHeal(field,pos){const mint=field&&field[pos],partner=field&&field[1-pos];if(!mint||mint.no!==43||!origTraitActive(mint)||!partner)return false;const heal=Math.min(1,partner.maxHp-partner.hp);if(heal>0){partner.hp+=heal;log('特性【リフレッシュハーブ】！'+dn(mint)+'が'+dn(partner)+'をHP'+heal+'回復！')}return heal>0}
 function origMintTurnStart(field){if(!field)return;field.forEach((m,p)=>{if(m&&m.no===43)origMintHeal(field,p);if(m&&m.no===56&&origTraitActive(m)){m.growth=(m.growth||0)+1;m.maxHp+=1;m.hp+=1;m.atk+=1;log('特性【すくすく】！'+dn(m)+'が成長した！（最大HP+1・HP+1・攻/技威力+1、成長+'+m.growth+'）')}})}
 function origFlagGrant(field,movedPos){const flag=field&&field[1-movedPos],m=field&&field[movedPos];if(!m||m.no===42||!flag||flag.no!==42||!origTraitActive(flag)||flag.flagBoostUsed)return false;flag.flagBoostUsed=true;m.attacked=false;log('特性【進軍の旗】！'+dn(m)+'は入れ替えしたターンでも攻撃できる！');return true}
-function origAdjustTargets(move,field,ts){
+function origAdjustTargets(move,field,ts,apos){
  if(!ORIGINAL_CARDS_ENABLED||!field)return ts;
  let out=ts;
  // プルン【かばう】: 前衛プルンがいる間、後衛への単体技は威力どおり（後衛-1なし）でプルンへ
@@ -116,8 +116,8 @@ function origAdjustTargets(move,field,ts){
    return {...t,pos:t.pos,power:Math.max(0,p)};
   });
  }
- // プルン: 物理アタックで受けるダメージ-1（かばった場合も、直接狙われた場合も）
- if(origIsPhysical(move)){
+ // プルン: 前衛からの物理アタックで受けるダメージ-1（かばった場合も、直接狙われた場合も）。後衛の殴りはカットできない
+ if(origIsPhysical(move)&&apos!==1){
   out=out.map(t=>{const target=field[t.pos];return target&&target.no===44&&origTraitActive(target)?{...t,power:Math.max(0,t.power-1),purunReduced:true}:t});
  }
  return out;
