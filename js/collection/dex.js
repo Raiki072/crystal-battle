@@ -8,7 +8,7 @@ function dexRender(){
  const q=document.getElementById('dexSearch').value.trim();
  const list=cardsForRule(dexRule).filter(c=>(dexFilter==='全部'||c.cat===dexFilter)&&(!q||dn(c).includes(q)||c.name.includes(q)||(c.motif&&c.motif.includes(q))));
  const _sel=cardForRule(dexSelected,dexRule);const _selHidden=_sel&&!list.some(c=>c.no===dexSelected)?`<div style="grid-column:1/-1"><span class="dexSelectedBadge">✓ 選択中</span> No.${String(_sel.no).padStart(3,'0')} ${dn(_sel)}（絞り込みで一覧に表示されていません）</div>`:'';
- document.getElementById('dexGrid').innerHTML=_selHidden+(list.map(c=>`<button class="secondary${dexSelected===c.no?' dexSelected':''}" data-dex="${c.no}" aria-pressed="${dexSelected===c.no}" style="text-align:left;padding:10px">${dexSelected===c.no?'<div><span class="dexSelectedBadge">✓ 選択中</span></div>':''}<div><img class="cardArt" style="width:64px;height:64px" src="${ART[c.no]}" alt=""></div><div>No.${String(c.no).padStart(3,'0')} ${dn(c)}</div><div class="small">${c.motif?'モチーフ：'+c.motif:(c.original?'オリジナルカード（オリジナルモードのみ）':'モチーフ：'+c.name)}</div><div class="small">${c.cat} R${c.rarity}${c.type==='monster'?' HP'+c.hp:''}</div></button>`).join('')||'<div>該当なし</div>');
+ document.getElementById('dexGrid').innerHTML=_selHidden+(list.map(c=>`<button class="secondary${dexSelected===c.no?' dexSelected':''}" data-dex="${c.no}" aria-pressed="${dexSelected===c.no}" style="text-align:left;padding:10px">${dexSelected===c.no?'<div><span class="dexSelectedBadge">✓ 選択中</span></div>':''}<div><img class="cardArt" style="width:64px;height:64px" src="${ART[c.no]}" alt=""></div><div>No.${String(c.no).padStart(3,'0')} ${dn(c)}</div><div class="small">${c.motif?'モチーフ：'+c.motif:(c.original?'オリジナルカード（オリジナルモードのみ）':'モチーフ：'+c.name)}</div><div class="small">${c.cat} R${c.rarity}${c.type==='monster'?' HP'+c.hp:''}</div><div class="small" style="color:#ffd54d">${c.type==='magic'?(typeof origMagicCostLabel==='function'?origMagicCostLabel(c):'◆'+c.cost):c.levels[0].moves.map(m=>dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':' 【前衛→敵前衛】')).join('／')}</div></button>`).join('')||'<div>該当なし</div>');
 }
 function dexEvoHtml(c){
  const supName=BASE2SUPER[c.name];
@@ -141,15 +141,16 @@ pushFx({kind:k.kind,icon:k.icon,local:true,fromEl:atk,hits});playFx();
 });
 }
 function openSim(no){if(no)simNo=no;const ov=document.getElementById('simOverlay');ov.style.display='block';ov.scrollTop=0;simRender();const sel=document.querySelector('#simPicker [aria-pressed="true"]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'})}
-function dexShow(no){
+function dexShow(no,scroll){
  fxQueue=fxQueue.filter(e=>!e.local);
  const c=cardForRule(no,dexRule);if(!c)return;dexSelected=no;dexRender();
  let h=`<h3 style="margin:4px 0">${c.emoji} No.${String(c.no).padStart(3,'0')} ${dn(c)} <span class="dexSelectedBadge">✓ 選択中</span></h3><div class="small">${c.motif?'モチーフ：'+c.motif:(c.original?'オリジナルカード（オリジナルモードのみ）':'モチーフ：'+c.name)}</div><div class="small">${c.cat}／レアリティ${c.rarity}／${c.type==='magic'?(typeof origMagicCostLabel==='function'?origMagicCostLabel(c):'◆'+c.cost):(c.cat==='スーパー'?'直接召喚不可・進化のみ':'召喚◆不要')}／${cardRuleName(dexRule)}の能力${cardRuleDiffers(c.no)?'（※ルールで能力が違う）':''}</div>`;
- h+=dexEvoHtml(c);if(typeof origTraitHtml==='function')h+=origTraitHtml(c); // ORIGINAL_HOOK
+ h+=dexEvoHtml(c);
  if(c.type==='magic')h+=`<p>${c.desc}</p>`;
- else{if(c.no===15)h+='<p><b>特技：</b>「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がる（レベルは上がらない）。</p>';h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}${c.original?'':'（モチーフ技：'+m.name+'）'} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':''}`).join('<br>')}</div>`).join('')}
+ else{h+='<div style="margin-top:8px;padding:8px 10px;border:1px solid #ffd54d;border-radius:10px;background:#141833"><b>技・射程</b><br>'+c.levels.map((l,i)=>'Lv'+(i+1)+' HP'+l.hp+'：'+l.moves.map(m=>dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':' 【前衛→敵前衛のみ】')).join('／')).join('<br>')+'</div>';if(c.no===15)h+='<p><b>特技：</b>「剛角突進」を受けたモンスターは、次の攻撃1回だけパワーが1上がる（レベルは上がらない）。</p>';h+=c.levels.map((l,i)=>`<div style="margin-top:8px"><b>Lv${i+1}</b> HP${l.hp}<br>${l.moves.map(m=>`・${dmn(m.name)}${c.original?'':'（モチーフ技：'+m.name+'）'} 威力${m.power}${m.cost?' ◆'+m.cost:''}${m.range?' 【'+m.range+'】':' 【前衛→敵前衛のみ】'}`).join('<br>')}</div>`).join('')}
+ if(typeof origTraitHtml==='function')h+=origTraitHtml(c); // ORIGINAL_HOOK
 document.getElementById('dexDetail').innerHTML=h;
-document.getElementById('dexDetail').querySelectorAll('[data-dexevo]').forEach(b=>b.onclick=()=>dexShow(+b.dataset.dexevo));
+document.getElementById('dexDetail').querySelectorAll('[data-dexevo]').forEach(b=>b.onclick=()=>dexShow(+b.dataset.dexevo,true));if(scroll)document.getElementById('dexDetail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 ['summonBtn','attackBtn','magicBtn'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.getElementById('fieldPanel').scrollIntoView({behavior:'smooth',block:'start'})));
 document.getElementById('moveArea').addEventListener('click',e=>{if(e.target.closest('button'))document.getElementById('fieldPanel').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -159,4 +160,4 @@ document.getElementById('menuSimBtn').onclick=()=>openSim();
 document.getElementById('simClose').onclick=()=>{resetFx();document.getElementById('simOverlay').style.display='none'};
 document.getElementById('dexSearch').oninput=dexRender;
 document.getElementById('dexFilters').onclick=e=>{let b=e.target.closest('[data-dexf]');if(b){dexFilter=b.dataset.dexf;dexRender()}};
-document.getElementById('dexGrid').onclick=e=>{let b=e.target.closest('[data-dex]');if(b)dexShow(+b.dataset.dex)};
+document.getElementById('dexGrid').onclick=e=>{let b=e.target.closest('[data-dex]');if(b)dexShow(+b.dataset.dex,true)};
