@@ -1,5 +1,5 @@
 // BGM・SE（ボーカル音声はbase64埋め込みのまま。assets/sounds/ への分離はバイナリpush手段が使えるようになってから）
-// --- Battle BGM (WebAudio loop, 7 tracks) ---
+// --- Battle BGM (WebAudio loop, 8 tracks) ---
 const BGM_TRACKS=[
  {name:'疾走バトル',stepMs:170,bassType:'triangle',leadType:'square',bassGain:0.16,leadGain:0.11,hat:true,
   bass:[110,110,130.81,98,110,110,146.83,164.81],
@@ -28,7 +28,14 @@ const BGM_TRACKS=[
         493.88,587.33,783.99,739.99,659.25,587.33,493.88,440,
         493.88,587.33,659.25,783.99,739.99,659.25,587.33,493.88,
         523.25,587.33,493.88,440,392,440,493.88,587.33],
-  chords:[[392,493.88,587.33],[440,523.25,659.25],[493.88,587.33,739.99],[392,493.88,587.33]]}
+  chords:[[392,493.88,587.33],[440,523.25,659.25],[493.88,587.33,739.99],[392,493.88,587.33]]},
+ {name:'ワッショイ☆フィーバー',stepMs:118,bassType:'triangle',leadType:'sine',bassGain:0.16,leadGain:0.15,hat:false,festival:true,len:64,
+  bass:[130.81,98,110,87.31],
+  lead:[659.25,0,783.99,0,880,0,783.99,659.25,587.33,0,659.25,0,0,0,523.25,0,
+        659.25,0,783.99,0,880,0,1046.5,0,880,783.99,659.25,587.33,659.25,0,0,0,
+        659.25,0,783.99,0,880,0,783.99,659.25,587.33,0,659.25,783.99,880,0,783.99,0,
+        1046.5,0,880,783.99,659.25,587.33,523.25,587.33,659.25,0,659.25,0,0,0,0,0],
+  chords:[[523.25,659.25,783.99],[493.88,587.33,783.99],[440,523.25,659.25],[440,523.25,698.46]]}
 ];
 // カード選択（デッキ編集）専用曲: 明るい長調の跳ねるアルペジオ＋きらめきでワクワク感
 const BGM_DECK_TRACK={name:'ワクワクデッキ',stepMs:150,bassType:'triangle',leadType:'triangle',bassGain:0.15,leadGain:0.14,hat:true,deck:true,len:32,
@@ -85,6 +92,11 @@ function bgmNoise(t,d,g,fType,fFreq){if(!bgmNoiseBuf){bgmNoiseBuf=bgmCtx.createB
 function bgmKick(t){let o=bgmCtx.createOscillator(),gn=bgmCtx.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+0.11);gn.gain.setValueAtTime(0.5,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.13);o.connect(gn);gn.connect(bgmDest());o.start(t);o.stop(t+0.14)}
 function bgmGuitarCut(chord,t){chord.forEach(f=>{let o=bgmCtx.createOscillator(),gn=bgmCtx.createGain(),hp=bgmCtx.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;hp.type='highpass';hp.frequency.value=700;gn.gain.setValueAtTime(0.045,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.07);o.connect(hp);hp.connect(gn);gn.connect(bgmDest());o.start(t);o.stop(t+0.08)})}
 function bgmFunkBass(f,t,g){if(!f)return;let o=bgmCtx.createOscillator(),gn=bgmCtx.createGain(),lp=bgmCtx.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=750;gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.16);o.connect(lp);lp.connect(gn);gn.connect(bgmDest());o.start(t);o.stop(t+0.17)}
+
+function bgmTaiko(t,hi){let o=bgmCtx.createOscillator(),gn=bgmCtx.createGain();o.type='sine';o.frequency.setValueAtTime(hi?330:185,t);o.frequency.exponentialRampToValueAtTime(hi?190:68,t+0.13);gn.gain.setValueAtTime(hi?0.28:0.46,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.19);o.connect(gn);gn.connect(bgmDest());o.start(t);o.stop(t+0.2);bgmNoise(t,0.05,hi?0.10:0.07,'lowpass',hi?2600:900)}
+function bgmClap(t){[0,0.021,0.042].forEach(off=>bgmNoise(t+off,0.055,0.16,'bandpass',1550));bgmNoise(t+0.045,0.13,0.07,'bandpass',1550)}
+function bgmFlute(f,t,d,g){if(!f)return;let o=bgmCtx.createOscillator(),o2=bgmCtx.createOscillator(),gn=bgmCtx.createGain(),gn2=bgmCtx.createGain(),lfo=bgmCtx.createOscillator(),lg=bgmCtx.createGain();o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;gn2.gain.value=0.22;lfo.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*0.007,t+d*0.6);lfo.connect(lg).connect(o.frequency);gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(g,t+0.025);gn.gain.setValueAtTime(g,t+d*0.68);gn.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(gn);o2.connect(gn2);gn2.connect(gn);gn.connect(bgmDest());o.start(t);o.stop(t+d+0.03);o2.start(t);o2.stop(t+d+0.03);lfo.start(t);lfo.stop(t+d+0.03)}
+function bgmPluck(f,t){if(!f)return;let o=bgmCtx.createOscillator(),gn=bgmCtx.createGain(),lp=bgmCtx.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=2100;gn.gain.setValueAtTime(0.052,t);gn.gain.exponentialRampToValueAtTime(0.001,t+0.095);o.connect(lp);lp.connect(gn);gn.connect(bgmDest());o.start(t);o.stop(t+0.1)}
 let bgmHealAt=0;
 function bgmTick(){if(!((bgmBattle&&bgmOn)||(bgmDeck&&deckBgmOn))||!bgmCtx||document.hidden||bgmPaused)return;
  if(bgmCtx.state!=='running'){let nowMs=Date.now();if(nowMs-bgmHealAt>1000){bgmHealAt=nowMs;try{let pr=bgmCtx.resume();if(pr&&pr.then)pr.then(()=>{bgmApplyGain();bgmSyncSilent();bgmSyncVocal()}).catch(()=>{})}catch(e){}}return}
@@ -108,6 +120,19 @@ function bgmTick(){if(!((bgmBattle&&bgmOn)||(bgmDeck&&deckBgmOn))||!bgmCtx||docu
   bgmFunkBass(tr.bass[i],t,tr.bassGain);
   if([0,3,6,10,12,15].includes(s16))bgmGuitarCut(tr.chords[bar],t);
   bgmNote(tr.lead[i],t,tr.stepMs/1000*1.6,tr.leadType,tr.leadGain);
+  bgmStep++;return}
+ if(tr.festival){let bar=Math.floor(i/16)%4,s16=i%16,root=tr.bass[bar],chord=tr.chords[bar];
+  if(s16%4===0)bgmKick(t);
+  if(s16===4||s16===12)bgmClap(t);
+  if(s16%4===2)bgmNoise(t,0.09,0.075,'highpass',7600);
+  else if(s16%2===1)bgmNoise(t,0.028,0.032,'highpass',8600);
+  if([0,6,8,14].includes(s16))bgmTaiko(t,false);
+  if([3,11].includes(s16))bgmTaiko(t,true);
+  if(s16%2===0)bgmNote(s16%8===6?root*2:root,t,tr.stepMs/1000*1.7,tr.bassType,tr.bassGain);
+  if([2,5,7,10,13,15].includes(s16))bgmPluck(chord[[2,5,7,10,13,15].indexOf(s16)%3],t);
+  bgmFlute(tr.lead[i],t,tr.stepMs/1000*1.85,tr.leadGain);
+  if(bar===3&&[8,10,12,14].includes(s16))bgmVoice([392,440,523.25,587.33][(s16-8)/2],t,0.17,0.075,BGM_VOWELS[0],BGM_VOWELS[0]);
+  else if(s16===12||s16===14)bgmVoice(s16===12?392:523.25,t,0.15,0.055,BGM_VOWELS[0],BGM_VOWELS[0]);
   bgmStep++;return}
  if(i%2===0)bgmNote(tr.bass[(i/2)%8],t,tr.stepMs/1000*1.3,tr.bassType,tr.bassGain);
  if(tr.choir2){bgmChoir(tr.lead[i],t,tr.stepMs/1000*1.9,tr.leadGain,i);
