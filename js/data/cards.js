@@ -34,7 +34,7 @@ cardDefs.push(
 {id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の攻撃技の威力+1（単体・全体・貫通・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig10',no:42,name:'旗振りペンギン・フラッグ',emoji:'🚩',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【進軍の旗】場にいる間、相方は前後移動・入れ替えをしたターンでも攻撃できる（1ターンに1体まで。攻撃済み・フラッグ自身は対象外）',levels:[{hp:4,atk:1,moves:[{name:'旗なびかせ',power:1,cost:0,range:'1つ飛び'}]},{hp:5,atk:2,moves:[{name:'旗なびかせ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig11',no:43,name:'薬草うさぎ・ミント',emoji:'🌿',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【リフレッシュハーブ】召喚時と自分のターン開始時、相方1体のHPを1回復する',levels:[{hp:3,atk:1,moves:[{name:'はっぱ投げ',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'はっぱ投げ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:6,original:true,originalOnly:true,trait:'【かばう】前衛にいる間、味方後衛への単体技・マジックは代わりにプルンが受ける（全体・貫通は通常どおり）。前衛からの物理アタック（◆0・単体技）で受けるダメージ-1（後衛からの攻撃は軽減できない）',levels:[{hp:6,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:7,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
+{id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:6,original:true,originalOnly:true,trait:'【単体軽減】前衛からの物理アタック（◆0・単体技）で受けるダメージ-1（後衛からの攻撃は軽減できない）',levels:[{hp:6,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:7,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig13',no:45,name:'応援ファンファーレ',emoji:'🎺',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1（使用後に召喚した味方にも有効。ドンドコと重なる）',desc:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1。使用後に召喚した味方にも有効で、ドンドコの【太鼓の応援】と重なる。全体・貫通・有料技・マジック・自爆は対象外'},
 {id:'orig15',no:47,name:'帰還の羽',emoji:'🪶',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'味方モンスター1体を手札に戻す（HP・レベル・バフはリセット。戻したターンは再召喚できない。スーパーは対象外）',desc:'味方モンスター1体を手札に戻す。HP・レベル・バフ／弱体はリセットされ、次に召喚するとLv1・HP満タン。戻したターンは再召喚できない。スーパーは対象外'},
 {id:'orig16',no:48,name:'封印の札',emoji:'🔒',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'敵1体の特性を次の自分のターン開始まで無効化する',desc:'敵モンスター1体の特性を、次の自分のターン開始まで無効化する（封印した直後から効く）。発動済みの召喚時特性は遡って消えない。封印中にレベルアップ／進化しても封印は続く'},
@@ -65,12 +65,12 @@ function origBalanceHp(a,b){if(!a||!b)return null;const total=a.hp+b.hp;let x=Ma
 function origMagicTargets(no,field,foe,handArr,deckArr,lastNo){const list=(side,f)=>f.map((m,pos)=>m?{side,pos}:null).filter(Boolean);const noT=[{side:null,pos:null}];
  if(no===45)return field.some(Boolean)?noT:[];
  if(no===47)return list('me',field).filter(t=>field[t.pos].cat!=='スーパー');
- if(no===48)return list('foe',foe).filter(t=>foe[t.pos].trait&&origTraitActive(foe[t.pos])&&!(origPurunGuard(foe)&&t.pos===1));
+ if(no===48)return list('foe',foe).filter(t=>foe[t.pos].trait&&origTraitActive(foe[t.pos]));
  if(no===49){const hist=Array.isArray(lastNo)?lastNo:(lastNo?[lastNo]:[]);const seen=new Set(),out=[];hist.forEach(n=>{if(!n||n===49)return;origMagicTargets(n,field,foe,handArr,deckArr,0).forEach(t=>{const k=t.side+':'+t.pos;if(!seen.has(k)){seen.add(k);out.push(t)}})});return out}
  if(no===50)return field[0]&&field[1]&&origBalanceHp(field[0],field[1])?noT:[];
  if(no===39)return list('me',field).filter(t=>field[t.pos].no===1);
  if([24,25,28].includes(no))return list('me',field);
- if([26,27,29,32].includes(no))return list('foe',foe).filter(t=>!(origPurunGuard(foe)&&t.pos===1));
+ if([26,27,29,32].includes(no))return list('foe',foe);
  if(no===30||no===35)return field.some(Boolean)?noT:[];
  if(no===31)return[...(field[0]&&field[1]&&!origFieldBound(field)?list('me',field):[]),...(foe[0]&&foe[1]&&!origFieldBound(foe)?list('foe',foe):[])];
  return[]}
@@ -88,20 +88,12 @@ function origDondokoBonus(atkField,apos,move){if(!ORIGINAL_CARDS_ENABLED||!atkFi
 // ドンドコ【太鼓の応援】は回数制限なし（v1.4.82の1ターン1回調整は取り消し）
 function origDondokoConsume(atkField,apos,move){return false}
 function origMoveBonus(m,atkField,apos,move){return ((m&&m.powerUp)?1:0)+((m&&m.oathAtk)||0)-((m&&m.powerDown)?1:0)+origDondokoBonus(atkField,apos,move)+((m&&m.fanfare&&origIsPhysical(move))?1:0)+origChargeBonus(m,move)+origGrowthBonus(m)}
-function origPurunGuard(field){return !!(ORIGINAL_CARDS_ENABLED&&field&&field[0]&&field[0].no===44&&origTraitActive(field[0])&&field[1])}
-function origMagicRedirectPos(field,pos){return origPurunGuard(field)&&pos===1?0:pos}
 function origMintHeal(field,pos){const mint=field&&field[pos],partner=field&&field[1-pos];if(!mint||mint.no!==43||!origTraitActive(mint)||!partner)return false;const heal=Math.min(1,partner.maxHp-partner.hp);if(heal>0){partner.hp+=heal;log('特性【リフレッシュハーブ】！'+dn(mint)+'が'+dn(partner)+'をHP'+heal+'回復！')}return heal>0}
 function origMintTurnStart(field){if(!field)return;field.forEach((m,p)=>{if(m&&m.no===43)origMintHeal(field,p);if(m&&m.no===56&&origTraitActive(m)){m.growth=(m.growth||0)+1;m.maxHp+=1;m.hp+=1;m.atk+=1;log('特性【すくすく】！'+dn(m)+'が成長した！（最大HP+1・HP+1・攻/技威力+1、成長+'+m.growth+'）')}})}
 function origFlagGrant(field,movedPos){const flag=field&&field[1-movedPos],m=field&&field[movedPos];if(!m||m.no===42||!flag||flag.no!==42||!origTraitActive(flag)||flag.flagBoostUsed)return false;flag.flagBoostUsed=true;m.attacked=false;log('特性【進軍の旗】！'+dn(m)+'は入れ替えしたターンでも攻撃できる！');return true}
 function origAdjustTargets(move,field,ts,apos){
  if(!ORIGINAL_CARDS_ENABLED||!field)return ts;
  let out=ts;
- // プルン【かばう】: 前衛プルンがいる間、後衛への単体技は威力どおり（後衛-1なし）でプルンへ
- if(origIsSingle(move)&&origPurunGuard(field)){
-  out=out.map(t=>t.pos===1?{pos:0,power:move.power,redirected:true}:t);
-  const by={};out.forEach(t=>{if(!by[t.pos]||t.power>by[t.pos].power||(t.redirected&&!by[t.pos].redirected))by[t.pos]=t});
-  out=Object.values(by).sort((a,b)=>a.pos-b.pos);
- }
  if(origIsAoE(move)){
   const rinnePower=field.filter(m=>m&&m.no===33&&origTraitActive(m)).reduce((sum,m)=>sum+(m.traitPower!==undefined?m.traitPower:1),0);const rinne=rinnePower>0;
   const barionFront=!!(field[0]&&field[0].no===36&&origTraitActive(field[0]));
@@ -116,7 +108,7 @@ function origAdjustTargets(move,field,ts,apos){
    return {...t,pos:t.pos,power:Math.max(0,p)};
   });
  }
- // プルン: 前衛からの物理アタックで受けるダメージ-1（かばった場合も、直接狙われた場合も）。後衛の殴りはカットできない
+ // プルン【単体軽減】: 前衛からの物理アタックで受けるダメージ-1。後衛の殴りはカットできない（かばうは廃止）
  if(origIsPhysical(move)&&apos!==1){
   out=out.map(t=>{const target=field[t.pos];return target&&target.no===44&&origTraitActive(target)?{...t,power:Math.max(0,t.power-1),purunReduced:true}:t});
  }
