@@ -46,35 +46,53 @@ function execMoveInner(side,apos,move,chosenPos){
  if(currentFx){if(currentFx.hits.length||currentFx.selfBoom)pushFx(currentFx);currentFx=null}if(cpuWipeFx)pushFx(cpuWipeFx);if(fxQueue.length)fxBusy=true;pendingMove=null;checkWin();render();playFx();return true;
 }
 function attack(i){if(turn!=='you'||ended||fxBusy)return;let m=you[i];if(!m||m.attacked)return;execMove('you',i,m.levels[m.lv].moves[0])}
-function magicTargetList(c){
+function magicTargetList(c,effNo){if(c.no===49&&effNo)return origMagicTargets(effNo,you,cpu,hand,youDeck,0).map(t=>({side:t.side==='me'?'you':t.side==='foe'?'cpu':null,pos:t.pos}));
  const list=(side,field)=>field.map((m,pos)=>m?{side,pos}:null).filter(Boolean);
  if(c.no===39)return list('you',you).filter(t=>you[t.pos].no===1);
  if([24,25,28].includes(c.no))return list('you',you);
  if([26,27,29,32].includes(c.no))return list('cpu',cpu).filter(t=>!(typeof origPurunGuard==='function'&&origPurunGuard(cpu)&&t.pos===1));
  if(c.no===31)return [...(you[0]&&you[1]&&!(typeof origFieldBound==='function'&&origFieldBound(you))?list('you',you):[]),...(cpu[0]&&cpu[1]&&!(typeof origFieldBound==='function'&&origFieldBound(cpu))?list('cpu',cpu):[])];
- if([45,47,48,49,50].includes(c.no)&&typeof origMagicTargets==='function')return origMagicTargets(c.no,you,cpu,hand,youDeck,typeof lastMagicNo!=='undefined'?lastMagicNo.cpu:0).map(t=>({side:t.side==='me'?'you':t.side==='foe'?'cpu':null,pos:t.pos}));
+ if([45,47,48,50].includes(c.no)&&typeof origMagicTargets==='function')return origMagicTargets(c.no,you,cpu,hand,youDeck,0).map(t=>({side:t.side==='me'?'you':t.side==='foe'?'cpu':null,pos:t.pos}));
  return [];
 }
 function magic(i){return onlineAction(()=>{
  if(pendingMagic){pendingMagic=null;log('マジックの対象選択をキャンセルした。');render();return}
  if(turn!=='you'||ended||fxBusy)return;
- let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<(typeof origMagicCost==='function'?origMagicCost(c,typeof lastMagicNo!=='undefined'?lastMagicNo.cpu:0):c.cost))return;
+ let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<(typeof origMagicCost==='function'?origMagicCost(c,typeof origMirrorHistory==='function'?origMirrorHistory('cpu'):0):c.cost))return;
  if(c.bananaSealed){log('「'+dn(c)+'」はバナナに封じられてる！次の自分のターンまで使えないよ');return}
  if(typeof pendingSummonTrait!=='undefined'&&pendingSummonTrait){log('先に召喚時特性の対象を選んでね');return}
+ if(c.no===49){
+  const cands=(typeof origMirrorCandidates==='function')?origMirrorCandidates(origMirrorHistory('cpu'),you,cpu,hand,youDeck,youStone):[];
+  if(!cands.length){log('逆転の鏡は使えない！（相手がまだマジックを使っていないか、指定できるマジックの対象がいないか、◆が足りない）');return}
+  if(cands.length===1){const ts=magicTargetList(c,cands[0].no);if(ts.length===1||[30,35,45,50].includes(cands[0].no)){magicInner(i,ts[0]||null,cands[0].no);return}pendingMagic={i,targets:ts,mirrorNo:cands[0].no};pendingMove=null;selected=i;log('逆転の鏡で「'+dn(cands[0].card)+'」を指定！対象をタップしてね');render();return}
+  pendingMagic={i,targets:[],mirrorChoices:cands.map(x=>({no:x.no,cost:x.cost}))};pendingMove=null;selected=i;
+  log('逆転の鏡！コピーするマジックを指定してね');render();return;
+ }
  const targets=magicTargetList(c);
  if([30,35,45,50].includes(c.no)){if(typeof origMagicTargets==='function'&&!origMagicTargets(c.no,you,cpu,hand,youDeck,0).length){log(c.no===50?'命の天秤は使えない！（味方が2体いないか、HPがすでに均等）':'対象がいない！');return}if(!alive(you).length&&(c.no===30||c.no===35||c.no===45)){log('対象がいない！');return}magicInner(i,null);return}
- if(!targets.length){log(c.no===31?'位置転換できる側がいない！（前衛と後衛が両方いる側が必要）':c.no===39?'「聖盾の誓い」は盾騎士バルドにしか使えない！（場にバルドがいない）':c.no===49?'逆転の鏡は使えない！（相手がまだマジックを使っていないか、最後が逆転の鏡か、コピー先の対象がいないか、コピー先の◆が足りない）':c.no===47?'帰還の羽は使えない！（戻せる味方モンスターがいない）':c.no===48?'封印の札は使えない！（特性のある敵がいない）':'対象がいない！');return}
+ if(!targets.length){log(c.no===31?'位置転換できる側がいない！（前衛と後衛が両方いる側が必要）':c.no===39?'「聖盾の誓い」は盾騎士バルドにしか使えない！（場にバルドがいない）':c.no===49?'逆転の鏡は使えない！（相手がまだマジックを使っていないか、指定できるマジックの対象がいないか、◆が足りない）':c.no===47?'帰還の羽は使えない！（戻せる味方モンスターがいない）':c.no===48?'封印の札は使えない！（特性のある敵がいない）':'対象がいない！');return}
  if(targets.length===1||(c.no===31&&new Set(targets.map(t=>t.side)).size===1)){magicInner(i,targets[0]);return}
  pendingMagic={i,targets};pendingMove=null;selected=i;
  log(dn(c)+'の対象をタップしてね'+(c.no===31?'（入れ替える側のモンスター）':''));
  render();
 })}
-function magicInner(i,target){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];const _mcost=(typeof origMagicCost==='function'&&c)?origMagicCost(c,typeof lastMagicNo!=='undefined'?lastMagicNo.cpu:0):(c?c.cost:0);if(!c||c.type!=='magic'||usedMagic||youStone<_mcost||c.bananaSealed)return;
+function chooseMirrorMagic(no){
+ if(!pendingMagic||!pendingMagic.mirrorChoices||turn!=='you'||ended||fxBusy)return;
+ const i=pendingMagic.i,c=hand[i];
+ if(!c||c.no!==49||!origMirrorHistory('cpu').includes(no)){log('そのマジックは指定できない！');return}
+ const cand=origMirrorCandidates(origMirrorHistory('cpu'),you,cpu,hand,youDeck,youStone).find(x=>x.no===no);
+ if(!cand){log('逆転の鏡は使えない！（対象がいないか◆が足りない）');pendingMagic=null;render();return}
+ const ts=magicTargetList(c,no);
+ if(ts.length===1||[30,35,45,50].includes(no)){pendingMagic=null;magicInner(i,ts[0]||null,no);return}
+ pendingMagic={i,targets:ts,mirrorNo:no};selected=i;
+ log('逆転の鏡で「'+dn(cand.card)+'」を指定！対象をタップしてね');render();
+}
+function magicInner(i,target,mirrorNo){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];const _mcost=(c&&c.no===49)?(typeof origMirrorCost==='function'?origMirrorCost(mirrorNo):null):(c?c.cost:0);if(!c||c.type!=='magic'||usedMagic||_mcost===null||youStone<_mcost||c.bananaSealed)return;
 pendingMagic=null;
 const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',fromPos:you[0]?0:1,moveName:c.name,hits:[]};
  let tPos=target&&target.side==='cpu'?target.pos:(cpu[0]?0:1);if(typeof origMagicRedirectPos==='function'&&origMagicRedirectPos(cpu,tPos)!==tPos){tPos=0;log('特性【かばう】！'+dn(cpu[0])+'が後衛をかばった！')}const t=cpu[tPos],mPos=target&&target.side==='you'?target.pos:(you[0]?0:1),me=you[mPos];
  let effNo=c.no,effCard=c;
- if(c.no===49){effNo=(typeof lastMagicNo!=='undefined'?lastMagicNo.cpu:0);effCard=effNo?cardForRule(effNo,battleRule()):null;if(!effCard||effNo===49){log('逆転の鏡は使えない！');currentFx=null;return}log('逆転の鏡！相手の「'+dn(effCard)+'」をコピー！（◆'+_mcost+'）')}
+ if(c.no===49){effNo=mirrorNo||0;effCard=effNo?cardForRule(effNo,battleRule()):null;if(!effCard||effNo===49||!origMirrorHistory('cpu').includes(effNo)){log('逆転の鏡は使えない！（相手が使ったマジックを指定してね）');currentFx=null;return}log('逆転の鏡！相手の「'+dn(effCard)+'」を指定してコピー！（◆'+_mcost+'）')}
  if(effNo===45){if(!alive(you).length){log('対象がいない！');currentFx=null;return}fanfareTurn.you=true;you.forEach((m,p)=>{if(m){m.fanfare=true;currentFx.hits.push({side:'you',pos:p,label:'応援+1',color:'#ffb74d'})}});log('応援ファンファーレ！このターン、味方全員の物理アタック威力+1！')}
 
  else if(effNo===47){if(!me||me.cat==='スーパー'){log('帰還の羽は使えない！');currentFx=null;return}let _card=cardForRule(me.no,battleRule());_card.returnedThisTurn=true;hand.push(_card);you[mPos]=null;currentFx.hits.push({side:'you',pos:mPos,label:'帰還！',color:'#f8bbd0'});log('帰還の羽！'+dn(me)+'が手札に戻った！（このターンは再召喚できない）')}
@@ -92,4 +110,4 @@ const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',f
  else if(effNo===28){if(!me){log('対象がいない！');currentFx=null;return}setLevel(me,me.lv+(Math.random()<.5?-1:1));currentFx.hits.push({side:'you',pos:mPos,label:'Lv'+(me.lv+1),color:'#ffd36a'});log(ROW[mPos]+'の'+dn(me)+'はLv'+(me.lv+1)+'になった！')}
  else if(effNo===29){if(!t){log('対象がいない！');currentFx=null;return}let beforeLv=t.lv;setLevel(t,t.lv-1);currentFx.hits.push({side:'cpu',pos:tPos,label:'Lv'+(t.lv+1),color:'#b388ff'});log(ROW[tPos]+'の'+dn(t)+(t.lv===beforeLv?'はこれ以上レベルが下がらない！':'はLv'+(t.lv+1)+'に下がった！'))}
  else if(effNo===31){let f=target?(target.side==='cpu'?cpu:you):(alive(cpu).length===2?cpu:you);if(!(f[0]&&f[1])||(typeof origFieldBound==='function'&&origFieldBound(f))){log('位置転換できる側がいない！（影踏み中は入れ替えできない）');currentFx=null;return}let tmp=f[0];f[0]=f[1];f[1]=tmp;[0,1].forEach(p=>{if(f[p])currentFx.hits.push({side:f===cpu?'cpu':'you',pos:p,label:'位置転換',color:'#7ee7ef'})});log('位置転換！'+(f===cpu?(onlineMode?'相手側':'CPU側'):'自分側')+'の前衛と後衛が入れ替わった！')}
- if(typeof lastMagicNo!=='undefined')lastMagicNo.you=c.no; if(typeof cpuLearnObserve==='function')cpuLearnObserve('magic',{no:c.no});youStone-=_mcost;{let _mi=hand.indexOf(c);if(_mi>=0)hand.splice(_mi,1)}selected=null;usedMagic=true;if(currentFx){if(currentFx.hits.length)pushFx(currentFx);currentFx=null}if(fxQueue.length)fxBusy=true;checkWin();render();playFx()}
+ if(typeof origRecordMagic==='function')origRecordMagic('you',effNo); if(typeof cpuLearnObserve==='function')cpuLearnObserve('magic',{no:c.no});youStone-=_mcost;{let _mi=hand.indexOf(c);if(_mi>=0)hand.splice(_mi,1)}selected=null;usedMagic=true;if(currentFx){if(currentFx.hits.length)pushFx(currentFx);currentFx=null}if(fxQueue.length)fxBusy=true;checkWin();render();playFx()}

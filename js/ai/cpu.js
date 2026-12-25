@@ -31,11 +31,11 @@ function cpuChar(){return CPU_CHARS[cpuLevel]||CPU_CHARS.normal}
 const CPU_MASTER_ART="data:image/webp;base64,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";
 const CPU_LEARN_KEY='cb-cpu-learning-v1';
 let cpuLearnCache=null,cpuLearnSaveFailed=false;
-function cpuLearnDefault(){return{v:1,battles:0,masterBattles:0,playerWins:0,playerLosses:0,actions:0,cards:{},deckCards:{},summons:{},summonPos:[0,0],attacks:0,aoeAttacks:0,paidAttacks:0,targetPos:[0,0],magic:{},magicUses:0,levelUps:0,evolutions:0,updatedAt:0}}
+function cpuLearnDefault(){return{v:1,battles:0,masterBattles:0,playerWins:0,playerLosses:0,actions:0,cards:{},deckCards:{},summons:{},summonPos:[0,0],attacks:0,aoeAttacks:0,paidAttacks:0,targetPos:[0,0],magic:{},magicUses:0,levelUps:0,evolutions:0,lastDecks:{current:null,new:null},updatedAt:0}}
 function cpuLearnLoad(){
  if(cpuLearnCache)return cpuLearnCache;
  let d=cpuLearnDefault();
- try{let raw=localStorage.getItem(CPU_LEARN_KEY);if(raw){let o=JSON.parse(raw);if(o&&typeof o==='object'&&!Array.isArray(o)){d={...d,...o};for(let k of ['cards','deckCards','summons','magic'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};for(let k of ['summonPos','targetPos'])if(!Array.isArray(d[k])||d[k].length!==2)d[k]=[0,0]}}}catch(e){}
+ try{let raw=localStorage.getItem(CPU_LEARN_KEY);if(raw){let o=JSON.parse(raw);if(o&&typeof o==='object'&&!Array.isArray(o)){d={...d,...o};for(let k of ['cards','deckCards','summons','magic'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};for(let k of ['summonPos','targetPos'])if(!Array.isArray(d[k])||d[k].length!==2)d[k]=[0,0];if(!d.lastDecks||typeof d.lastDecks!=='object'||Array.isArray(d.lastDecks))d.lastDecks={current:null,new:null};for(let k of ['current','new'])if(d.lastDecks[k]&&(!Array.isArray(d.lastDecks[k].monsters)||!Array.isArray(d.lastDecks[k].magic)))d.lastDecks[k]=null}}}catch(e){}
  cpuLearnCache=d;return d;
 }
 function cpuLearnSave(){let d=cpuLearnLoad();d.updatedAt=Date.now();let ok=false;try{let raw=JSON.stringify(d);localStorage.setItem(CPU_LEARN_KEY,raw);ok=localStorage.getItem(CPU_LEARN_KEY)===raw}catch(e){ok=false}cpuLearnSaveFailed=!ok;return ok}
@@ -57,6 +57,17 @@ function cpuLearnBattleStart(){
  let d=cpuLearnLoad();d.battles++;if(cpuLevel==='master')d.masterBattles++;
  let seen=new Set();
  [...(typeof youDeck!=='undefined'?youDeck:[]),...(typeof hand!=='undefined'?hand:[])].forEach(c=>{if(c&&c.no&&!seen.has(c.no)){seen.add(c.no);cpuLearnInc(d.deckCards,c.no)}});
+ // 前回デッキとして丸ごと把握する。ノワールのデッキはこれより前に組まれているので、
+ // 今回の編成には使われず、次回「同じデッキを潰す」対策編成にだけ効く。
+ try{
+  const monsters=[...(typeof youDeck!=='undefined'?youDeck:[]),...(typeof hand!=='undefined'?hand:[])].filter(c=>c&&c.type==='monster'&&c.cat!=='スーパー').map(c=>c.no);
+  const magic=(typeof hand!=='undefined'?hand:[]).filter(c=>c&&c.type==='magic').map(c=>c.no);
+  const sup=(typeof hand!=='undefined'?hand:[]).find(c=>c&&c.cat==='スーパー');
+  if(monsters.length>=8&&typeof ruleMode!=='undefined'){
+   if(!d.lastDecks||typeof d.lastDecks!=='object')d.lastDecks={current:null,new:null};
+   d.lastDecks[normalizeCardRule(ruleMode)]={monsters:monsters.slice(0,10),magic:magic.slice(0,4),super:sup?sup.no:0,at:Date.now()};
+  }
+ }catch(e){}
  cpuLearnSave();cpuLearnRefreshPreview();
 }
 function cpuLearnResult(win){
@@ -81,11 +92,75 @@ function cpuLearnTopCard(){
  Object.keys(d.cards).forEach(no=>{let n=+d.cards[no]||0;if(n>bn){bn=n;best=+no}});
  return best?{no:best,count:bn}:null;
 }
+// ===== 前回デッキ分析（ノワールが次戦で潰すための対策材料） =====
+let cpuMasterCounter=null;
+function cpuLearnLastDeck(rule){
+ const d=cpuLearnLoad(),r=normalizeCardRule(rule);
+ const last=d.lastDecks&&d.lastDecks[r];
+ if(!last||!Array.isArray(last.monsters)||last.monsters.length<8)return null;
+ return{rule:r,monsters:last.monsters.filter(no=>Number.isFinite(+no)).map(Number).slice(0,10),
+  magic:(Array.isArray(last.magic)?last.magic:[]).filter(no=>Number.isFinite(+no)).map(Number).slice(0,4),
+  super:+last.super||0,at:+last.at||0};
+}
+function cpuLastDeckAnalysis(rule){
+ const last=cpuLearnLastDeck(rule);if(!last)return null;
+ const counts={},magicCounts={};
+ last.monsters.forEach(no=>counts[no]=(counts[no]||0)+1);
+ last.magic.forEach(no=>magicCounts[no]=(magicCounts[no]||0)+1);
+ const a={rule:last.rule,last,counts,magicCounts,super:last.super,
+  front:0,back:0,aoe:0,aoePower:0,backReach:0,backSnipe:0,pierce:0,highHp:0,lowHp:0,
+  highAtk:0,evoBases:0,trait:0,support:0,antiAoe:0,selfDestruct:0,core:[]};
+ const coreScore={};
+ last.monsters.forEach(no=>{
+  const c=cardForRule(no,last.rule);if(!c)return;
+  if(c.cat==='前衛')a.front++;else if(c.cat==='後衛')a.back++;
+  if(c.hp>=5)a.highHp++;if(c.hp<=3)a.lowHp++;if(c.atk>=2)a.highAtk++;
+  if(BASE2SUPER[c.name])a.evoBases++;
+  if(c.trait)a.trait++;
+  if([33,38,41,42,43].includes(no))a.support++;
+  if([33,34,36,37,38].includes(no))a.antiAoe++;
+  const moves=(c.levels&&c.levels[0]&&c.levels[0].moves)||[];
+  let core=counts[no]*1.2+(BASE2SUPER[c.name]?2.2:0)+(c.trait?1.1:0)+c.rarity*.25;
+  if(moves.some(m=>typeof origIsAoE==='function'&&origIsAoE(m)&&m.power>0)){
+   a.aoe++;a.aoePower+=Math.max(...moves.filter(m=>origIsAoE(m)).map(m=>m.power));core+=1.6;
+  }
+  if(moves.some(m=>m.range&&m.power>0))a.backReach++;
+  if(moves.some(m=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(m.range)&&m.power>0))a.backSnipe++;
+  if(moves.some(m=>['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)&&m.power>0))a.pierce++;
+  if(moves.some(m=>m.name==='自爆'||m.name==='大爆発'))a.selfDestruct++;
+  coreScore[no]=Math.max(coreScore[no]||0,core);
+ });
+ a.core=Object.keys(coreScore).map(Number).sort((x,y)=>coreScore[y]-coreScore[x]).slice(0,4);
+ a.coreScore=coreScore;
+ a.magicDamage=(magicCounts[26]?1:0)+(magicCounts[32]?1:0);
+ a.magicShield=(magicCounts[25]?1:0)+(magicCounts[30]?1:0)+(magicCounts[35]?1:0);
+ a.focus=[];
+ if(a.aoe>=3)a.focus.push('全体攻撃'+a.aoe+'枚');
+ if(a.evoBases>=3)a.focus.push('進化元'+a.evoBases+'枚');
+ if(a.support>=2)a.focus.push('後衛サポート'+a.support+'枚');
+ if(a.back>=6)a.focus.push('後衛'+a.back+'枚');
+ if(a.front>=7)a.focus.push('前衛'+a.front+'枚');
+ if(a.antiAoe>=3)a.focus.push('全体攻撃対策'+a.antiAoe+'枚');
+ if(a.highHp>=5)a.focus.push('高HP'+a.highHp+'枚');
+ if(!a.focus.length)a.focus.push('核は'+a.core.slice(0,2).map(no=>{const c=cardForRule(no,last.rule);return c?dn(c):''}).filter(Boolean).join('・'));
+ return a;
+}
+function cpuMasterCounterAnalysis(rule){
+ const r=normalizeCardRule(rule);
+ if(cpuMasterCounter&&cpuMasterCounter.rule===r)return cpuMasterCounter;
+ return cpuLastDeckAnalysis(r);
+}
+function cpuMasterCounterLog(){
+ const a=(typeof ruleMode!=='undefined')?cpuMasterCounterAnalysis(ruleMode):null;
+ if(!a)return'';
+ return '🧠前回デッキ把握済み（'+a.focus.join('・')+'）。対策編成で潰しにくるよ！';
+}
 function cpuLearnSummary(){
  let p=cpuLearnProfile(),d=p.d,top=cpuLearnTopCard();
  let topName=top&&typeof cardForRule==='function'&&cardForRule(top.no,'current')?dn(cardForRule(top.no,'current')):null;
  let pct=Math.round(p.maturity*100);
- return{ pct,text:'学習度 '+pct+'%（観測 '+d.battles+'戦・'+d.actions+'行動）'+(topName?'／よく使うカード：'+topName:'')+(d.attacks?'／全体攻撃・【どこでも】率 '+Math.round(p.aoeRate*100)+'%':'')+(cpuLearnSaveFailed?'／⚠️学習データの保存に失敗してるよ':'')};
+ const lastTexts=['current','new'].map(r=>{const a=cpuLastDeckAnalysis(r);return a?(r==='new'?'スピード':'オリジナル')+'前回デッキ把握済み（'+a.focus.join('・')+'）':''}).filter(Boolean);
+ return{ pct,text:'学習度 '+pct+'%（観測 '+d.battles+'戦・'+d.actions+'行動）'+(topName?'／よく使うカード：'+topName:'')+(d.attacks?'／全体攻撃・【どこでも】率 '+Math.round(p.aoeRate*100)+'%':'')+(lastTexts.length?'／'+lastTexts.join('／'):'')+(cpuLearnSaveFailed?'／⚠️学習データの保存に失敗してるよ':'')};
 }
 function cpuLearnReset(){
  cpuLearnCache=cpuLearnDefault();
@@ -93,11 +168,18 @@ function cpuLearnReset(){
  cpuLearnSave();renderCpuCharPreview();
 }
 function cpuIsMaster(){return cpuLevel==='master'&&!(typeof spectateMode!=='undefined'&&spectateMode)}
-// 最強用デッキ：強カードを軸に、学習した傾向へ対策カードを寄せる（前衛5・後衛5、ルール内カードのみ）
+// 最強用デッキ：前衛5・後衛5の縛りなし。モンスター10枚の内訳は自由（同じキャラ2枚まで）で、
+// 強カード・学習した傾向への対策・前衛/後衛どちらでも戦える編成・シナジーを評価して本気で組む。
+// 補正なし（プレイヤーと同じ合法範囲のデッキ構築だけ）。
 function cpuMasterDeck(rule){
  let cards=cardsForRule(rule),p=cpuLearnProfile(),d=p.d;
- const baseScore={9:9,11:9,13:9,3:8,4:8,15:7,16:7,5:6,1:5,2:4,34:7,36:7,20:9,7:8,8:8,19:8,23:8,37:8,33:6,38:7,18:4,17:6,22:7,41:7,42:6,43:7,44:8,52:7,53:7,54:8,55:6,56:7};
+ // 前回デッキ（同じルール）を把握して、今回はその対策編成で潰しにいく
+ const counter=cpuLastDeckAnalysis(rule);cpuMasterCounter=counter;
+ const baseScore={9:9,11:9,13:9,3:8,4:8,15:5.5,16:7,5:6,1:5,2:4,34:9,36:7,20:9,7:8,8:8,19:8,23:8,37:8,33:6,38:7,18:4,17:6,22:7,41:8.5,42:6,43:7,44:10,52:7,53:7,54:7,55:6,56:7};
+ let top=cpuLearnTopCard();let topCard=top?cardForRule(top.no,rule):null;
+ const scoreMap={};
  function score(c){
+  if(scoreMap[c.no]!==undefined)return scoreMap[c.no];
   let s=(baseScore[c.no]||5)+c.rarity*.35+c.hp*.45+c.atk*.7+((c.actions||1)-1)*2.2;
   if(BASE2SUPER[c.name])s+=1.6;
   // 全体攻撃が多い相手には軽減・反響・防壁を厚く
@@ -105,22 +187,105 @@ function cpuMasterDeck(rule){
   // レベルアップ／進化が多い相手には単体火力と弱体オーラを評価
   if(p.levelRate>.7&&[20,22,13,9].includes(c.no))s+=1.2*p.maturity;
   if(p.levelRate>.7&&c.no===2&&normalizeCardRule(rule)==='current')s+=1.5*p.maturity;
-  // よく使われるカードが後衛なら後衛を狙える技、前衛なら前衛突破を評価
-  let top=cpuLearnTopCard();
-  if(top){let tc=cardForRule(top.no,rule);if(tc&&tc.cat==='後衛'&&c.levels&&c.levels[0].moves.some(m=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(m.range)))s+=1.4*p.maturity}
+  if(counter){
+   const cnt=counter.counts,mg=counter.magicCounts;
+   const moves=(c.levels&&c.levels[0]&&c.levels[0].moves)||[];
+   const hasAoe=moves.some(m=>typeof origIsAoE==='function'&&origIsAoE(m)&&m.power>0);
+   const hasPierce=moves.some(m=>['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)&&m.power>0);
+   const hasBackSnipe=moves.some(m=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(m.range)&&m.power>0);
+   const maxPower=Math.max(0,...moves.map(m=>m.power||0));
+   // 全体攻撃・自爆が多い前回デッキには軽減・反響・防壁を厚くして受け切る
+   if(counter.aoe>=3&&[33,34,36,37,38].includes(c.no))s+=2.2+Math.min(2.4,counter.aoe*.35);
+   if(counter.selfDestruct>=1&&[33,34,37,38].includes(c.no))s+=1.2;
+   // 後衛・サポートが多いなら後衛を直接潰せる技と、移動封じ／マジック封じを評価
+   if(counter.back>=5||counter.support>=2){
+    if(hasBackSnipe)s+=1.5;
+    if([52,55].includes(c.no))s+=1.6;
+    if(c.no===44)s+=0.8;
+   }
+   // 進化元が多いなら、進化前に潰せる単体火力・影踏み・道連れ・弱体オーラを評価
+   if(counter.evoBases>=3){
+    if(maxPower>=3)s+=1.1;
+    if([52,54].includes(c.no))s+=1.3;
+    if(c.no===2)s+=1.6;
+   }
+   // 高HP前衛が多いなら貫通・全体・応援・道連れで押し切る
+   if(counter.highHp>=5){
+    if(hasPierce)s+=1.3;
+    if([41,54].includes(c.no))s+=1.2;
+   }
+   // 低HPが多いなら全体攻撃でまとめて潰す
+   if(counter.lowHp>=5&&hasAoe)s+=1.5;
+   // 相手が全体攻撃対策を厚くしているなら、単体火力と封印系で特性ごと潰す
+   if(counter.antiAoe>=3){
+    if(!hasAoe&&maxPower>=2)s+=1.0;
+    if([52,55].includes(c.no))s+=0.9;
+    if(hasAoe)s-=0.7;
+   }
+   // 前回の核そのものへの名指し対策
+   if(cnt[44]&&hasPierce)s+=1.4;                 // プルンのかばうを貫通で抜く
+   if(cnt[34]&&hasBackSnipe)s+=1.2;              // エコーロックに反響されない後衛狙い
+   if((cnt[41]||cnt[42]||cnt[43])&&hasBackSnipe)s+=0.9; // サポートを先に潰す
+   if(cnt[56]&&maxPower>=3)s+=0.9;               // 育つ前にモリモリを潰す
+   if(cnt[54]&&c.hp>=5)s+=0.6;                   // 道連れを受けても残るHP
+   if(mg[39]&&cnt[1]&&maxPower>=3)s+=0.9;        // 誓いバルドを火力で潰す
+   if((mg[26]||mg[32]||mg[45])&&[37,44].includes(c.no))s+=0.9; // マジック火力への受け
+  }
+  // よく使われるカードが後衛なら後衛を狙える技を評価
+  if(topCard&&topCard.cat==='後衛'&&c.levels&&c.levels[0].moves.some(m=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(m.range)))s+=1.4*p.maturity;
   // 多少の揺らぎで毎回同じデッキに固定しない（最強でも読み切られにくく）
   s+=Math.random()*.35;
-  return s;
+  scoreMap[c.no]=s;return s;
  }
- // デッキ構築も頭脳のうち: プレイヤーと同じ「同じキャラ2枚まで」の範囲で強カードを2枚積み
- const dup5=list=>{let top=list.slice(0,3);return[top[0],top[0],top[1],top[1],top[2]].filter(Boolean)};
- let front=dup5(cards.filter(c=>c.cat==='前衛').sort((a,b)=>score(b)-score(a)));
- let back=dup5(cards.filter(c=>c.cat==='後衛').sort((a,b)=>score(b)-score(a)));
- // バルドを入れるなら誓いも使える形に寄せる／入れないなら誓いは候補から外れる
- return shuf([...front,...back]);
+ const pool=cards.filter(c=>c.cat==='前衛'||c.cat==='後衛');
+ // 分類の枚数ではなく「前衛で戦えるか／後衛で戦えるか」で編成を評価する（縛りは無し）
+ const frontCap=c=>c.cat==='前衛'||c.hp>=5;
+ const backCap=c=>c.levels[0].moves.some(m=>m.range&&m.power>0)||[33,38,41,42,43].includes(c.no);
+ const attacker=c=>c.levels[0].moves.some(m=>m.power>=2&&m.name!=='自爆');
+ function deckValue(list){
+  const cnt={};let v=0;
+  for(const c of list){cnt[c.no]=(cnt[c.no]||0)+1;v+=score(c)*(cnt[c.no]>1?0.96:1)}
+  v+=3.0*Math.min(list.filter(frontCap).length,5);
+  v+=3.0*Math.min(list.filter(backCap).length,5);
+  if(cnt[41])v+=0.45*Math.min(list.filter(attacker).length,6);
+  if(cnt[44])v+=0.6*Math.min(list.filter(c=>[33,38,41,42,43,20,23,37].includes(c.no)).length,4);
+  if(cnt[43])v+=0.35*Math.min(list.filter(c=>c.hp>=5).length,5);
+  if(cnt[42])v+=0.3*Math.min(list.filter(c=>c.cat==='後衛').length,4);
+  const dupPen={41:2.2,42:1.2,43:1.0,36:1.0,38:0.6,44:0.4,52:0.8,55:0.8};
+  for(const no in dupPen)if(cnt[no]>1)v-=dupPen[no];
+  const bases=new Set(list.filter(c=>BASE2SUPER[c.name]).map(c=>c.no));
+  v+=Math.min(bases.size,3)*0.5;
+  return v;
+ }
+ // 貪欲に10枚選び、入れ替えで改善する限り磨く
+ let list=[];
+ while(list.length<10){
+  let best=null,bv=-Infinity;
+  for(const c of pool){
+   if(list.filter(x=>x.no===c.no).length>=2)continue;
+   const v=deckValue([...list,c]);
+   if(v>bv){bv=v;best=c}
+  }
+  if(!best)break;
+  list.push(best);
+ }
+ let improved=true,guard=0;
+ while(improved&&guard++<20){
+  improved=false;const cur=deckValue(list);
+  outer:for(let i=0;i<list.length;i++){
+   for(const c of pool){
+    if(c.no===list[i].no)continue;
+    if(list.filter((x,j)=>j!==i&&x.no===c.no).length>=2)continue;
+    const cand=list.slice();cand[i]=c;
+    if(deckValue(cand)>cur+1e-9){list=cand;improved=true;break outer}
+   }
+  }
+ }
+ return shuf(list);
 }
 function cpuMasterSuper(monsters,rule){
- const pref=[14,10,12,40,21,6];
+ const counter=cpuMasterCounterAnalysis(rule);
+ const pref=(counter&&counter.evoBases>=4)?[40,14,10,12,21,6]:[14,10,12,40,21,6];
  let cands=monsters.filter(m=>BASE2SUPER[m.name]).map(m=>cardByNameForRule(BASE2SUPER[m.name],rule)).filter(Boolean);
  cands.sort((a,b)=>(pref.indexOf(a.no)<0?99:pref.indexOf(a.no))-(pref.indexOf(b.no)<0?99:pref.indexOf(b.no)));
  return cands[0]||null;
@@ -132,6 +297,17 @@ function cpuMasterMagic(n,rule,monsters){
  if(p.aoeRate>.18){score[30]+=3;score[35]+=5}
  if(p.levelRate>.7){score[27]+=3;score[29]+=4}
  if(p.magicRate>1.2){score[25]+=2;score[30]+=2}
+ const counter=cpuMasterCounterAnalysis(rule);
+ if(counter){
+  if(counter.aoe>=3){score[35]+=8;score[30]+=3}
+  if(counter.evoBases>=3){score[27]+=3;score[29]+=5;score[32]+=2}
+  if(counter.trait>=3||counter.support>=2||counter.antiAoe>=3)score[48]+=5;
+  if(counter.back>=5||counter.support>=2){score[26]+=2;score[32]+=3}
+  if(counter.highHp>=5){score[27]+=2;score[32]+=2}
+  if(counter.magicDamage||counter.magicCounts[45]||counter.magicCounts[39]){score[30]+=3;score[25]+=2}
+  if(counter.magicCounts[32]||counter.magicCounts[30]||counter.magicCounts[39]||counter.magicCounts[50])score[49]+=3;
+  if(counter.counts[54]||counter.counts[52])score[47]+=2;
+ }
  let sorted=cards.sort((a,b)=>((score[b.no]||0)+Math.random()*.25)-((score[a.no]||0)+Math.random()*.25));
  // マジックはプレイヤーと同じく重複なしで、強い順に選ぶ
  return sorted.slice(0,n);
@@ -150,10 +326,10 @@ cpuSpeechTimer=setTimeout(()=>el.classList.add('hidden'),3600);
 function hideCpuSpeech(){const el=$('cpuSpeech');if(el)el.classList.add('hidden');if(cpuSpeechTimer)clearTimeout(cpuSpeechTimer)}
 function renderCpuCharPreview(){
 const el=$('cpuCharPreview');if(!el)return;const ch=cpuChar();
-if(cpuLevel==='master'){let s=cpuLearnSummary();el.innerHTML=`<img class="cpuMasterArt" src="${CPU_MASTER_ART}" alt="${ch.name}"><div style="flex:1"><b>${ch.name}</b><div class="small">${ch.title}／「${ch.start[0]}」</div><div class="small">🧠 ${s.text}<br>CPU対戦のたびにあなたの召喚・攻撃・マジック・レベルアップを端末内に記録し、対策デッキと行動に反映するよ。<br>🧠補正なし：HP・手札・ドロー・◆・マジック回数はあなたと同じ。1ターンの召喚・マジック・攻撃順・レベルアップ／進化の◆配分まで読み切って最善手を選ぶよ。</div><div class="cpuLearnBar"><i style="width:${s.pct}%"></i></div><button type="button" class="secondary cpuLearnReset" id="cpuLearnResetBtn">学習データをリセット</button></div>`;let rb=$('cpuLearnResetBtn');if(rb)rb.onclick=()=>{if(confirm('ノワールの学習データをリセットする？'))cpuLearnReset()};return}
+if(cpuLevel==='master'){let s=cpuLearnSummary();el.innerHTML=`<img class="cpuMasterArt" src="${CPU_MASTER_ART}" alt="${ch.name}"><div style="flex:1"><b>${ch.name}</b><div class="small">${ch.title}／「${ch.start[0]}」</div><div class="small">🧠 ${s.text}<br>CPU対戦のたびにあなたの召喚・攻撃・マジック・レベルアップと<b>前回デッキそのもの</b>を端末内に記録し、次回はそのデッキを潰す対策編成と行動で来るよ。デッキは前衛・後衛の枚数縛りなしで本気編成してくるよ。<br>🧠補正なし：HP・手札・ドロー・◆・マジック回数はあなたと同じ。1ターンの召喚・マジック・攻撃順・レベルアップ／進化の◆配分まで読み切って最善手を選ぶよ。</div><div class="cpuLearnBar"><i style="width:${s.pct}%"></i></div><button type="button" class="secondary cpuLearnReset" id="cpuLearnResetBtn">学習データをリセット</button></div>`;let rb=$('cpuLearnResetBtn');if(rb)rb.onclick=()=>{if(confirm('ノワールの学習データをリセットする？'))cpuLearnReset()};return}
 el.innerHTML=`<span class="cpuFace" style="background:${ch.color}">${ch.face}</span><div><b>${ch.name}</b><div class="small">${ch.title}／「${ch.start[0]}」</div></div>`;
 }
-function aiMoveChoice(m,mv,ts,foe,atkField,apos){let _b=typeof origMoveBonus==='function'?origMoveBonus(m,atkField,apos,mv):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));let effs=ts.map(t=>Math.max(0,t.power+_b-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let master=cpuIsMaster();let vals=ts.map((t,ti)=>{let pw=effs[ti];let kill=pw>=foe[t.pos].hp;let v=Math.min(pw,foe[t.pos].hp)+(kill?(master?4+aiMonsterValue(foe[t.pos])*.45:3):0);if(master&&kill){if(BASE2SUPER[m.name]&&(typeof cpuHand!=='undefined')&&cpuHand.some(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name))v+=9;else if(m.lv<m.levels.length-1)v+=2.2;if(foe[t.pos].lv>=1)v+=1.5}if(master&&!kill&&foe[t.pos].hp-pw===1)v+=.7;return v});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*(master?0.12:0.5);if(master&&(mv.name==='自爆'||mv.name==='大爆発')){let selfPw=Math.max(0,mv.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0)));score-=selfPw*.55+(m.hp<=selfPw?4:0)}(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti],e=foe[t.pos];if(e&&e.no===54&&e.curseUid&&effs[ti]>=e.hp){const victim=atkField.find(a=>a&&a.uid===e.curseUid);if(victim)score-=(victim.hp-Math.max(1,Math.ceil(victim.hp/3)))*0.8}});if(apos===0&&mv.name!=='自爆'&&mv.name!=='大爆発'){(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti];if(t.pos===0&&foe[t.pos].no===34&&foe[t.pos].hp>effs[ti]){const refl=Math.max(0,((foe[t.pos].lv||0)+1)*(foe[t.pos].traitPower!==undefined?foe[t.pos].traitPower:1)-(m.shield?(m.shieldPower!==undefined?m.shieldPower:1):0));score-=refl+(m.hp<=refl?3:0)}})}if(cpuIsMaster()){let p=cpuLearnProfile(),d=p.d;let hitPos=isSelectRange(mv.range)?[ts[bi].pos]:ts.map(x=>x.pos);hitPos.forEach(pos=>{let e=foe[pos];if(!e)return;score+=Math.min(1.6,(+d.cards[e.no]||0)*.045)*p.maturity;if(p.levelRate>.7&&(BASE2SUPER[e.name]||e.lv>0))score+=.8*p.maturity;if(e.hp<=2)score+=.35});if(typeof origIsAoE==='function'&&origIsAoE(mv)&&ts.length>1)score+=.5}
+function aiMoveChoice(m,mv,ts,foe,atkField,apos){let _b=typeof origMoveBonus==='function'?origMoveBonus(m,atkField,apos,mv):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0));let effs=ts.map(t=>Math.max(0,t.power+_b-(foe[t.pos].shield?(foe[t.pos].shieldPower!==undefined?foe[t.pos].shieldPower:1):0)));if(!effs.some(x=>x>0))return null;let master=cpuIsMaster();let vals=ts.map((t,ti)=>{let pw=effs[ti];let kill=pw>=foe[t.pos].hp;let v=Math.min(pw,foe[t.pos].hp)+(kill?(master?4+aiMonsterValue(foe[t.pos])*.45:3):0);if(master&&kill){if(BASE2SUPER[m.name]&&(typeof cpuHand!=='undefined')&&cpuHand.some(c=>c.cat==='スーパー'&&BASE2SUPER[m.name]===c.name))v+=9;else if(m.lv<m.levels.length-1)v+=2.2;if(foe[t.pos].lv>=1)v+=1.5}if(master&&!kill&&foe[t.pos].hp-pw===1)v+=.7;return v});let bi=0;vals.forEach((v,i)=>{if(v>vals[bi])bi=i});let score=(isSelectRange(mv.range)?vals[bi]:vals.reduce((a,b)=>a+b,0))-mv.cost*(master?0.12:0.5);if(master&&(mv.name==='自爆'||mv.name==='大爆発')){let selfPw=Math.max(0,mv.power-(m.powerDown?1:0)+((m.powerUp?1:0)+(m.oathAtk||0)));score-=selfPw*.55+(m.hp<=selfPw?4:0)}(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti],e=foe[t.pos];if(e&&e.no===54&&e.curseUid&&effs[ti]>=e.hp){const victim=atkField.find(a=>a&&a.uid===e.curseUid);if(victim)score-=(victim.hp-Math.max(1,Math.ceil(victim.hp/3)))*0.8}});if(apos===0&&mv.name!=='自爆'&&mv.name!=='大爆発'){(isSelectRange(mv.range)?[bi]:ts.map((t,ti)=>ti)).forEach(ti=>{const t=ts[ti];if(t.pos===0&&foe[t.pos].no===34&&foe[t.pos].hp>effs[ti]){const refl=Math.max(0,((foe[t.pos].lv||0)+1)*(foe[t.pos].traitPower!==undefined?foe[t.pos].traitPower:1)-(m.shield?(m.shieldPower!==undefined?m.shieldPower:1):0));score-=refl+(m.hp<=refl?3:0)}})}if(cpuIsMaster()){let p=cpuLearnProfile(),d=p.d;let hitPos=isSelectRange(mv.range)?[ts[bi].pos]:ts.map(x=>x.pos);hitPos.forEach(pos=>{let e=foe[pos];if(!e)return;score+=Math.min(1.6,(+d.cards[e.no]||0)*.045)*p.maturity;const _ctr=(typeof cpuMasterCounterAnalysis==='function'&&typeof ruleMode!=='undefined')?cpuMasterCounterAnalysis(ruleMode):null;if(_ctr&&_ctr.counts[e.no])score+=0.45+Math.min(0.9,(_ctr.coreScore[e.no]||0)*0.12);if(p.levelRate>.7&&(BASE2SUPER[e.name]||e.lv>0))score+=.8*p.maturity;if(e.hp<=2)score+=.35});if(typeof origIsAoE==='function'&&origIsAoE(mv)&&ts.length>1)score+=.5}
 return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
 // 王血覚醒ぽよまる(No.040)の変換進化は敵全滅ではなく「特性なしぽよまる(HP4・攻2)化」なので、
 // 瀕死・弱体中の敵を回復・強化してしまう局面では進化しない。敵の現在価値と変換後の価値を比べ、
@@ -187,9 +363,9 @@ function aiMagicOptions(side,phase){
  const foeThreat=Math.max(0,...alive(foe).map(aiBestPower));
  const opts=[];
  myHand.forEach((c,i)=>{
-  const _mc=(typeof origMagicCost==='function')?origMagicCost(c,(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0)):c.cost;
+  const _mc=(typeof origMagicCost==='function')?origMagicCost(c,(typeof origMirrorHistory==='function'?origMirrorHistory(foeSide):0)):c.cost;
   if(c.type!=='magic'||_mc>stone-reserve||c.bananaSealed)return;
-  const add=(gross,targetSide,targetPos,pre)=>{if(cpuIsMaster()&&side==='cpu'){let p=cpuLearnProfile();if([25,30,35].includes(c.no))gross+=p.aoeRate*2.2*p.maturity;if([27,29].includes(c.no))gross+=Math.min(1.6,p.levelRate)*1.1*p.maturity;if([26,32].includes(c.no)&&targetPos!==null&&foe[targetPos]&&foe[targetPos].hp<=3)gross+=.5;if(c.no===24&&p.magicRate>1)gross+=.4}if(gross>0)opts.push({i,c,targetSide,targetPos,pre:!!pre,gross,net:gross-_mc*costW})};
+  const add=(gross,targetSide,targetPos,pre,effNo,costOverride)=>{if(cpuIsMaster()&&side==='cpu'){let p=cpuLearnProfile();if([25,30,35].includes(c.no))gross+=p.aoeRate*2.2*p.maturity;if([27,29].includes(c.no))gross+=Math.min(1.6,p.levelRate)*1.1*p.maturity;if([26,32].includes(c.no)&&targetPos!==null&&foe[targetPos]&&foe[targetPos].hp<=3)gross+=.5;if(c.no===24&&p.magicRate>1)gross+=.4}if(gross>0)opts.push({i,c,targetSide,targetPos,pre:!!pre,effNo:effNo||c.no,gross,net:gross-(costOverride!==undefined?costOverride:_mc)*costW})};
   if(c.no===24)field.forEach((m,p)=>{if(!m)return;let miss=m.maxHp-m.hp;if(miss<=0)return;let heal=Math.min(c.effectPower!==undefined?c.effectPower:2,miss);add(heal*1.3+(m.hp<=2?0.8:m.hp<=3?0.3:0)+(p===0?0.2:0),side,p,false)});
   else if(c.no===25)field.forEach((m,p)=>{if(m&&!m.shield)add(1.3+Math.min(1,foeThreat*0.25)+(m.hp<=3?0.5:0)+(p===0?0.4:0),side,p,false)});
   else if(c.no===30){let n=alive(field).filter(m=>!m.shield).length;if(n)add(n===2?3.2:1.4,side,null,false)}
@@ -209,16 +385,16 @@ function aiMagicOptions(side,phase){
   else if(c.no===47)field.forEach((m,p)=>{if(m&&m.cat!=='スーパー'&&(m.hp<=3||m.powerDown||m.sealed))add(m.hp<=2?1.7:1.0,side,p,true)});
   else if(c.no===48)foe.forEach((m,p)=>{if(m&&[33,34,36,37,38,41,42,43,44,53,56].includes(m.no)&&!m.sealed&&!(typeof origPurunGuard==='function'&&origPurunGuard(foe)&&p===1))add([33,36,44].includes(m.no)?2.2:[41,42,43,53,56].includes(m.no)?1.6:1.4,foeSide,p,true)});
   else if(c.no===50){if(field[0]&&field[1]&&typeof origBalanceHp==='function'&&origBalanceHp(field[0],field[1]))add(Math.min(field[0].hp,field[1].hp)<=2?2.0:1.0,side,null,false)}
-  else if(c.no===49){let last=(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0);if(last&&last!==49&&typeof origMagicTargets==='function'){let ts=origMagicTargets(last,field,foe,myHand,side==='you'?youDeck:cpuDeck,0);if(ts.length){let val={24:1.6,25:1.4,26:1.2,27:1.4,28:0.8,29:2.0,30:2.4,31:1.0,32:3.0,35:1.6,39:3.0,45:1.8,47:1.4,48:1.8,50:1.6}[last]||1.0;let pick=ts[0];if([26,27,29,32,48].includes(last))pick=ts.slice().sort((a,b)=>foe[a.pos].hp-foe[b.pos].hp)[0];else if([24,25,28,47].includes(last))pick=ts.slice().sort((a,b)=>field[a.pos].hp-field[b.pos].hp)[0];add(val,pick.side==='me'?side:pick.side==='foe'?foeSide:null,pick.pos,[39,45,47,48].includes(last))}}}
+  else if(c.no===49){const cands=(typeof origMirrorCandidates==='function')?origMirrorCandidates(origMirrorHistory(foeSide),field,foe,myHand,side==='you'?youDeck:cpuDeck,stone-reserve):[];cands.forEach(cand=>{const last=cand.no,ts=cand.targets;let val={24:1.6,25:1.4,26:1.2,27:1.4,28:0.8,29:2.0,30:2.4,31:1.0,32:3.0,35:1.6,39:3.0,45:1.8,47:1.4,48:1.8,50:1.6}[last]||1.0;if([26,32].includes(last)){const dmg=last===26?1:3;if(ts.some(t=>t.side==='foe'&&foe[t.pos]&&foe[t.pos].hp<=dmg))val+=1.2}let pick=ts[0];if([26,27,29,32,48].includes(last))pick=ts.slice().sort((a,b)=>foe[a.pos].hp-foe[b.pos].hp)[0];else if([24,25,28,47].includes(last))pick=ts.slice().sort((a,b)=>field[a.pos].hp-field[b.pos].hp)[0];add(val,pick.side==='me'?side:pick.side==='foe'?foeSide:null,pick.pos,[39,45,47,48].includes(last),last,cand.cost)})}
  });
  return opts.filter(o=>phase==='pre'?o.pre:true).sort((a,b)=>b.net-a.net);
 }
 function execAiMagic(side,opt){
  const field=side==='you'?you:cpu,foe=side==='you'?cpu:you,foeSide=side==='you'?'cpu':'you',myHand=side==='you'?hand:cpuHand;
- const c=myHand[opt.i];const _mc=(c&&typeof origMagicCost==='function')?origMagicCost(c,(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0)):(c?c.cost:0);if(!c||c!==opt.c||c.type!=='magic'||aiStoneOf(side)<_mc||ended||c.bananaSealed)return false;
+ const c=myHand[opt.i];const _mc=(c&&c.no===49)?(typeof origMirrorCost==='function'?origMirrorCost(opt.effNo):null):(c?c.cost:0);if(!c||c!==opt.c||c.type!=='magic'||_mc===null||aiStoneOf(side)<_mc||ended||c.bananaSealed)return false;
  const targetField=opt.targetSide===side?field:foe;
- if(opt.targetSide!==side&&opt.targetPos===1&&typeof origPurunGuard==='function'&&origPurunGuard(foe)&&[26,27,29,32,48].includes(c.no===49?(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0):c.no)){opt={...opt,targetPos:0};log('特性【かばう】！'+dn(foe[0])+'が後衛をかばった！')}
- const t=opt.targetPos===null?null:targetField[opt.targetPos];let effNo=c.no,effCard=c;if(c.no===49){effNo=(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0);effCard=effNo?cardForRule(effNo,battleRule()):null;if(!effCard||effNo===49)return false}
+ if(opt.targetSide!==side&&opt.targetPos===1&&typeof origPurunGuard==='function'&&origPurunGuard(foe)&&[26,27,29,32,48].includes(c.no===49?opt.effNo:c.no)){opt={...opt,targetPos:0};log('特性【かばう】！'+dn(foe[0])+'が後衛をかばった！')}
+ const t=opt.targetPos===null?null:targetField[opt.targetPos];let effNo=c.no,effCard=c;if(c.no===49){effNo=opt.effNo||0;effCard=effNo?cardForRule(effNo,battleRule()):null;if(!effCard||effNo===49||!origMirrorHistory(foeSide).includes(effNo))return false}
  if(![30,31,35,45,49,50].includes(c.no)&&!t)return false;
  if((c.no===30||c.no===35||effNo===45)&&!alive(field).length)return false;
  if(c.no===31&&(!(targetField[0]&&targetField[1])||(typeof origFieldBound==='function'&&origFieldBound(targetField))))return false;
@@ -226,7 +402,7 @@ function execAiMagic(side,opt){
  myHand.splice(opt.i,1);
  const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:side,fromPos:field[0]?0:1,moveName:c.name,hits:[]};
  log(aiActor(side)+'のマジック「'+dn(c)+'」！ ◆'+_mc);
- if(c.no===49)log(aiActor(side)+'の逆転の鏡！相手の「'+dn(effCard)+'」をコピー！');
+ if(c.no===49)log(aiActor(side)+'の逆転の鏡！相手の「'+dn(effCard)+'」を指定してコピー！');
  if(effNo===45){fanfareTurn[side]=true;field.forEach((m,p)=>{if(m){m.fanfare=true;currentFx.hits.push({side:side,pos:p,label:'応援+1',color:'#ffb74d'})}});log('応援ファンファーレ！このターン、'+aiActor(side)+'の味方全員の物理アタック威力+1！')}
 
  else if(effNo===47){if(!t||t.cat==='スーパー')return false;let _card=cardForRule(t.no,battleRule());_card.returnedThisTurn=true;myHand.push(_card);field[opt.targetPos]=null;currentFx.hits.push({side:side,pos:opt.targetPos,label:'帰還！',color:'#f8bbd0'});log('帰還の羽！'+dn(t)+'が手札に戻った！（このターンは再召喚できない）')}
@@ -245,7 +421,7 @@ function execAiMagic(side,opt){
  else if(effNo===31){let tmp=targetField[0];targetField[0]=targetField[1];targetField[1]=tmp;[0,1].forEach(p=>{if(targetField[p])currentFx.hits.push({side:opt.targetSide,pos:p,label:'位置転換',color:'#7ee7ef'})});log('位置転換！'+(opt.targetSide===side?aiActor(side)+'側の':(spectateMode?specName(foeSide)+'側の':'あなたの'))+'前衛と後衛が入れ替わった！')}
  if(currentFx){if(currentFx.hits.length)pushFx(currentFx);currentFx=null}
  if(fxQueue.length)fxBusy=true;
- if(typeof lastMagicNo!=='undefined')lastMagicNo[side]=c.no;checkWin();render();playFx();return true;
+ if(typeof origRecordMagic==='function')origRecordMagic(side,effNo);checkWin();render();playFx();return true;
 }
 function tryAiMagic(side,phase){
  if(ended||onlineMode)return false;
@@ -344,12 +520,12 @@ let masterMagicUsedTurn=false; // 読み直し時にもマジック1回制限を
 function masterCloneMonster(m){return m?{...m}:null}
 function masterState(){
  return{me:cpu.map(masterCloneMonster),foe:you.map(masterCloneMonster),
-  stone:cpuStone,meMax:cpuMax,foeMax:youMax,hand:cpuHand.slice(),deck:cpuDeck.slice(),magicUsed:masterMagicUsedTurn,fanfare:(typeof fanfareTurn!=='undefined'&&fanfareTurn.cpu)||false,lastFoe:(typeof lastMagicNo!=='undefined'&&lastMagicNo.you)||0,lastMe:(typeof lastMagicNo!=='undefined'&&lastMagicNo.cpu)||0,
+  stone:cpuStone,meMax:cpuMax,foeMax:youMax,hand:cpuHand.slice(),deck:cpuDeck.slice(),magicUsed:masterMagicUsedTurn,fanfare:(typeof fanfareTurn!=='undefined'&&fanfareTurn.cpu)||false,foeMagicHistory:(typeof origMirrorHistory==='function'?origMirrorHistory('you'):[]),myMagicHistory:(typeof origMirrorHistory==='function'?origMirrorHistory('cpu'):[]),
   oath:(typeof oathStacks!=='undefined'&&oathStacks.cpu)||0};
 }
 function masterCloneState(st){
  return{me:st.me.map(masterCloneMonster),foe:st.foe.map(masterCloneMonster),
-  stone:st.stone,meMax:st.meMax,foeMax:st.foeMax,hand:st.hand.slice(),deck:(st.deck||[]).slice(),magicUsed:st.magicUsed,oath:st.oath,fanfare:!!st.fanfare,lastFoe:st.lastFoe||0,lastMe:st.lastMe||0,bananaSealed:!!st.bananaSealed};
+  stone:st.stone,meMax:st.meMax,foeMax:st.foeMax,hand:st.hand.slice(),deck:(st.deck||[]).slice(),magicUsed:st.magicUsed,oath:st.oath,fanfare:!!st.fanfare,foeMagicHistory:(st.foeMagicHistory||[]).slice(),myMagicHistory:(st.myMagicHistory||[]).slice(),bananaSealed:!!st.bananaSealed};
 }
 function masterBestMovePower(m){
  let best=0;
@@ -413,6 +589,8 @@ function masterEval(st){
   if(!m)return;
   v-=masterMonsterValue(m,pos,st.foe);
   if(p)v-=Math.min(1.2,(+p.d.cards[m.no]||0)*0.04)*p.maturity; // よく使うカードは早めに潰す
+  const _ctr=(typeof cpuMasterCounterAnalysis==='function'&&typeof ruleMode!=='undefined')?cpuMasterCounterAnalysis(ruleMode):null;
+  if(_ctr&&_ctr.counts[m.no])v-=0.35+Math.min(0.85,(_ctr.coreScore[m.no]||0)*0.11); // 前回デッキの核を優先して潰す
   if(p&&p.levelRate>0.7&&(BASE2SUPER[m.name]||m.lv>0))v-=0.6*p.maturity;
  });
  // 次ターンの火力ポテンシャルと、相手ターンの脅威
@@ -566,11 +744,12 @@ function masterAttackSims(st,apos,mv,chosen){
  out.push({st:finish(masterCloneState(base)),levelChoice:'none'});
  return out;
 }
-function masterMagicSims(st,handIdx,targetSide,targetPos){
+function masterMagicSims(st,handIdx,targetSide,targetPos,effNoOverride){
  const c=st.hand[handIdx];
- const _mc=(typeof origMagicCost==='function')?origMagicCost(c,st.lastFoe||0):c.cost;
- if(st.magicUsed||st.stone<_mc)return[];
- const mk=()=>{const s=masterCloneState(st);s.stone-=_mc;s.hand.splice(handIdx,1);s.magicUsed=true;s.lastMe=c.no;return s};let effNo=c.no;if(c.no===49){effNo=st.lastFoe||0;if(!effNo||effNo===49)return[]}
+ let effNo=c.no;if(c.no===49){effNo=effNoOverride||0;if(!effNo||effNo===49||!(st.foeMagicHistory||[]).includes(effNo))return[]}
+ const _mc=(c.no===49)?origMirrorCost(effNo):c.cost;
+ if(st.magicUsed||_mc===null||st.stone<_mc)return[];
+ const mk=()=>{const s=masterCloneState(st);s.stone-=_mc;s.hand.splice(handIdx,1);s.magicUsed=true;const h=s.myMagicHistory;const hi=h.indexOf(effNo);if(hi>=0)h.splice(hi,1);h.push(effNo);return s};
  const fieldOf=s=>targetSide==='me'?s.me:s.foe;
  if(effNo===45){const s=mk();if(!s.me.some(Boolean))return[];s.fanfare=true;s.me.forEach(m=>{if(m)m.fanfare=true});return[{st:s}]}
  if(effNo===47){const s=mk(),t=s.me[targetPos];if(!t||t.cat==='スーパー')return[];let card=cardForRule(t.no,battleRule());card.returnedThisTurn=true;s.hand.push(card);s.me[targetPos]=null;return[{st:s}]}
@@ -634,9 +813,21 @@ function masterActions(st){
  if(!st.magicUsed){
   const seenMagic=new Set();
   st.hand.forEach((c,i)=>{
-   if(c.type!=='magic'||st.stone<((typeof origMagicCost==='function')?origMagicCost(c,st.lastFoe||0):c.cost)||c.bananaSealed||seenMagic.has(c.no))return;
+   if(c.type!=='magic'||c.bananaSealed||seenMagic.has(c.no))return;
    seenMagic.add(c.no);
-   const targets=(typeof origMagicTargets==='function'?origMagicTargets(c.no,st.me,st.foe,st.hand,st.deck,st.lastFoe):[]).map(t=>[t.side,t.pos]);
+   if(c.no===49){
+    const cands=(typeof origMirrorCandidates==='function')?origMirrorCandidates(st.foeMagicHistory||[],st.me,st.foe,st.hand,st.deck,st.stone):[];
+    for(const cand of cands){
+     for(const t of cand.targets){
+      for(const r of masterMagicSims(st,i,t.side,t.pos,cand.no)){
+       out.push({action:{kind:'magic',no:c.no,effNo:cand.no,targetSide:t.side,targetPos:t.pos},st:r.st,random:!!r.random});
+      }
+     }
+    }
+    return;
+   }
+   if(st.stone<c.cost)return;
+   const targets=(typeof origMagicTargets==='function'?origMagicTargets(c.no,st.me,st.foe,st.hand,st.deck,0):[]).map(t=>[t.side,t.pos]);
    for(const[targetSide,targetPos]of targets){
     for(const r of masterMagicSims(st,i,targetSide,targetPos)){
      out.push({action:{kind:'magic',no:c.no,targetSide,targetPos},st:r.st,random:!!r.random});
@@ -664,7 +855,7 @@ function masterActions(st){
 function masterSignature(st){
  const f=field=>field.map(m=>m?[m.no,m.hp,m.lv,m.attacked?1:0,m.shield?1:0,m.powerDown?1:0,m.powerUp?1:0,m.sankai?1:0,m.actionsUsed||0,m.flagBoostUsed?1:0,m.dondokoUsed?1:0,m.sealed?1:0,m.fanfare?1:0,m.shadowBound?1:0,m.charge||0,m.growth||0,m.curseUid||''].join(','):'-').join('|');
  return[f(st.me),f(st.foe),st.stone,st.meMax,st.foeMax,st.magicUsed?1:0,st.oath,
-  st.hand.map(c=>c.no+(c.returnedThisTurn?'r':'')+(c.bananaSealed?'b':'')).sort().join(','),(st.deck||[]).map(c=>c.no).join(','),st.fanfare?1:0,st.lastFoe||0,st.bananaSealed?1:0].join('#');
+  st.hand.map(c=>c.no+(c.returnedThisTurn?'r':'')+(c.bananaSealed?'b':'')).sort().join(','),(st.deck||[]).map(c=>c.no).join(','),st.fanfare?1:0,(st.foeMagicHistory||[]).join('.'),(st.myMagicHistory||[]).join('.'),st.bananaSealed?1:0].join('#');
 }
 // 1ターン分の最善手順をビームサーチで求める
 function masterPlan(){
@@ -714,9 +905,9 @@ function masterExecAction(action){
  }
  if(action.kind==='magic'){
   const i=cpuHand.findIndex(c=>c.type==='magic'&&c.no===action.no);
-  if(i<0||cpuStone<((typeof origMagicCost==='function')?origMagicCost(cpuHand[i],(typeof lastMagicNo!=='undefined'?lastMagicNo.you:0)):cpuHand[i].cost))return false;
+  if(i<0||cpuStone<(cpuHand[i].no===49?(origMirrorCost(action.effNo)===null?Infinity:origMirrorCost(action.effNo)):cpuHand[i].cost))return false;
   if(masterMagicUsedTurn)return false;
-  const opt={i,c:cpuHand[i],
+  const opt={i,c:cpuHand[i],effNo:action.effNo||action.no,
    targetSide:action.targetSide==='me'?'cpu':action.targetSide==='foe'?'you':null,
    targetPos:action.targetPos};
   const ok=execAiMagic('cpu',opt);
