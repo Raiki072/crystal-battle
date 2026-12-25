@@ -29,12 +29,10 @@ if(c.no===25||c.no===30||c.no===39)return{kind:'pop',icon:'🛡️'};
 if(c.no===27)return{kind:'pop',icon:'⬇️'};
 if(c.no===31)return{kind:'pop',icon:'🌀'};
 if(c.no===45)return{kind:'pop',icon:'🎺'};
-if(c.no===46)return{kind:'pop',icon:'⭐'};
 if(c.no===47)return{kind:'pop',icon:'🪶'};
 if(c.no===48)return{kind:'pop',icon:'🔒'};
 if(c.no===49)return{kind:'pop',icon:'🪞'};
 if(c.no===50)return{kind:'pop',icon:'⚖️'};
-if(c.no===51)return{kind:'pop',icon:'🔀'};
 return{kind:'pop',icon:'🔮'};
 }
 function pushFx(ev){

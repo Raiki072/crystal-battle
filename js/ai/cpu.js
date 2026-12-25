@@ -128,7 +128,7 @@ function cpuMasterSuper(monsters,rule){
 function cpuMasterMagic(n,rule,monsters){
  let p=cpuLearnProfile(),cards=cardsForRule(rule).filter(c=>c.type==='magic');
  const hasBaldo=monsters.some(c=>c.no===1);
- let score={30:9,24:8,32:8,27:7,25:6,26:5,29:5,35:4,31:3,28:2,39:hasBaldo?9.5:-99,45:7,46:5,47:6,48:6,49:7,50:6,51:5};
+ let score={30:9,24:8,32:8,27:7,25:6,26:5,29:5,35:4,31:3,28:2,39:hasBaldo?9.5:-99,45:7,47:6,48:6,49:7,50:6};
  if(p.aoeRate>.18){score[30]+=3;score[35]+=5}
  if(p.levelRate>.7){score[27]+=3;score[29]+=4}
  if(p.magicRate>1.2){score[25]+=2;score[30]+=2}
@@ -158,7 +158,7 @@ return {mv,score,chosen:isSelectRange(mv.range)?ts[bi].pos:undefined}}
 // 王血覚醒ぽよまる(No.040)の変換進化は敵全滅ではなく「特性なしぽよまる(HP4・攻2)化」なので、
 // 瀕死・弱体中の敵を回復・強化してしまう局面では進化しない。敵の現在価値と変換後の価値を比べ、
 // 自分の進化分(HP6・攻3化)の得を足しても損なら見送る（その場合は通常のレベルアップに回る）。
-function aiMonsterValue(m){if(!m)return 0;let atk=m.atk+(m.powerDown?1:0);let v=m.hp+atk*1.5+(m.lv||0)*1.0;if(m.trait&&!m.traitless&&!m.sealed)v+=1.2;if(m.shield)v+=0.8;if(m.sankai)v+=0.6;if(m.powerUp)v+=0.8;if(m.oathAtk)v+=m.oathAtk*0.5;if((m.actions||1)>1)v+=1.5;if(m.no===53)v+=(m.charge||0)*0.5;if(m.no===56)v+=(2-(m.growth||0))*0.35;if(m.shadowBound)v-=0.5;return v}
+function aiMonsterValue(m){if(!m)return 0;let atk=m.atk+(m.powerDown?1:0);let v=m.hp+atk*1.5+(m.lv||0)*1.0;if(m.trait&&!m.traitless&&!m.sealed)v+=1.2;if(m.shield)v+=0.8;if(m.sankai)v+=0.6;if(m.powerUp)v+=0.8;if(m.oathAtk)v+=m.oathAtk*0.5;if((m.actions||1)>1)v+=1.5;if(m.no===53)v+=(m.charge||0)*0.5;if(m.no===56)v+=0.7;if(m.shadowBound)v-=0.5;return v}
 function aiShouldEvolve(side,m,supCard,ec){if(!supCard||supCard.no!==40)return true;const foe=side==='you'?cpu:you;const poyoValue=4+2*1.5;let gain=(6+3*1.5)-aiMonsterValue(m)-0.5*(ec||1);foe.forEach(e=>{if(e)gain+=aiMonsterValue(e)-poyoValue});return gain>0}
 // ===== CPU/AIのマジック使用（v1.1.1） =====
 // プレイヤーと同じく1ターンに1枚まで。対象は状況で選ぶ（弱いは下手、強いは的確）。
@@ -187,8 +187,9 @@ function aiMagicOptions(side,phase){
  const foeThreat=Math.max(0,...alive(foe).map(aiBestPower));
  const opts=[];
  myHand.forEach((c,i)=>{
-  if(c.type!=='magic'||c.cost>stone-reserve||c.bananaSealed)return;
-  const add=(gross,targetSide,targetPos,pre)=>{if(cpuIsMaster()&&side==='cpu'){let p=cpuLearnProfile();if([25,30,35].includes(c.no))gross+=p.aoeRate*2.2*p.maturity;if([27,29].includes(c.no))gross+=Math.min(1.6,p.levelRate)*1.1*p.maturity;if([26,32].includes(c.no)&&targetPos!==null&&foe[targetPos]&&foe[targetPos].hp<=3)gross+=.5;if(c.no===24&&p.magicRate>1)gross+=.4}if(gross>0)opts.push({i,c,targetSide,targetPos,pre:!!pre,gross,net:gross-c.cost*costW})};
+  const _mc=(typeof origMagicCost==='function')?origMagicCost(c,(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0)):c.cost;
+  if(c.type!=='magic'||_mc>stone-reserve||c.bananaSealed)return;
+  const add=(gross,targetSide,targetPos,pre)=>{if(cpuIsMaster()&&side==='cpu'){let p=cpuLearnProfile();if([25,30,35].includes(c.no))gross+=p.aoeRate*2.2*p.maturity;if([27,29].includes(c.no))gross+=Math.min(1.6,p.levelRate)*1.1*p.maturity;if([26,32].includes(c.no)&&targetPos!==null&&foe[targetPos]&&foe[targetPos].hp<=3)gross+=.5;if(c.no===24&&p.magicRate>1)gross+=.4}if(gross>0)opts.push({i,c,targetSide,targetPos,pre:!!pre,gross,net:gross-_mc*costW})};
   if(c.no===24)field.forEach((m,p)=>{if(!m)return;let miss=m.maxHp-m.hp;if(miss<=0)return;let heal=Math.min(c.effectPower!==undefined?c.effectPower:2,miss);add(heal*1.3+(m.hp<=2?0.8:m.hp<=3?0.3:0)+(p===0?0.2:0),side,p,false)});
   else if(c.no===25)field.forEach((m,p)=>{if(m&&!m.shield)add(1.3+Math.min(1,foeThreat*0.25)+(m.hp<=3?0.5:0)+(p===0?0.4:0),side,p,false)});
   else if(c.no===30){let n=alive(field).filter(m=>!m.shield).length;if(n)add(n===2?3.2:1.4,side,null,false)}
@@ -205,35 +206,33 @@ function aiMagicOptions(side,phase){
    if(foe[0]&&foe[1]&&!(typeof origFieldBound==='function'&&origFieldBound(foe))){let b=(foe[0].hp-foe[1].hp)*0.35+(foe[1].hp<=2?1:0)+(aiBestPower(foe[0])-aiBestPower(foe[1]))*0.15;add(cpuLevel==='weak'?Math.max(0.5,b):b,foeSide,null,true)}
   }
   else if(c.no===45){let n=field.filter(m=>m&&!m.attacked&&m.levels[m.lv].moves.some(mv=>typeof origIsPhysical==='function'&&origIsPhysical(mv))).length;if(n)add(1.15*n,side,null,true)}
-  else if(c.no===46){let mh=myHand.filter(x=>x.type==='monster').length,dk=side==='you'?youDeck:cpuDeck;if(mh<4&&dk.length)add(mh<=2?1.05:0.65,side,null,true)}
   else if(c.no===47)field.forEach((m,p)=>{if(m&&m.cat!=='スーパー'&&(m.hp<=3||m.powerDown||m.sealed))add(m.hp<=2?1.7:1.0,side,p,true)});
   else if(c.no===48)foe.forEach((m,p)=>{if(m&&[33,34,36,37,38,41,42,43,44,53,56].includes(m.no)&&!m.sealed&&!(typeof origPurunGuard==='function'&&origPurunGuard(foe)&&p===1))add([33,36,44].includes(m.no)?2.2:[41,42,43,53,56].includes(m.no)?1.6:1.4,foeSide,p,true)});
   else if(c.no===50){if(field[0]&&field[1]&&typeof origBalanceHp==='function'&&origBalanceHp(field[0],field[1]))add(Math.min(field[0].hp,field[1].hp)<=2?2.0:1.0,side,null,false)}
-  else if(c.no===51){let mh=myHand.filter(x=>x.type==='monster').length,dk=side==='you'?youDeck:cpuDeck;if(mh&&dk.length)add(mh>=2?0.95:0.45,side,null,true)}
-  else if(c.no===49){let last=(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0);if(last&&last!==49&&typeof origMagicTargets==='function'){let ts=origMagicTargets(last,field,foe,myHand,side==='you'?youDeck:cpuDeck,0);if(ts.length){let val={24:1.6,25:1.4,26:1.2,27:1.4,28:0.8,29:2.0,30:2.4,31:1.0,32:3.0,35:1.6,39:3.0,45:1.8,46:1.0,47:1.4,48:1.8,50:1.6,51:1.0}[last]||1.0;let pick=ts[0];if([26,27,29,32,48].includes(last))pick=ts.slice().sort((a,b)=>foe[a.pos].hp-foe[b.pos].hp)[0];else if([24,25,28,47].includes(last))pick=ts.slice().sort((a,b)=>field[a.pos].hp-field[b.pos].hp)[0];add(val,pick.side==='me'?side:pick.side==='foe'?foeSide:null,pick.pos,[39,45,46,47,48,51].includes(last))}}}
+  else if(c.no===49){let last=(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0);if(last&&last!==49&&typeof origMagicTargets==='function'){let ts=origMagicTargets(last,field,foe,myHand,side==='you'?youDeck:cpuDeck,0);if(ts.length){let val={24:1.6,25:1.4,26:1.2,27:1.4,28:0.8,29:2.0,30:2.4,31:1.0,32:3.0,35:1.6,39:3.0,45:1.8,47:1.4,48:1.8,50:1.6}[last]||1.0;let pick=ts[0];if([26,27,29,32,48].includes(last))pick=ts.slice().sort((a,b)=>foe[a.pos].hp-foe[b.pos].hp)[0];else if([24,25,28,47].includes(last))pick=ts.slice().sort((a,b)=>field[a.pos].hp-field[b.pos].hp)[0];add(val,pick.side==='me'?side:pick.side==='foe'?foeSide:null,pick.pos,[39,45,47,48].includes(last))}}}
  });
  return opts.filter(o=>phase==='pre'?o.pre:true).sort((a,b)=>b.net-a.net);
 }
 function execAiMagic(side,opt){
  const field=side==='you'?you:cpu,foe=side==='you'?cpu:you,foeSide=side==='you'?'cpu':'you',myHand=side==='you'?hand:cpuHand;
- const c=myHand[opt.i];if(!c||c!==opt.c||c.type!=='magic'||aiStoneOf(side)<c.cost||ended||c.bananaSealed)return false;
+ const c=myHand[opt.i];const _mc=(c&&typeof origMagicCost==='function')?origMagicCost(c,(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0)):(c?c.cost:0);if(!c||c!==opt.c||c.type!=='magic'||aiStoneOf(side)<_mc||ended||c.bananaSealed)return false;
  const targetField=opt.targetSide===side?field:foe;
  if(opt.targetSide!==side&&opt.targetPos===1&&typeof origPurunGuard==='function'&&origPurunGuard(foe)&&[26,27,29,32,48].includes(c.no===49?(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0):c.no)){opt={...opt,targetPos:0};log('特性【かばう】！'+dn(foe[0])+'が後衛をかばった！')}
  const t=opt.targetPos===null?null:targetField[opt.targetPos];let effNo=c.no,effCard=c;if(c.no===49){effNo=(typeof lastMagicNo!=='undefined'?lastMagicNo[foeSide]:0);effCard=effNo?cardForRule(effNo,battleRule()):null;if(!effCard||effNo===49)return false}
- if(![30,31,35,45,46,49,50,51].includes(c.no)&&!t)return false;
+ if(![30,31,35,45,49,50].includes(c.no)&&!t)return false;
  if((c.no===30||c.no===35||effNo===45)&&!alive(field).length)return false;
  if(c.no===31&&(!(targetField[0]&&targetField[1])||(typeof origFieldBound==='function'&&origFieldBound(targetField))))return false;
- if(side==='you')youStone-=c.cost;else cpuStone-=c.cost;
+ if(side==='you')youStone-=_mc;else cpuStone-=_mc;
  myHand.splice(opt.i,1);
  const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:side,fromPos:field[0]?0:1,moveName:c.name,hits:[]};
- log(aiActor(side)+'のマジック「'+dn(c)+'」！ ◆'+c.cost);
+ log(aiActor(side)+'のマジック「'+dn(c)+'」！ ◆'+_mc);
  if(c.no===49)log(aiActor(side)+'の逆転の鏡！相手の「'+dn(effCard)+'」をコピー！');
  if(effNo===45){fanfareTurn[side]=true;field.forEach((m,p)=>{if(m){m.fanfare=true;currentFx.hits.push({side:side,pos:p,label:'応援+1',color:'#ffb74d'})}});log('応援ファンファーレ！このターン、'+aiActor(side)+'の味方全員の物理アタック威力+1！')}
- else if(effNo===46){let _h=side==='you'?hand:cpuHand,_before=_h.length;draw(side);let _drawn=_h.length>_before?_h[_h.length-1]:null;currentFx.hits.push({side:side,pos:field[0]?0:1,label:'1ドロー',color:'#ffe082'});log('星屑の補給！'+aiActor(side)+'はモンスターを1枚引いた！')}
+
  else if(effNo===47){if(!t||t.cat==='スーパー')return false;let _card=cardForRule(t.no,battleRule());_card.returnedThisTurn=true;myHand.push(_card);field[opt.targetPos]=null;currentFx.hits.push({side:side,pos:opt.targetPos,label:'帰還！',color:'#f8bbd0'});log('帰還の羽！'+dn(t)+'が手札に戻った！（このターンは再召喚できない）')}
  else if(effNo===48){if(!t||!t.trait||!origTraitActive(t))return false;t.sealed=true;currentFx.hits.push({side:foeSide,pos:opt.targetPos,label:'封印！',color:'#b388ff'});log('封印の札！'+dn(t)+'の特性は次の'+aiActor(side)+'ターン開始まで無効！')}
  else if(effNo===50){let _bal=(field[0]&&field[1]&&typeof origBalanceHp==='function')?origBalanceHp(field[0],field[1]):null;if(!_bal)return false;log('命の天秤！'+dn(field[0])+' HP'+field[0].hp+'→'+_bal[0]+'、'+dn(field[1])+' HP'+field[1].hp+'→'+_bal[1]+'！');field[0].hp=_bal[0];field[1].hp=_bal[1];[0,1].forEach(p=>currentFx.hits.push({side:side,pos:p,label:'HP'+_bal[p],color:'#f48fb1'}))}
- else if(effNo===51){let _mons=myHand.filter(x=>x.type==='monster');if(!_mons.length)return false;let _rest=myHand.filter(x=>x.type!=='monster');myHand.length=0;myHand.push(..._rest);if(side==='you')youDeck=shuf([...youDeck,..._mons]);else cpuDeck=shuf([...cpuDeck,..._mons]);for(let _k=0;_k<_mons.length;_k++)draw(side);currentFx.hits.push({side:side,pos:field[0]?0:1,label:'シャッフル！',color:'#80deea'});log('手札リシャッフル！'+aiActor(side)+'は手札のモンスター'+_mons.length+'枚を山札に戻して引き直した！')}
+
  else if(effNo===24){let before=t.hp;t.hp=Math.min(t.maxHp,t.hp+(c.effectPower!==undefined?c.effectPower:2));currentFx.hits.push({side:side,pos:opt.targetPos,label:'+'+(t.hp-before),color:'#8de0a5'});log(dn(t)+'を'+(t.hp-before)+'回復！')}
  else if(effNo===25){t.shield=true;t.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:opt.targetPos,label:'盾！',color:'#7ee7ef'});log(dn(t)+'に鋼の守り！（次の'+aiActor(side)+'ターン開始まで）')}
  else if(effNo===30){field.forEach((m,p)=>{if(m){m.shield=true;m.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'盾！',color:'#7ee7ef'})}});log(aiActor(side)+'の味方全員に双盾の守り！')}
@@ -375,7 +374,7 @@ function masterMonsterValue(m,pos,field){
  if(m.no===36&&!m.sealed&&pos===0&&field&&field[1])v+=0.5; // バリオン前衛で後衛を守る
  if(m.no===38&&!m.sealed&&pos===1&&field&&field[0])v+=0.5; // セレス後衛で前衛を守る
  if(m.no===53&&!m.sealed)v+=(m.charge||0)*0.55+0.3; // ボルトンの充電
- if(m.no===56&&!m.sealed)v+=(2-(m.growth||0))*0.45; // モリモリの成長余地
+ if(m.no===56&&!m.sealed)v+=0.9; // モリモリは上限なし成長（生き残るほど育つ）
  if(m.shadowBound)v-=0.7; // 影踏み中は動けない
  if(field){const o=field[1-pos];if(m.no===41&&!m.sealed&&o)v+=1.1;if(m.no===42&&!m.sealed&&o&&!m.flagBoostUsed)v+=0.8;if(m.no===43&&!m.sealed&&o)v+=o.hp<o.maxHp?0.9:0.45;if(m.no===44&&!m.sealed&&pos===0&&o)v+=1.0;if(o&&o.no===41&&!o.sealed&&m.no!==41)v+=0.7}
  return v;
@@ -423,7 +422,7 @@ function masterEval(st){
  if(st.foe.some(Boolean))v-=st.me.filter(m=>!m).length*0.35;
  if(st.me.some(Boolean))v+=st.foe.filter(m=>!m).length*0.35;
  // 手札の価値（使い切らずに残す分も評価するので無駄撃ちしない）
- const magicVal={24:0.75,25:0.6,26:0.65,27:0.7,28:0.5,29:0.8,30:0.95,31:0.55,32:0.95,35:0.6,39:0.9,45:0.8,46:0.55,47:0.65,48:0.7,49:0.85,50:0.7,51:0.5};
+ const magicVal={24:0.75,25:0.6,26:0.65,27:0.7,28:0.5,29:0.8,30:0.95,31:0.55,32:0.95,35:0.6,39:0.9,45:0.8,47:0.65,48:0.7,49:0.85,50:0.7};
  for(const c of st.hand){
   if(c.cat==='スーパー'){
    const baseAlive=st.me.some(m=>m&&BASE2SUPER[m.name]===c.name);
@@ -569,15 +568,14 @@ function masterAttackSims(st,apos,mv,chosen){
 }
 function masterMagicSims(st,handIdx,targetSide,targetPos){
  const c=st.hand[handIdx];
- if(st.magicUsed||st.stone<c.cost)return[];
- const mk=()=>{const s=masterCloneState(st);s.stone-=c.cost;s.hand.splice(handIdx,1);s.magicUsed=true;s.lastMe=c.no;return s};let effNo=c.no;if(c.no===49){effNo=st.lastFoe||0;if(!effNo||effNo===49)return[]}
+ const _mc=(typeof origMagicCost==='function')?origMagicCost(c,st.lastFoe||0):c.cost;
+ if(st.magicUsed||st.stone<_mc)return[];
+ const mk=()=>{const s=masterCloneState(st);s.stone-=_mc;s.hand.splice(handIdx,1);s.magicUsed=true;s.lastMe=c.no;return s};let effNo=c.no;if(c.no===49){effNo=st.lastFoe||0;if(!effNo||effNo===49)return[]}
  const fieldOf=s=>targetSide==='me'?s.me:s.foe;
  if(effNo===45){const s=mk();if(!s.me.some(Boolean))return[];s.fanfare=true;s.me.forEach(m=>{if(m)m.fanfare=true});return[{st:s}]}
- if(effNo===46){const s=mk();if(s.hand.filter(x=>x.type==='monster').length>=4||!s.deck.length)return[];s.hand.push(s.deck.pop());return[{st:s}]}
  if(effNo===47){const s=mk(),t=s.me[targetPos];if(!t||t.cat==='スーパー')return[];let card=cardForRule(t.no,battleRule());card.returnedThisTurn=true;s.hand.push(card);s.me[targetPos]=null;return[{st:s}]}
  if(effNo===48){const s=mk(),t=s.foe[typeof origMagicRedirectPos==='function'?origMagicRedirectPos(s.foe,targetPos):targetPos];if(!t||!t.trait||t.sealed||t.traitless)return[];t.sealed=true;return[{st:s}]}
  if(effNo===50){const s=mk();let bal=(s.me[0]&&s.me[1]&&typeof origBalanceHp==='function')?origBalanceHp(s.me[0],s.me[1]):null;if(!bal)return[];s.me[0].hp=bal[0];s.me[1].hp=bal[1];return[{st:s}]}
- if(effNo===51){const s=mk();let mons=s.hand.filter(x=>x.type==='monster');if(!mons.length||!s.deck.length)return[];s.hand=s.hand.filter(x=>x.type!=='monster');s.deck=shuf([...s.deck,...mons]);for(let k=0;k<mons.length&&s.deck.length;k++)s.hand.push(s.deck.pop());return[{st:s,random:true}]}
  if(effNo===24){const s=mk(),t=fieldOf(s)[targetPos];if(!t)return[];
   t.hp=Math.min(t.maxHp,t.hp+(c.effectPower!==undefined?c.effectPower:2));return[{st:s}]}
  if(effNo===25){const s=mk(),t=fieldOf(s)[targetPos];if(!t)return[];
@@ -636,7 +634,7 @@ function masterActions(st){
  if(!st.magicUsed){
   const seenMagic=new Set();
   st.hand.forEach((c,i)=>{
-   if(c.type!=='magic'||st.stone<c.cost||c.bananaSealed||seenMagic.has(c.no))return;
+   if(c.type!=='magic'||st.stone<((typeof origMagicCost==='function')?origMagicCost(c,st.lastFoe||0):c.cost)||c.bananaSealed||seenMagic.has(c.no))return;
    seenMagic.add(c.no);
    const targets=(typeof origMagicTargets==='function'?origMagicTargets(c.no,st.me,st.foe,st.hand,st.deck,st.lastFoe):[]).map(t=>[t.side,t.pos]);
    for(const[targetSide,targetPos]of targets){
@@ -716,7 +714,7 @@ function masterExecAction(action){
  }
  if(action.kind==='magic'){
   const i=cpuHand.findIndex(c=>c.type==='magic'&&c.no===action.no);
-  if(i<0||cpuStone<cpuHand[i].cost)return false;
+  if(i<0||cpuStone<((typeof origMagicCost==='function')?origMagicCost(cpuHand[i],(typeof lastMagicNo!=='undefined'?lastMagicNo.you:0)):cpuHand[i].cost))return false;
   if(masterMagicUsedTurn)return false;
   const opt={i,c:cpuHand[i],
    targetSide:action.targetSide==='me'?'cpu':action.targetSide==='foe'?'you':null,
@@ -753,7 +751,7 @@ function masterTakeTurn(){
    if(ended)break;
    if(!masterExecAction(action)){replan=true;break}
    progressed=true;
-   if(action.kind==='magic'&&[28,49,51].includes(action.no)){replan=true;break} // ランダム結果を見て読み直す
+   if(action.kind==='magic'&&[28,49].includes(action.no)){replan=true;break} // ランダム結果を見て読み直す
   }
   if(!replan)break;
   if(!progressed)break; // 実行できない手しか無い場合は無限ループ回避

@@ -11,7 +11,7 @@ function switchDeckEditRule(rule){if(!deckEditFromMenu||rule===deckEditRule)retu
 function deckCardDetailHtml(c){
  if(!c)return '';
  let h='<div style="text-align:left;border:1px solid #ffd54d;border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#141833">'
- +'<div style="display:flex;gap:10px;align-items:center"><img class="cardArt" style="width:56px;height:56px" src="'+ART[c.no]+'" alt=""><div><b>No.'+String(c.no).padStart(3,'0')+' '+dn(c)+'</b><div class="small">'+c.cat+'／★'+c.rarity+(c.type==='magic'?'／◆'+c.cost:(c.cat==='スーパー'?'／直接召喚不可・進化のみ':'／召喚◆不要'))+(c.original?'／オリジナルカード':'')+'／'+cardRuleName(deckEditRule)+'の能力'+(cardRuleDiffers(c.no)?'（※ルールで能力が違う）':'')+'</div></div></div>';
+ +'<div style="display:flex;gap:10px;align-items:center"><img class="cardArt" style="width:56px;height:56px" src="'+ART[c.no]+'" alt=""><div><b>No.'+String(c.no).padStart(3,'0')+' '+dn(c)+'</b><div class="small">'+c.cat+'／★'+c.rarity+(c.type==='magic'?'／'+(typeof origMagicCostLabel==='function'?origMagicCostLabel(c):'◆'+c.cost):(c.cat==='スーパー'?'／直接召喚不可・進化のみ':'／召喚◆不要'))+(c.original?'／オリジナルカード':'')+'／'+cardRuleName(deckEditRule)+'の能力'+(cardRuleDiffers(c.no)?'（※ルールで能力が違う）':'')+'</div></div></div>';
  if(c.trait)h+='<div class="small" style="margin-top:6px"><b>特性：</b>'+c.trait+'</div>';
  if(c.type==='magic')h+='<div class="small" style="margin-top:6px">'+(c.desc||'')+'</div>';
  else h+=c.levels.map((l,i)=>'<div class="small" style="margin-top:6px"><b>Lv'+(i+1)+'</b> HP'+l.hp+' 攻'+l.atk+'<br>'+l.moves.map(m=>'・'+dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':'')).join('<br>')+'</div>').join('');
@@ -21,7 +21,7 @@ function deckCardDetailHtml(c){
  if(baseName){const base=cardByNameForRule(baseName,deckEditRule);if(base)h+='<div class="small" style="margin-top:6px">🌟 進化元：'+dn(base)+'</div>'}
  return h+'</div>';
 }
-function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' ◆'+c.cost}</div>${group==='pool'&&c.type==='monster'?'<div class="small" style="font-size:10px;line-height:1.25">'+c.levels.map((l,i)=>'Lv'+(i+1)+' HP'+l.hp+'/'+l.moves.map(m=>dmn(m.name)+m.power).join('・')).join('<br>')+'</div>':''}${group==='pool'&&c.trait?'<div class="small" style="font-size:10px;line-height:1.25">特性あり</div>':''}</button>`}
+function deckCardBtn(c,group,key,sel){return `<button class="secondary" data-deck="${group}:${key}" style="padding:6px 2px;${sel?'outline:3px solid var(--cyan);':''}"><div><img class="cardArt" style="width:48px;height:48px" src="${ART[c.no]}" alt=""></div><div style="font-size:11px;line-height:1.3">${dn(c)}</div><div class="small">${c.cat}${c.type==='monster'?' HP'+c.hp+' 攻'+c.atk:' '+(typeof origMagicCostLabel==='function'?origMagicCostLabel(c):'◆'+c.cost)}</div>${group==='pool'&&c.type==='monster'?'<div class="small" style="font-size:10px;line-height:1.25">'+c.levels.map((l,i)=>'Lv'+(i+1)+' HP'+l.hp+'/'+l.moves.map(m=>dmn(m.name)+m.power).join('・')).join('<br>')+'</div>':''}${group==='pool'&&c.trait?'<div class="small" style="font-size:10px;line-height:1.25">特性あり</div>':''}</button>`}
 
 // ===== 保存デッキ =====
 let deckEditEditing=false;
