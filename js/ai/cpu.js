@@ -35,7 +35,7 @@ function cpuLearnDefault(){return{v:1,battles:0,masterBattles:0,playerWins:0,pla
 function cpuLearnLoad(){
  if(cpuLearnCache)return cpuLearnCache;
  let d=cpuLearnDefault();
- try{let raw=localStorage.getItem(CPU_LEARN_KEY);if(raw){let o=JSON.parse(raw);if(o&&typeof o==='object'&&!Array.isArray(o)){d={...d,...o};for(let k of ['cards','deckCards','summons','magic'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};for(let k of ['summonPos','targetPos'])if(!Array.isArray(d[k])||d[k].length!==2)d[k]=[0,0];if(!d.lastDecks||typeof d.lastDecks!=='object'||Array.isArray(d.lastDecks))d.lastDecks={current:null,new:null};for(let k of ['current','new'])if(d.lastDecks[k]&&(!Array.isArray(d.lastDecks[k].monsters)||!Array.isArray(d.lastDecks[k].magic)))d.lastDecks[k]=null}}}catch(e){}
+ try{let raw=localStorage.getItem(CPU_LEARN_KEY);if(raw){let o=null;try{o=JSON.parse(raw)}catch(e){if(typeof lsBackup==='function')lsBackup(CPU_LEARN_KEY)}if(o&&typeof o==='object'&&!Array.isArray(o)){d={...d,...o};let _corrupt=false;for(let k of ['cards','deckCards','summons','magic'])if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k])){d[k]={};_corrupt=true}for(let k of ['summonPos','targetPos'])if(!Array.isArray(d[k])||d[k].length!==2){d[k]=[0,0];_corrupt=true}if(!d.lastDecks||typeof d.lastDecks!=='object'||Array.isArray(d.lastDecks)){d.lastDecks={current:null,new:null};_corrupt=true}for(let k of ['current','new'])if(d.lastDecks[k]&&(!Array.isArray(d.lastDecks[k].monsters)||!Array.isArray(d.lastDecks[k].magic))){d.lastDecks[k]=null;_corrupt=true}if(_corrupt&&typeof lsBackup==='function')lsBackup(CPU_LEARN_KEY);}else if(o!==null&&typeof lsBackup==='function')lsBackup(CPU_LEARN_KEY);}}catch(e){try{if(typeof lsBackup==='function')lsBackup(CPU_LEARN_KEY)}catch(_){}}
  cpuLearnCache=d;return d;
 }
 function cpuLearnSave(){let d=cpuLearnLoad();d.updatedAt=Date.now();let ok=false;try{let raw=JSON.stringify(d);localStorage.setItem(CPU_LEARN_KEY,raw);ok=localStorage.getItem(CPU_LEARN_KEY)===raw}catch(e){ok=false}cpuLearnSaveFailed=!ok;return ok}
@@ -381,7 +381,7 @@ function aiMagicOptions(side,phase){
   }
   else if(c.no===45){let n=field.filter(m=>m&&!m.attacked&&m.levels[m.lv].moves.some(mv=>typeof origIsPhysical==='function'&&origIsPhysical(mv))).length;if(n)add(1.15*n,side,null,true)}
   else if(c.no===47)field.forEach((m,p)=>{if(m&&m.cat!=='スーパー'&&(m.hp<=3||m.powerDown||m.sealed))add(m.hp<=2?1.7:1.0,side,p,true)});
-  else if(c.no===48)foe.forEach((m,p)=>{if(m&&[33,34,36,37,38,41,42,43,44,53,56].includes(m.no)&&!m.sealed)add([33,36,44].includes(m.no)?2.2:[41,42,43,53,56].includes(m.no)?1.6:1.4,foeSide,p,true)});
+  else if(c.no===48)foe.forEach((m,p)=>{if(m&&[33,34,36,37,38,41,42,43,44,53,54,56].includes(m.no)&&!m.sealed&&!m.traitless&&(m.no!==54||m.curseUid))add([33,36,44].includes(m.no)?2.2:m.no===54?1.9:[41,42,43,53,56].includes(m.no)?1.6:1.4,foeSide,p,true)});
   else if(c.no===50){if(field[0]&&field[1]&&typeof origBalanceHp==='function'&&origBalanceHp(field[0],field[1]))add(Math.min(field[0].hp,field[1].hp)<=2?2.0:1.0,side,null,false)}
   else if(c.no===49){const cands=(typeof origMirrorCandidates==='function')?origMirrorCandidates(origMirrorHistory(foeSide),field,foe,myHand,side==='you'?youDeck:cpuDeck,stone-reserve):[];cands.forEach(cand=>{const last=cand.no,ts=cand.targets;let val={24:1.6,25:1.4,26:1.2,27:1.4,28:0.8,29:2.0,30:2.4,31:1.0,32:3.0,35:1.6,39:3.0,45:1.8,47:1.4,48:1.8,50:1.6}[last]||1.0;if([26,32].includes(last)){const dmg=last===26?1:3;if(ts.some(t=>t.side==='foe'&&foe[t.pos]&&foe[t.pos].hp<=dmg))val+=1.2}let pick=ts[0];if([26,27,29,32,48].includes(last))pick=ts.slice().sort((a,b)=>foe[a.pos].hp-foe[b.pos].hp)[0];else if([24,25,28,47].includes(last))pick=ts.slice().sort((a,b)=>field[a.pos].hp-field[b.pos].hp)[0];add(val,pick.side==='me'?side:pick.side==='foe'?foeSide:null,pick.pos,[39,45,47,48].includes(last),last,cand.cost)})}
  });
@@ -395,6 +395,16 @@ function execAiMagic(side,opt){
  if(![30,31,35,45,49,50].includes(c.no)&&!t)return false;
  if((c.no===30||c.no===35||effNo===45)&&!alive(field).length)return false;
  if(c.no===31&&(!(targetField[0]&&targetField[1])||(typeof origFieldBound==='function'&&origFieldBound(targetField))))return false;
+ // 検証を消費より前に済ませる（失敗時に◆とカードを失わない）
+ if(![24,25,26,27,28,29,30,31,32,35,39,45,47,48,50].includes(effNo))return false;
+ if((effNo===30||effNo===35||effNo===45)&&!alive(field).length)return false;
+ if(effNo===47&&(!t||t.cat==='スーパー'||opt.targetSide!==side))return false;
+ if(effNo===48&&(!t||!t.trait||!origTraitActive(t)||opt.targetSide!==foeSide))return false;
+ if(effNo===50&&!(field[0]&&field[1]&&typeof origBalanceHp==='function'&&origBalanceHp(field[0],field[1])))return false;
+ if(effNo===39&&(!t||t.no!==1||opt.targetSide!==side))return false;
+ if([24,25,28].includes(effNo)&&(!t||opt.targetSide!==side))return false;
+ if([26,27,29,32].includes(effNo)&&(!t||opt.targetSide!==foeSide))return false;
+ if(effNo===31&&(!(targetField[0]&&targetField[1])||(typeof origFieldBound==='function'&&origFieldBound(targetField))))return false;
  if(side==='you')youStone-=_mc;else cpuStone-=_mc;
  myHand.splice(opt.i,1);
  const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:side,fromPos:field[0]?0:1,moveName:c.name,hits:[]};
@@ -468,7 +478,7 @@ if(cpuLevel==='master'){let p=cpuLearnProfile();let sc=x=>{let c=x.c,s=c.rarity*
 else pick=cpuLevel==='strong'?[...pool].sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?pool[Math.floor(Math.random()*pool.length)]:pool[0];
 let pos=empty.find(p=>pick.c.cat===ROW[p]);if(pos===undefined)pos=empty[0];return{idx:pick.i,pos}}
 function aiReposition(field,cands,label){if(cpuLevel==='weak'&&Math.random()<0.5)return false;for(let pos=0;pos<2;pos++){let m=field[pos],to=1-pos;if(m&&m.cat!=='スーパー'&&m.cat!==ROW[pos]&&!m.attacked&&!(m.actionsUsed>0)&&!m.canLevel&&!m.canSuper&&!m.shadowBound&&!field[to]&&cands.some(x=>x.c.cat===ROW[pos])){field[to]=m;field[pos]=null;m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m);log(label+dn(m)+'を'+ROW[to]+'へ移動した（このターン攻撃不可）');return true}}return false}
-function aiSwapRows(field,label){if(!field[0]||!field[1])return false;if(field[0].shadowBound||field[1].shadowBound)return false;const _flagPos=field[0].no===42?0:(field[1].no===42?1:-1);const _reversed=field[0].cat===ROW[1]&&field[1].cat===ROW[0];const _flagSwap=_flagPos>=0&&!field[_flagPos].flagBoostUsed&&field[1-_flagPos].cat!==ROW[1-_flagPos];if(!_reversed&&!_flagSwap)return false;if(field.some(m=>m.attacked||m.actionsUsed>0||m.canLevel||m.canSuper))return false;if(cpuLevel==='weak'&&Math.random()<0.5)return false;let t=field[0];field[0]=field[1];field[1]=t;field.forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m)});let _g=_flagPos>=0&&typeof origFlagGrant==='function'&&origFlagGrant(field,_flagPos);log(label+dn(field[0])+'と'+dn(field[1])+'の前衛・後衛を入れ替えた'+(_g?'（相方は攻撃できる）':'（2匹ともこのターン行動不可）'));return true}
+function aiSwapRows(field,label){if(!field[0]||!field[1])return false;if(field[0].shadowBound||field[1].shadowBound)return false;const _flagPos=field[0].no===42?0:(field[1].no===42?1:-1);const _reversed=field[0].cat===ROW[1]&&field[1].cat===ROW[0];const _flagSwap=_flagPos>=0&&!field[_flagPos].flagBoostUsed&&!field[_flagPos].sealed&&!field[_flagPos].traitless&&field[1-_flagPos].no!==42&&field[1-_flagPos].cat!==ROW[1-_flagPos];if(!_reversed&&!_flagSwap)return false;if(field.some(m=>m.attacked||m.actionsUsed>0||m.canLevel||m.canSuper))return false;if(cpuLevel==='weak'&&Math.random()<0.5)return false;let t=field[0];field[0]=field[1];field[1]=t;field.forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m)});let _g=_flagPos>=0&&typeof origFlagGrant==='function'&&origFlagGrant(field,_flagPos);log(label+dn(field[0])+'と'+dn(field[1])+'の前衛・後衛を入れ替えた'+(_g?'（相方は攻撃できる）':'（2匹ともこのターン行動不可）'));return true}
 function specSummon(side,gen,tries){
  if(!spectateMode||gen!==battleGen||ended)return;
  const field=side==='you'?you:cpu,myHand=side==='you'?hand:cpuHand,stone=side==='you'?youStone:cpuStone;
@@ -489,7 +499,7 @@ function specAttack(side,gen,queue){
  const field=side==='you'?you:cpu,foe=side==='you'?cpu:you,stone=side==='you'?youStone:cpuStone,m=field[apos];
  if(!m||m.attacked){specAttack(side,gen,rest);return}
  let scored=[];m.levels[m.lv].moves.forEach(mv=>{if(stone<mv.cost)return;let ts=moveTargets(apos,mv,foe,typeof origMoveBonus==='function'?origMoveBonus(m,field,apos,mv):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0)));if(!ts.length)return;let ch=aiMoveChoice(m,mv,ts,foe,field,apos);if(!ch)return;
-  if(mv.name==='自爆'||mv.name==='大爆発')ch.score-=Math.max(0,mv.power-(m.powerDown?1:0))*0.4;
+  if(mv.name==='自爆'||mv.name==='大爆発')ch.score-=Math.max(0,mv.power+(typeof origMoveBonus==='function'?origMoveBonus(m,field,apos,mv):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0))))*0.4;
   scored.push(ch)});
  scored.sort((a,b)=>b.score-a.score);
  let best=null;
@@ -608,8 +618,8 @@ function masterEval(st){
  }
  v+=st.stone*0.04;
  if(st.bananaSealed)v+=0.8; // バナナで相手マジックを1枚封じた分
- st.me.forEach(m=>{if(m&&m.no===54&&m.curseUid){const t=st.foe.find(e=>e&&e.uid===m.curseUid);if(t)v+=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}}); // 道連れの脅し
- st.foe.forEach(m=>{if(m&&m.no===54&&m.curseUid){const t=st.me.find(e=>e&&e.uid===m.curseUid);if(t)v-=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}});
+ st.me.forEach(m=>{if(m&&m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){const t=st.foe.find(e=>e&&e.uid===m.curseUid);if(t)v+=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}}); // 道連れの脅し（封印中は発動しない）
+ st.foe.forEach(m=>{if(m&&m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){const t=st.me.find(e=>e&&e.uid===m.curseUid);if(t)v-=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}});
  if(p&&p.aoeRate>0.18){
   // 全体攻撃が多い相手には軽減特性・盾の価値を上げる
   st.me.forEach(m=>{if(m&&[33,34,36,37,38].includes(m.no))v+=0.8*p.maturity;
@@ -647,7 +657,7 @@ function masterDamageSim(st,fieldSide,pos,amount){
   field[pos]=null;
   if(fieldSide==='foe')st.foeMax=Math.min(6,st.foeMax+1);
   else st.meMax=Math.min(6,st.meMax+1);
-  if(m.no===54&&m.curseUid){
+  if(m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){
    const of=fieldSide==='foe'?st.me:st.foe,op=of.findIndex(e=>e&&e.uid===m.curseUid);
    if(op>=0){const victim=of[op],before=victim.hp;victim.hp=Math.max(1,Math.ceil(before/3));if(before>victim.hp&&victim.no===53&&!victim.sealed&&!victim.traitless&&(victim.charge||0)<3)victim.charge=(victim.charge||0)+1}
   }
@@ -683,6 +693,7 @@ function masterAttackSims(st,apos,mv,chosen){
   if(mv.name==='パワーホーン'&&after===target&&target.hp>0&&!target.powerUp)target.powerUp=true;
   if(wasAlive&&!after&&base.me[apos]===m)credits=Math.max(credits,(beforeLv||0)+1);
  }
+ if(m.no===53&&mv.name==='ほうでん'&&!m.sealed&&!m.traitless)m.charge=0; // 反響より先に放出（反響で得た充電は残る）
  // エコーロックの反響（前衛同士のみ）
  if(apos===0&&mv.name!=='自爆'&&mv.name!=='大爆発'){
   for(const t of targets){
@@ -695,9 +706,8 @@ function masterAttackSims(st,apos,mv,chosen){
   }
  }
  if(hadPowerUp)m.powerUp=false;
- if(m.no===53&&mv.name==='ほうでん'&&!m.sealed)m.charge=0;
  if(mv.name==='自爆'||mv.name==='大爆発'){
-  const selfPw=Math.max(0,mv.power-(m.powerDown?1:0)+(hadPowerUp?1:0)+(m.oathAtk||0));
+  const selfPw=Math.max(0,mv.power+bonus);
   m.hp-=selfPw;
   if(m.hp<=0)base.me[apos]=null;
  }
@@ -725,7 +735,7 @@ function masterAttackSims(st,apos,mv,chosen){
    const poyo=cardForRule(2,battleRule());
    s.foe.forEach((em,p)=>{if(em){const nm={...poyo,hp:poyo.hp,maxHp:poyo.hp,atk:poyo.atk,lv:0,attacked:false,actionsUsed:0,traitless:true,uid:'sim'+Math.random().toString(36).slice(2)};delete nm.trait;delete nm.traitPower;s.foe[p]=nm}});
   }else{
-   const _wiped=s.foe.filter(Boolean);s.foe.forEach((em,p)=>{if(em){s.foe[p]=null;s.foeMax=Math.min(6,s.foeMax+1)}});_wiped.forEach(em=>{if(em.no===54&&em.curseUid){const op=s.me.findIndex(e=>e&&e.uid===em.curseUid);if(op>=0)s.me[op].hp=Math.max(1,Math.ceil(s.me[op].hp/3))}});
+   const _wiped=s.foe.filter(Boolean);s.foe.forEach((em,p)=>{if(em){s.foe[p]=null;s.foeMax=Math.min(6,s.foeMax+1)}});_wiped.forEach(em=>{if(em.no===54&&em.curseUid&&!em.sealed&&!em.traitless){const op=s.me.findIndex(e=>e&&e.uid===em.curseUid);if(op>=0)s.me[op].hp=Math.max(1,Math.ceil(s.me[op].hp/3))}});
   }
   out.push({st:s,levelChoice:'evolve'});
  }
@@ -836,7 +846,7 @@ function masterActions(st){
  if(st.me[0]&&st.me[1]&&!st.me.some(m=>m.attacked||m.actionsUsed>0||m.shadowBound)){
   const s=masterCloneState(st);const _fp=s.me[0].no===42?0:(s.me[1].no===42?1:-1);const tmp=s.me[0];s.me[0]=s.me[1];s.me[1]=tmp;
   s.me.forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;m.levelCredits=0});
-  if(_fp>=0&&!s.me[1-_fp].flagBoostUsed&&s.me[_fp].no!==42){s.me[1-_fp].flagBoostUsed=true;s.me[_fp].attacked=false}
+  if(_fp>=0&&s.me[1-_fp].no===42&&!s.me[1-_fp].flagBoostUsed&&!s.me[1-_fp].sealed&&!s.me[1-_fp].traitless&&s.me[_fp].no!==42){s.me[1-_fp].flagBoostUsed=true;s.me[_fp].attacked=false}
   out.push({action:{kind:'swap'},st:s});
  }
  // 空きスロットへの移動（移動後は攻撃不可）

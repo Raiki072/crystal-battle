@@ -146,7 +146,7 @@ function origOnDamage(m,amount){
 // 呪った敵がまだ場にいれば現在HPを3分の1にする（切り上げ、最低1。盾では軽減されず、倒れないので撃破権利・ダイヤ上限の変化なし）。
 function origCurseHp(hp){return Math.max(1,Math.ceil(hp/3))}
 function origWarashibeDeath(dead,deadSide){
- if(!ORIGINAL_CARDS_ENABLED||!dead||dead.no!==54||!dead.curseUid)return false;
+ if(!ORIGINAL_CARDS_ENABLED||!dead||dead.no!==54||!dead.curseUid||!origTraitActive(dead))return false;
  const foeField=deadSide==='you'?cpu:you;
  const pos=foeField.findIndex(m=>m&&m.uid===dead.curseUid);
  if(pos<0)return false;
