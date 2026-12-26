@@ -62,7 +62,7 @@ function renameSavedDeck(decks,idx,input){const d=decks[idx];if(!d)return{ok:fal
 // 取り込みは既存を上書きしない。同じ名前で中身が違うものは別名で追加し、
 // 名前も中身も同じもの・壊れたもの・上限20件を超えるものは理由付きで飛ばす。
 function deckExportEntry(d,rule){
- const names=a=>(a||[]).map(no=>{const c=cardDefs.find(x=>x.no===no);return c?c.name:(DELETED_CARDS[no]?DELETED_CARDS[no]+'（削除済み）':'No.'+no)});
+ const names=a=>(a||[]).map(no=>{const c=cardDefs.find(x=>x.no===no);return c?dn(c):(DELETED_CARDS[no]?DELETED_CARDS[no]+'（削除済み）':'No.'+no)});
  return{name:String(d.name||'デッキ').slice(0,20),rule:rule==='new'?'new':'current',front:(d.front||[]).slice(),back:(d.back||[]).slice(),magic:(d.magic||[]).slice(),locked:!!d.locked,cardNames:{front:names(d.front),back:names(d.back),magic:names(d.magic)}};
 }
 function deckExportBundle(all){
