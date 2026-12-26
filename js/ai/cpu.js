@@ -159,7 +159,7 @@ function cpuLearnSummary(){
  let p=cpuLearnProfile(),d=p.d,top=cpuLearnTopCard();
  let topName=top&&typeof cardForRule==='function'&&cardForRule(top.no,'current')?dn(cardForRule(top.no,'current')):null;
  let pct=Math.round(p.maturity*100);
- const lastTexts=['current','new'].map(r=>{const a=cpuLastDeckAnalysis(r);return a?(r==='new'?'スピード':'オリジナル')+'前回デッキ把握済み（'+a.focus.join('・')+'）':''}).filter(Boolean);
+ const _la=cpuLastDeckAnalysis('current');const lastTexts=_la?['前回デッキ把握済み（'+_la.focus.join('・')+'）']:[];
  return{ pct,text:'学習度 '+pct+'%（観測 '+d.battles+'戦・'+d.actions+'行動）'+(topName?'／よく使うカード：'+topName:'')+(d.attacks?'／全体攻撃・【どこでも】率 '+Math.round(p.aoeRate*100)+'%':'')+(lastTexts.length?'／'+lastTexts.join('／'):'')+(cpuLearnSaveFailed?'／⚠️学習データの保存に失敗してるよ':'')};
 }
 function cpuLearnReset(){
@@ -356,7 +356,7 @@ function aiMagicOptions(side,phase){
   const costs=myHand.filter(c=>c.type==='monster'&&c.cat!=='スーパー').map(c=>c.cost);
   if(costs.length)reserve=Math.max(0,Math.min(...costs)-1); // 次ターン◆+1を見込んで召喚分を残す
  }
- // スピードバトルは毎ターン上限まで回復するので、攻撃後は◆を惜しまない
+ // ◆は毎ターン上限まで回復するので、攻撃後は◆を惜しまない
  const costW=(phase==='post'?0.05:0.25);
  const foeThreat=Math.max(0,...alive(foe).map(aiBestPower));
  const opts=[];
@@ -453,7 +453,7 @@ function startSpectate(rule){cleanupOnline();bgmSetBattle(true);hideCpuSpeech();
 if(typeof origResetMagicState==='function')origResetMagicState(); for(let i=0;i<3;i++){draw('you');draw('cpu')}
  let ys=superFor([...youDeck,...hand],ruleMode);hand.push(...magicSet(ys?3:4,ruleMode,[...youDeck,...hand]));if(ys)hand.push(ys);
  let cs=superFor([...cpuDeck,...cpuHand],ruleMode);cpuHand.push(...magicSet(cs?3:4,ruleMode,[...cpuDeck,...cpuHand]));if(cs)cpuHand.push(cs);
- $('roundLabel').textContent=(ruleMode==='new'?'スピードバトル':'オリジナル')+'・観戦';
+ $('roundLabel').textContent='観戦';
  $('oppName').textContent='AI2';$('youName').textContent='AI1';$('oppFieldTitle').textContent='AI2 FIELD';$('youFieldTitle').textContent='AI1 FIELD';$('handTitle').textContent='AI1 HAND';
  setResultButtons('もう一度観戦');document.getElementById('specBar')?.classList.remove('hidden');
  $('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');

@@ -67,7 +67,7 @@ function deckExportEntry(d,rule){
 }
 function deckExportBundle(all){
  return{app:'crystal-battle',type:'saved-decks',version:1,exportedAt:new Date().toISOString(),
-  decks:{current:(all.current||[]).map(d=>deckExportEntry(d,'current')),new:(all.new||[]).map(d=>deckExportEntry(d,'new'))}};
+  decks:{current:(all.current||[]).map(d=>deckExportEntry(d,'current'))}};
 }
 function deckExportSingle(d,rule){
  return{app:'crystal-battle',type:'deck',version:1,exportedAt:new Date().toISOString(),rule:rule==='new'?'new':'current',deck:deckExportEntry(d,rule)};
@@ -113,7 +113,7 @@ function mergeImportedDecks(existingByRule,items){
             new:(existingByRule.new||[]).map(d=>({...d,front:d.front.slice(),back:d.back.slice(),magic:d.magic.slice()}))};
  let added=0,renamed=0;const skipped=[];
  for(const item of items){
-  const rule=item.rule==='new'?'new':'current',src=item.deck||{};
+  const rule='current',src=item.deck||{};
   const rawName=typeof src.name==='string'?src.name.trim().slice(0,20):'';
   const label=rawName||'（名前なし）';
   const nums=a=>Array.isArray(a)&&a.every(n=>Number.isInteger(n));
@@ -121,7 +121,7 @@ function mergeImportedDecks(existingByRule,items){
   const entry={name:rawName||'デッキ',front:src.front.slice(),back:src.back.slice(),magic:src.magic.slice(),ts:Date.now()};
   if(src.locked)entry.locked=true;
   const comp=savedToComp(entry,rule);
-  if(!comp){const _del=deletedCardsIn(entry);skipped.push(label+'：'+(_del.length?'削除されたカード'+_del.map(deletedCardLabel).join('、')+'が入っているため取り込めない':rule==='new'&&savedDeckHasOriginalOnly(entry)?'オリジナルカード入りでスピードバトルでは使えない':'デッキとして成立していない（枚数・重複・進化元の組み合わせ）'));continue}
+  if(!comp){const _del=deletedCardsIn(entry);skipped.push(label+'：'+(_del.length?'削除されたカード'+_del.map(deletedCardLabel).join('、')+'が入っているため取り込めない':'デッキとして成立していない（枚数・重複・進化元の組み合わせ）'));continue}
   if(deckOathBad(comp)){skipped.push(label+'：'+OATH_DECK_MSG);continue}
   const list=all[rule];
   if(list.some(d=>d.name===entry.name&&deckCompKey(d)===deckCompKey(entry))){skipped.push(label+'：同じ名前・同じ中身が既にある');continue}

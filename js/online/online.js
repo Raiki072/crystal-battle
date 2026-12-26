@@ -40,7 +40,7 @@ function endOnlineTurn(){you.forEach(m=>{if(m&&m.powerDown){m.atk=m.levels[m.lv]
 function initOnline(first,comp){bgmSetBattle(true);hideCpuSpeech();spectateMode=false;document.getElementById('specBar')?.classList.add('hidden');applyPlayerName();setResultButtons('もう一度遊ぶ');battleGen++;$('log').innerHTML='';you=[null,null];cpu=[null,null];hand=[];cpuHand=[];comp=comp?compForRule(comp,ruleMode):comp;youDeck=comp?shuf([...comp.front,...comp.back]):deck(ruleMode);cpuDeck=[];youStone=1;cpuStone=1;youMax=1;cpuMax=1;oathStacks={you:0,cpu:0};youKills=0;cpuKills=0;selected=null;pendingMove=null;pendingMagic=null;pendingSummonTrait=null;bananaSealReq=0;bananaSealHandled=0;ended=false;usedMagic=false;resultRecorded=false;myFirstTurn=true;onlineSeq=0;lastRemoteSeq=-1;onlineSurrenderedBy=null;pendingLogs=[];actionLogBuf=null;logIdSeq=0;lastRemoteLogId=0;pendingFx=[];fxIdSeq=0;lastRemoteFxId=0;resetFx();oppHandCount=7;oppDeckCount=7;onlineFull=false;
 if(typeof origResetMagicState==='function')origResetMagicState();
  for(let i=0;i<3;i++)draw('you');if(comp)hand.push(...comp.magic);else{let ys=superFor([...youDeck,...hand],ruleMode);hand.push(...magicSet(ys?3:4,ruleMode,[...youDeck,...hand]));if(ys)hand.push(ys)}
- $('roundLabel').textContent=ruleMode==='new'?'スピードバトル':'オリジナル';turn=first?'you':'cpu';onlineStarted=true;$('oppName').textContent=opponentName();$('oppFieldTitle').textContent=opponentName()+'のフィールド';
+ $('roundLabel').textContent='対戦';turn=first?'you':'cpu';onlineStarted=true;$('oppName').textContent=opponentName();$('oppFieldTitle').textContent=opponentName()+'のフィールド';
  $('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');render();
  showBanner(first?myName()+'が先行！':opponentName()+'が先行！');log(first?'オンライン対戦開始！'+myName()+'が先行。モンスターを召喚しよう。':'オンライン対戦開始！'+opponentName()+'が先行。');
  if(first){myFirstTurn=false;sendOnlineState()}else sendOnline({type:'hello',handCount:hand.length,deckCount:youDeck.length,playerName:myName()})}
@@ -52,8 +52,8 @@ function onOpponentLeave(){let sid=onlineStatusId;if(onlineEditPhase&&!onlineSta
 function onOnlineData(d){if(!onlineMode||!d||!d.type||d.from===onlineRole)return;
  if(onlineRole==='guest'&&d.to&&d.to!==onlineId)return;
  if(onlineRole==='host'&&onlineGuestId&&d.fromId&&d.fromId!==onlineGuestId){if(d.type==='join')sendOnline({type:'full',to:d.fromId});return}
- if(d.type==='join'&&onlineRole==='host'){if(onlineStarted||onlineEditPhase){if(onlineStartMsg)sendOnline(onlineStartMsg);return}onlineGuestId=d.fromId;setOppPlayerName(d.playerName);ruleMode=onlineRuleOverride||$('onlineRule').value;let hostFirst=Math.random()<0.5;onlineFirst=hostFirst;onlineStartMsg={type:'start',rule:ruleMode,hostFirst:hostFirst,to:d.fromId,playerName:myName()};sendOnline(onlineStartMsg);onlineStatus(opponentName()+'が参加しました。デッキを確認してね');beginOnlineDeckEdit()}
- else if(d.type==='start'&&onlineRole==='guest'&&!onlineStarted&&!onlineEditPhase){clearOnlineTimers();if(onlineClient)onlineClient.options.reconnectPeriod=2000;setOppPlayerName(d.playerName);ruleMode=d.rule;onlineFirst=!d.hostFirst;onlineStatus(opponentName()+'と接続しました。デッキを確認してね');beginOnlineDeckEdit()}
+ if(d.type==='join'&&onlineRole==='host'){if(onlineStarted||onlineEditPhase){if(onlineStartMsg)sendOnline(onlineStartMsg);return}onlineGuestId=d.fromId;setOppPlayerName(d.playerName);ruleMode='current';let hostFirst=Math.random()<0.5;onlineFirst=hostFirst;onlineStartMsg={type:'start',rule:ruleMode,hostFirst:hostFirst,to:d.fromId,playerName:myName()};sendOnline(onlineStartMsg);onlineStatus(opponentName()+'が参加しました。デッキを確認してね');beginOnlineDeckEdit()}
+ else if(d.type==='start'&&onlineRole==='guest'&&!onlineStarted&&!onlineEditPhase){clearOnlineTimers();if(onlineClient)onlineClient.options.reconnectPeriod=2000;setOppPlayerName(d.playerName);ruleMode='current';onlineFirst=!d.hostFirst;onlineStatus(opponentName()+'と接続しました。デッキを確認してね');beginOnlineDeckEdit()}
  else if(d.type==='ready'&&onlineEditPhase){setOppPlayerName(d.playerName);onlineOppReady=true;maybeStartOnline()}
  else if(d.type==='full'&&onlineRole==='guest'&&!onlineStarted){clearOnlineTimers();onlineFull=true;onlineStatus('その部屋は対戦中です。別のコードを入力してね')}
  else if(d.type==='hello'&&onlineStarted){setOppPlayerName(d.playerName);oppHandCount=d.handCount;oppDeckCount=d.deckCount;applyingRemote=true;render();applyingRemote=false}
@@ -112,12 +112,11 @@ $('hostBtn').onclick=()=>{if(mqttUnavailable())return;startBGM();startOnlineHost
 $('copyCodeBtn').onclick=()=>{let code=$('roomCode').textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>onlineStatus('コードをコピーしました: '+code)).catch(()=>onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code));else onlineStatus('コピーできませんでした。コードを手で伝えてね: '+code)};
 $('joinBtn').onclick=()=>{if(mqttUnavailable())return;let code=$('joinCode').value.trim().toLowerCase();if(!code){onlineStatus('ルームコードを入力してね');return}if(!code.startsWith('cb-'))code='cb-'+code;startBGM();startOnlineGuest(code,'onlineStatus',1)};
 // --- Random matchmaking (separate menu section, lobby topic on same MQTT brokers) ---
-// Seekers announce their rule preference on a shared lobby topic. The first
+// Seekers announce themselves on a shared lobby topic. The first
 // compatible pair claims each other, then reuses the room-code battle flow
-// with a generated code (claimer = host). Rule: same preference only;
-// 'any' follows the opponent, both 'any' picks a rule at random.
+// with a generated code (claimer = host).
 const MATCH_LOBBY='crystal-battle/v1/random-lobby',MATCH_TIMEOUT_MS=120000,MATCH_CONNECT_TIMEOUT_MS=45000;
-let matchState='idle',matchClients=[],matchId=null,matchRulePref='any',matchPeerId=null,matchRoomCode=null,matchAgreedRule=null,matchTimers=[],matchClaimTimer=null,matchAcceptTimer=null,matchConnectTimer=null,matchConnecting=false,matchBrokerUrl=null,matchStartedAt=0,matchIgnore={};
+let matchState='idle',matchClients=[],matchId=null,matchRulePref='current',matchPeerId=null,matchRoomCode=null,matchAgreedRule=null,matchTimers=[],matchClaimTimer=null,matchAcceptTimer=null,matchConnectTimer=null,matchConnecting=false,matchBrokerUrl=null,matchStartedAt=0,matchIgnore={};
 function matchStatusSet(t){let e=$('matchStatus');if(e)e.textContent=t}
 function matchUi(){let b=$('matchBtn'),c=$('matchCancelBtn'),s=$('matchRule');if(!b||!c)return;
  let searching=matchState==='seeking'||matchState==='claiming';
@@ -127,13 +126,12 @@ function matchUi(){let b=$('matchBtn'),c=$('matchCancelBtn'),s=$('matchRule');if
 function matchAnyConnected(){return matchClients.some(e=>e.connected&&!e.dead)}
 function clearMatchConnect(){matchConnecting=false;if(matchConnectTimer){clearTimeout(matchConnectTimer);matchConnectTimer=null}}
 function closeMatchOverlays(){try{let d=document.getElementById('dex');if(d)d.style.display='none';let s=document.getElementById('simOverlay');if(s)s.style.display='none';$('rulesOverlay').classList.add('hidden')}catch(e){}}
-function matchRuleName(r){return r==='new'?'スピードバトル':'オリジナル'}
 function matchPublish(obj){if(!matchAnyConnected())return;obj.fromId=matchId;let payload=JSON.stringify(obj);
  matchClients.forEach(e=>{if(e.connected&&!e.dead)try{e.client.publish(MATCH_LOBBY,payload,{qos:1})}catch(x){}})}
 function matchSeek(){if(matchState==='seeking')matchPublish({type:'match-seek',rule:matchRulePref})}
 function matchSearchingStatus(){if(matchState!=='seeking'||!matchAnyConnected())return;
  let sec=Math.floor((Date.now()-matchStartedAt)/1000);
- matchStatusSet('対戦相手を探しています…（'+sec+'秒）同じ希望の相手が来るまで待ってね')}
+ matchStatusSet('対戦相手を探しています…（'+sec+'秒）相手が来るまで待ってね')}
 function stopMatchmaking(){let wasActive=matchState==='seeking'||matchState==='claiming'||matchState==='matched';
  matchTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});matchTimers=[];
  if(matchClaimTimer){clearTimeout(matchClaimTimer);matchClaimTimer=null}
@@ -156,7 +154,7 @@ function matchTransition(role,code,rule){
  let entries=matchClients;matchClients=[];
  if(entries.length)setTimeout(()=>entries.forEach(e=>{e.dead=true;try{e.client.end(true)}catch(x){}}),300);
  closeMatchOverlays();
- let msg='相手が見つかりました！'+matchRuleName(rule)+'で対戦します。接続中…';
+ let msg='相手が見つかりました！接続中…';
  if(role==='host')startOnlineHost(code,rule,'matchStatus',false,msg,matchBrokerUrl);
  else startOnlineGuest(code,'matchStatus',2,msg,matchBrokerUrl);
  matchState='idle';matchConnecting=true;matchUi();
@@ -164,15 +162,12 @@ function matchTransition(role,code,rule){
   if(matchConnecting&&onlineMode&&!onlineEditPhase&&!onlineStarted){cleanupOnline();matchStatusSet('相手と接続できませんでした。もう一度探してね');matchUi()}
   else{matchConnecting=false;matchUi()}},MATCH_CONNECT_TIMEOUT_MS)}
 function matchAcceptClaim(d,url){matchState='matched';matchPeerId=d.fromId;matchRoomCode=d.code;matchAgreedRule=d.rule;matchBrokerUrl=url||null;
- matchUi();matchStatusSet('相手が見つかりました！'+matchRuleName(d.rule)+'で対戦します。接続中…');
+ matchUi();matchStatusSet('相手が見つかりました！接続中…');
  closeMatchOverlays();
  matchPublish({type:'match-accept',toId:d.fromId,code:d.code});
  matchAcceptTimer=setTimeout(()=>{matchAcceptTimer=null;if(matchState==='matched')matchTransition('guest',d.code,d.rule)},400)}
 function matchAgreedFor(theirPref){
- if(matchRulePref!=='any'&&theirPref!=='any')return matchRulePref===theirPref?matchRulePref:null;
- if(matchRulePref!=='any')return matchRulePref;
- if(theirPref!=='any')return theirPref;
- return Math.random()<0.5?'current':'new'}
+ return (theirPref==='any'||theirPref==='current')?'current':null}
 function onMatchData(d,url){if(!d||!d.type||!d.fromId||d.fromId===matchId)return;
  if(d.type==='match-seek'){
   if(matchState!=='seeking')return;
@@ -185,8 +180,7 @@ function onMatchData(d,url){if(!d||!d.type||!d.fromId||d.fromId===matchId)return
   matchClaimTimer=setTimeout(()=>{if(matchState==='claiming')matchResume(matchPeerId)},6000);
  }else if(d.type==='match-claim'){
   if(d.toId!==matchId||typeof d.code!=='string'||!d.code.startsWith('cb-'))return;
-  if(!['current','new'].includes(d.rule))return;
-  if(matchRulePref!=='any'&&matchRulePref!==d.rule)return;
+  if(d.rule!=='current')return;
   if(matchState==='seeking')matchAcceptClaim(d,url);
   else if(matchState==='claiming'&&d.fromId===matchPeerId&&d.fromId<matchId){
    // Both claimed each other: the smaller id's claim wins, accept theirs.
@@ -238,8 +232,7 @@ function startMatchmaking(){
  if(typeof mqtt==='undefined'){matchStatusSet('オンライン機能を読み込めませんでした。通信環境を確認してね');return}
  startBGM();cleanupOnline();
  matchId=Math.random().toString(36).slice(2,10);
- matchRulePref=$('matchRule').value;
- try{localStorage.setItem('cb-match-rule',matchRulePref)}catch(e){}
+ matchRulePref='current';
  matchState='seeking';matchPeerId=null;matchRoomCode=null;matchAgreedRule=null;matchIgnore={};
  matchStartedAt=Date.now();matchUi();matchStatusSet('接続中…');
  matchTimers.push(setInterval(matchSeek,2000));
@@ -247,9 +240,6 @@ function startMatchmaking(){
  matchTimers.push(setTimeout(()=>{if(matchState==='seeking'||matchState==='claiming'){
    stopMatchmaking();matchStatusSet('相手が見つかりませんでした。もう一度探してみてね')}},MATCH_TIMEOUT_MS));
  matchConnectBrokers()}
-try{let savedMatchRule=localStorage.getItem('cb-match-rule');
- if(['any','current','new'].includes(savedMatchRule))$('matchRule').value=savedMatchRule}catch(e){}
-$('matchRule').onchange=()=>{try{localStorage.setItem('cb-match-rule',$('matchRule').value)}catch(e){}};
 $('matchBtn').onclick=startMatchmaking;
 $('matchCancelBtn').onclick=()=>{if(matchState==='seeking'||matchState==='claiming'||matchState==='matched'){
  stopMatchmaking();matchStatusSet('探すのをやめました')}
