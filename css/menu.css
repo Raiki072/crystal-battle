@@ -38,3 +38,6 @@ body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
 .menuHelpTitle{font-size:18px;margin:0 44px 10px 0;color:var(--gold)}
 .menuHelpBody{white-space:pre-line;font-size:14px;line-height:1.75;color:#d3e0ef;margin:0 0 16px;text-align:left}
 .menuHelpCloseX{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:24px;line-height:1}
+
+/* 対戦後：ノワールの実デッキ表示（開発版のみ） */
+.resultNoirDeck{text-align:left;font-size:13px;line-height:1.7;background:#1d2c47;border:1px solid #4b6687;border-radius:12px;padding:10px 12px;margin:10px 0;color:#d3e0ef}

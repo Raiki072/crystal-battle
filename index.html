@@ -58,7 +58,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.102</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.103</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -144,7 +144,7 @@
     <p class="small menuHelp hidden">対戦でコインが貯まるよ（勝利+100、敗北+30）。パックは100コインで5枚、重複カードは1枚+10コインに変換。デッキ編集では未所持のカードも自由に選べるよ。</p>
   </div>
   <p class="small">📱 AndroidはChromeのメニュー「ホーム画面に追加」で全画面表示になるよ。</p>
-  <p class="small">v1.4.102</p>
+  <p class="small">v1.4.103</p>
 </div></div>
 <div class="overlay hidden" id="menuHelpOverlay" style="z-index:65"><div class="modal menuHelpBox" role="dialog" aria-modal="true" aria-labelledby="menuHelpTitle">
   <button class="secondary menuHelpCloseX" id="menuHelpCloseX" type="button" aria-label="説明を閉じる" title="閉じる">×</button>
@@ -171,7 +171,7 @@
 <div id="fxLayer"></div>
 <div id="turnBanner" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50"><div id="turnBannerText" style="background:rgba(0,0,0,.75);color:#fff;font-size:32px;font-weight:bold;padding:20px 36px;border-radius:16px"></div></div>
 <div class="overlay hidden" id="resultOverlay"><div class="modal">
-  <div style="font-size:56px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><p class="recordLine" id="resultRecord"></p><button id="againBtn">もう一度遊ぶ</button> <button class="secondary" id="resultMenuBtn">メニューへ</button>
+  <div style="font-size:56px" id="resultEmoji">🏆</div><h1 id="resultTitle">勝利！</h1><p id="resultText"></p><p class="recordLine" id="resultRecord"></p><div class="resultNoirDeck hidden" id="resultNoirDeck"></div><button id="againBtn">もう一度遊ぶ</button> <button class="secondary" id="resultMenuBtn">メニューへ</button>
 </div></div>
 <div class="overlay hidden" id="rulesOverlay" style="z-index:70"><div class="modal menuModal">
   <h1 class="menuTitle" style="font-size:26px">📜 ルール説明</h1>
