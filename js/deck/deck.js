@@ -66,11 +66,11 @@ function deckExportEntry(d,rule){
  return{name:String(d.name||'デッキ').slice(0,20),rule:rule==='new'?'new':'current',front:(d.front||[]).slice(),back:(d.back||[]).slice(),magic:(d.magic||[]).slice(),locked:!!d.locked,cardNames:{front:names(d.front),back:names(d.back),magic:names(d.magic)}};
 }
 function deckExportBundle(all){
- return{app:'crystal-battle',type:'saved-decks',version:1,exportedAt:new Date().toISOString(),
+ return{app:'crystal-battle',type:'saved-decks',version:1,appVersion:(typeof APP_VERSION!=='undefined'?APP_VERSION:''),exportedAt:new Date().toISOString(),
   decks:{current:(all.current||[]).map(d=>deckExportEntry(d,'current'))}};
 }
 function deckExportSingle(d,rule){
- return{app:'crystal-battle',type:'deck',version:1,exportedAt:new Date().toISOString(),rule:rule==='new'?'new':'current',deck:deckExportEntry(d,rule)};
+ return{app:'crystal-battle',type:'deck',version:1,appVersion:(typeof APP_VERSION!=='undefined'?APP_VERSION:''),exportedAt:new Date().toISOString(),rule:rule==='new'?'new':'current',deck:deckExportEntry(d,rule)};
 }
 function deckFileStamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())}
 function deckFileNamePart(s){return String(s||'deck').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,40)||'deck'}

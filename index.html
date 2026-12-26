@@ -12,13 +12,13 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>クリスタルバトル</title>
-<link rel="stylesheet" href="css/common.css">
-<link rel="stylesheet" href="css/battle.css">
-<link rel="stylesheet" href="css/cards.css">
-<link rel="stylesheet" href="css/effects.css">
-<link rel="stylesheet" href="css/menu.css">
-<link rel="stylesheet" href="css/collection.css">
-<link rel="stylesheet" href="css/android.css">
+<link rel="stylesheet" href="css/common.css?v=1.4.106">
+<link rel="stylesheet" href="css/battle.css?v=1.4.106">
+<link rel="stylesheet" href="css/cards.css?v=1.4.106">
+<link rel="stylesheet" href="css/effects.css?v=1.4.106">
+<link rel="stylesheet" href="css/menu.css?v=1.4.106">
+<link rel="stylesheet" href="css/collection.css?v=1.4.106">
+<link rel="stylesheet" href="css/android.css?v=1.4.106">
 </head>
 <body>
 <header><div class="logo">✦ CRYSTAL BATTLE</div><div class="pill" id="roundLabel">対戦</div></header>
@@ -57,7 +57,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.105</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.106</span></div>
 </main>
 <footer>カードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -121,7 +121,7 @@
     <p class="small menuHelp hidden">対戦でコインが貯まるよ（勝利+100、敗北+30）。パックは100コインで5枚、重複カードは1枚+10コインに変換。デッキ編集では未所持のカードも自由に選べるよ。</p>
   </div>
   <p class="small">📱 AndroidはChromeのメニュー「ホーム画面に追加」で全画面表示になるよ。</p>
-  <p class="small">v1.4.105</p>
+  <p class="small">v1.4.106</p>
 </div></div>
 <div class="overlay hidden" id="menuHelpOverlay" style="z-index:65"><div class="modal menuHelpBox" role="dialog" aria-modal="true" aria-labelledby="menuHelpTitle">
   <button class="secondary menuHelpCloseX" id="menuHelpCloseX" type="button" aria-label="説明を閉じる" title="閉じる">×</button>
@@ -212,29 +212,29 @@
  </div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/data/cards.js"></script>
-<script src="js/data/monsters.js"></script>
-<script src="js/data/magic.js"></script>
-<script src="js/storage/storage.js"></script>
-<script src="js/deck/deck.js"></script>
-<script src="js/collection/collection.js"></script>
-<script src="js/collection/pack.js"></script>
-<script src="js/collection/dex.js"></script>
-<script src="js/effects/animation.js"></script>
-<script src="js/effects/stage25d.js"></script>
-<script src="js/effects/particles.js"></script>
-<script src="js/effects/sound.js"></script>
-<script src="js/ai/cpu.js"></script>
-<script src="js/online/online.js"></script>
-<script src="js/battle/field.js"></script>
-<script src="js/battle/summon.js"></script>
-<script src="js/battle/attack.js"></script>
-<script src="js/battle/damage.js"></script>
-<script src="js/battle/level.js"></script>
-<script src="js/battle/turn.js"></script>
-<script src="js/battle/battle.js"></script>
-<script src="js/deck/deck-editor.js"></script>
-<script src="js/main.js"></script>
+<script src="js/config.js?v=1.4.106"></script>
+<script src="js/data/cards.js?v=1.4.106"></script>
+<script src="js/data/monsters.js?v=1.4.106"></script>
+<script src="js/data/magic.js?v=1.4.106"></script>
+<script src="js/storage/storage.js?v=1.4.106"></script>
+<script src="js/deck/deck.js?v=1.4.106"></script>
+<script src="js/collection/collection.js?v=1.4.106"></script>
+<script src="js/collection/pack.js?v=1.4.106"></script>
+<script src="js/collection/dex.js?v=1.4.106"></script>
+<script src="js/effects/animation.js?v=1.4.106"></script>
+<script src="js/effects/stage25d.js?v=1.4.106"></script>
+<script src="js/effects/particles.js?v=1.4.106"></script>
+<script src="js/effects/sound.js?v=1.4.106"></script>
+<script src="js/ai/cpu.js?v=1.4.106"></script>
+<script src="js/online/online.js?v=1.4.106"></script>
+<script src="js/battle/field.js?v=1.4.106"></script>
+<script src="js/battle/summon.js?v=1.4.106"></script>
+<script src="js/battle/attack.js?v=1.4.106"></script>
+<script src="js/battle/damage.js?v=1.4.106"></script>
+<script src="js/battle/level.js?v=1.4.106"></script>
+<script src="js/battle/turn.js?v=1.4.106"></script>
+<script src="js/battle/battle.js?v=1.4.106"></script>
+<script src="js/deck/deck-editor.js?v=1.4.106"></script>
+<script src="js/main.js?v=1.4.106"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ $('menuDeckCurrentBtn').onclick=()=>openMenuDeckEdit('current');
 $('startBtn').onclick=()=>{startBGM();cleanupOnline();ruleMode='current';askDeckEdit(comp=>init(comp))};
 $('againBtn').onclick=()=>{resetFx();battleGen++;if(onlineMode){cleanupOnline();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()}else askDeckEdit(comp=>init(comp))};$('surrenderBtn').onclick=surrender;$('restartBtn').onclick=()=>{bgmSetBattle(false);resetFx();battleGen++;if(onlineMode)cleanupOnline();ended=true;updateSurrenderBtn();$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()};
 {let inp=$('playerNameInput'),btn=$('playerNameSaveBtn'),msg=$('playerNameMsg');applyPlayerName();const saveName=()=>{if(!inp)return;let ok=setPlayerName(inp.value);inp.value=playerName===PLAYER_NAME_DEFAULT?'':playerName;if(msg){msg.classList.remove('hidden');msg.textContent=ok?('👤 プレイヤー名を「'+myName()+'」に設定したよ。オンライン対戦では相手の画面にもこの名前が表示されるよ。'):'プレイヤー名を保存できませんでした。ブラウザの保存容量やプライベートモードを確認してね。'}};if(btn)btn.onclick=saveName;if(inp){inp.onchange=saveName;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveName();inp.blur()}}}}
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(r=>{if(r&&r.update)r.update()}).catch(()=>{}));
 
 
 /* メニュー各セクションの説明はタイトル横の？ボタンでメッセージボックス表示（画面は伸ばさない） */
