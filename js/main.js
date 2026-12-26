@@ -15,5 +15,10 @@ $('specBtn').onclick=()=>startSpectate('current');$('specBtnNew').onclick=()=>st
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
 
-/* メニュー各セクションの説明をタイトル横の？ボタンで開閉 */
-document.querySelectorAll('.menuSec').forEach((sec,i)=>{let h=sec.querySelector('h2'),help=sec.querySelector('.menuHelp');if(!h||!help)return;if(!help.id)help.id='menuHelp'+i;let b=document.createElement('button');b.type='button';b.className='secondary menuHelpBtn';b.textContent='？';b.title='説明';b.setAttribute('aria-label',h.textContent.trim()+'の説明');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',help.id);b.onclick=()=>{help.classList.toggle('hidden');let open=!help.classList.contains('hidden');b.setAttribute('aria-expanded',String(open));b.classList.toggle('open',open)};h.appendChild(b)});
+/* メニュー各セクションの説明はタイトル横の？ボタンでメッセージボックス表示（画面は伸ばさない） */
+(function(){let ov=$('menuHelpOverlay');if(!ov)return;let titleEl=$('menuHelpTitle'),bodyEl=$('menuHelpBody');let lastBtn=null;
+function closeHelp(){ov.classList.add('hidden');if(lastBtn){lastBtn.classList.remove('open');lastBtn.setAttribute('aria-expanded','false');lastBtn.focus()}}
+document.querySelectorAll('.menuSec').forEach((sec,i)=>{let h=sec.querySelector('h2'),help=sec.querySelector('.menuHelp');if(!h||!help)return;help.classList.add('hidden');let name=h.textContent.trim();let b=document.createElement('button');b.type='button';b.className='secondary menuHelpBtn';b.textContent='？';b.title='説明';b.setAttribute('aria-label',name+'の説明');b.setAttribute('aria-expanded','false');b.setAttribute('aria-haspopup','dialog');b.onclick=()=>{lastBtn=b;titleEl.textContent=name;bodyEl.textContent=help.textContent.trim();ov.classList.remove('hidden');b.classList.add('open');b.setAttribute('aria-expanded','true');let cb=$('menuHelpCloseBtn');if(cb)cb.focus()};h.appendChild(b)});
+let cx=$('menuHelpCloseX'),cb=$('menuHelpCloseBtn');if(cx)cx.onclick=closeHelp;if(cb)cb.onclick=closeHelp;
+ov.addEventListener('click',e=>{if(e.target===ov)closeHelp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hidden'))closeHelp()});})();

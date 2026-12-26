@@ -27,8 +27,14 @@ body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
 .playerNameRow input{flex:1;min-width:0;padding:11px;border-radius:10px;border:1px solid #4b6687;background:#101e31;color:#fff;font-size:16px}
 .menuSec .playerNameRow button{width:auto;margin:0;padding:11px 18px;white-space:nowrap}
 
-/* セクション説明はタイトル横の？ボタンで開閉（初期は非表示） */
+/* セクション説明はタイトル横の？ボタンでメッセージボックス表示（画面は伸ばさない） */
 .menuSec h2{display:flex;align-items:center;gap:8px}
 .menuSec .menuHelpBtn{width:28px;height:28px;min-height:28px;flex:0 0 auto;margin:0 0 0 auto;padding:0;border-radius:50%;font-size:15px;line-height:1}
 .menuSec .menuHelpBtn.open{background:var(--gold);color:#20334d}
 .menuHelp{margin:8px 0 0;line-height:1.6}
+
+/* 説明メッセージボックス：メニューの上に重ねるだけ */
+.menuHelpBox{max-width:420px;border:2px solid var(--gold);text-align:left;position:relative}
+.menuHelpTitle{font-size:18px;margin:0 44px 10px 0;color:var(--gold)}
+.menuHelpBody{font-size:14px;line-height:1.75;color:#d3e0ef;margin:0 0 16px;text-align:left}
+.menuHelpCloseX{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:24px;line-height:1}

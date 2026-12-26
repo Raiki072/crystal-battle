@@ -58,7 +58,7 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.97</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.98</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
@@ -69,7 +69,8 @@
   <div class="menuSec">
     <h2>👤 プレイヤー名</h2>
     <div class="playerNameRow"><input id="playerNameInput" maxlength="12" placeholder="プレイヤー" autocomplete="off"><button id="playerNameSaveBtn" type="button">保存</button></div>
-    <p class="small menuHelp hidden" id="playerNameMsg">最大12文字。バトル画面と、オンライン対戦では相手の画面にも表示されるよ。空欄なら「プレイヤー」になる。</p>
+    <p class="small hidden" id="playerNameMsg"></p>
+    <p class="small menuHelp hidden">最大12文字。バトル画面と、オンライン対戦では相手の画面にも表示されるよ。空欄なら「プレイヤー」になる。</p>
   </div>
   <button class="secondary" id="menuRulesBtnTop" style="width:100%;margin:8px 0 2px">📜 ルール説明を見る（オリジナル／スピードバトル）</button>
   <div class="menuSec">
@@ -142,7 +143,13 @@
     <p class="small menuHelp hidden">対戦でコインが貯まるよ（勝利+100、敗北+30）。パックは100コインで5枚、重複カードは1枚+10コインに変換。デッキ編集では未所持のカードも自由に選べるよ。</p>
   </div>
   <p class="small">📱 AndroidはChromeのメニュー「ホーム画面に追加」で全画面表示になるよ。</p>
-  <p class="small">v1.4.97</p>
+  <p class="small">v1.4.98</p>
+</div></div>
+<div class="overlay hidden" id="menuHelpOverlay" style="z-index:65"><div class="modal menuHelpBox" role="dialog" aria-modal="true" aria-labelledby="menuHelpTitle">
+  <button class="secondary menuHelpCloseX" id="menuHelpCloseX" type="button" aria-label="説明を閉じる" title="閉じる">×</button>
+  <h1 class="menuHelpTitle" id="menuHelpTitle"></h1>
+  <p class="menuHelpBody" id="menuHelpBody"></p>
+  <button id="menuHelpCloseBtn" type="button" style="width:100%">閉じる</button>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <button class="secondary modalCloseBtn" id="deckEditCloseBtn" type="button" aria-label="閉じてメニューへ戻る" title="閉じてメニューへ戻る">×</button>
