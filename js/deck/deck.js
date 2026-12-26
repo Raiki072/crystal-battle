@@ -40,10 +40,6 @@ function repairDeletedDeck(d,rule){
    let pool=cardsForRule(r).filter(c=>g==='magic'
     ?(c.type==='magic'&&!usedMagic.has(c.no)&&(c.no!==OATH_NO||hasBaldo))
     :(c.type==='monster'&&c.cat!=='スーパー'&&(monCounts[c.no]||0)<2));
-   if(typeof ownedOnlyMode==='function'&&ownedOnlyMode()){
-    const owned=pool.filter(c=>g==='magic'?ownedCount(c.no)>0:(monCounts[c.no]||0)<Math.min(2,ownedCount(c.no)));
-    if(owned.length)pool=owned;
-   }
    if(!pool.length)return null;
    const cand=shuf(pool)[0];work[g][i]=cand.no;
    replaced.push({group:g,i:i,no:no,to:cand.no,toName:dn(cand)});
@@ -58,8 +54,7 @@ function deletedRepairText(replaced){return replaced.map(x=>deletedCardLabel(x.n
 function loadDeckDrafts(){try{const raw=localStorage.getItem('cb-deck-draft-by-rule');if(raw===null)return{};const o=JSON.parse(raw);if(o&&typeof o==='object'&&!Array.isArray(o))return o;lsBackup('cb-deck-draft-by-rule')}catch(e){lsBackup('cb-deck-draft-by-rule')}return{}}
 function cacheDeckDraft(){if(!deckComp)return false;deckEditComps[deckEditRule]=deckComp;const all=loadDeckDrafts();all[deckEditRule]={front:deckComp.front.map(c=>c.no),back:deckComp.back.map(c=>c.no),magic:deckComp.magic.map(c=>c.no),ts:Date.now()};return lsSet('cb-deck-draft-by-rule',JSON.stringify(all))}
 function restoreDeckDraft(rule){const d=loadDeckDrafts()[rule==='new'?'new':'current'];if(!d)return null;if(!Array.isArray(d.front)||!Array.isArray(d.back)||!Array.isArray(d.magic)){lsBackup('cb-deck-draft-by-rule');return null}const comp=savedToComp({name:'編集中デッキ',front:d.front,back:d.back,magic:d.magic},rule);if(comp)return comp;const rep=repairDeletedDeck(d,rule);if(rep){lsBackup('cb-deck-draft-by-rule');rep.comp._repairNote=' 削除されたカード'+deletedRepairText(rep.replaced)+'の枠だけ差し替えて編集中デッキを読み込みました（ほかのカードはそのままです。元のドラフトはバックアップに退避済み）。';return rep.comp}lsBackup('cb-deck-draft-by-rule');return null}
-function randomizeDeckComp(){deckComp=genDeckComp(deckEditRule);deckCompFromDraft=false;deckEditSel=null;if(ownedOnlyMode())sanitizeDeckComp();deckEditNote=cacheDeckDraft()?' ランダムなデッキにしました（編集中デッキとしてキャッシュ済み）。':' ランダムなデッキにしました。ただしキャッシュ保存に失敗したので、閉じると残らないかもしれません。';if(ownedOnlyMode()&&ownedDeckBad(deckComp))deckEditNote+=' ただし「所持カードだけ」オンでは未所持・重複カードが入っているためこのまま開始・保存できません。差し替えるか「所持カードだけ」をオフにしてね。';renderDeckEdit(deckEditEditing)}
-function ownedDeckBad(comp){const col=loadCollection(),cnt={},bases=new Set([...comp.front,...comp.back].map(c=>BASE2SUPER[c.name]).filter(Boolean));let sup=0,bad=false;[...comp.front,...comp.back].forEach(c=>{cnt[c.no]=(cnt[c.no]||0)+1;if(cnt[c.no]>Math.min(2,col[c.no]||0))bad=true});if(new Set(comp.magic.map(c=>c.no)).size!==comp.magic.length)bad=true;comp.magic.forEach(c=>{if(c.cat==='スーパー'){sup++;if(!bases.has(c.name)||!(col[c.no]>0))bad=true}else if(!(col[c.no]>0))bad=true});if(sup>1)bad=true;return bad}
+function randomizeDeckComp(){deckComp=genDeckComp(deckEditRule);deckCompFromDraft=false;deckEditSel=null;deckEditNote=cacheDeckDraft()?' ランダムなデッキにしました（編集中デッキとしてキャッシュ済み）。':' ランダムなデッキにしました。ただしキャッシュ保存に失敗したので、閉じると残らないかもしれません。';renderDeckEdit(deckEditEditing)}
 function renameSavedDeck(decks,idx,input){const d=decks[idx];if(!d)return{ok:false,msg:''};if(d.locked)return{ok:false,msg:' 「'+d.name+'」はロック中なので名前を変更できません。先に🔒解除してね。'};if(input===null||input===undefined)return{ok:false,msg:''};const name=String(input).trim().slice(0,20);if(!name)return{ok:false,msg:' 名前が空欄なので変更しませんでした。'};if(name===d.name)return{ok:false,msg:' 名前は今と同じなので変更しませんでした。'};if(decks.some((x,j)=>j!==idx&&x.name===name))return{ok:false,msg:' 「'+name+'」という名前の保存デッキが既にあるよ。別の名前にしてね。'};const old=d.name;d.name=name;return{ok:true,msg:' 保存デッキ「'+old+'」の名前を「'+name+'」に変更しました。'}}
 
 // ===== デッキの書き出し／取り込み（物理ファイル） =====

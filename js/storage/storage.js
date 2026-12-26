@@ -3,10 +3,6 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return localStorage.getItem(k)
 // 破損データの退避。検出のたびに世代ローテーションする（-backup=最新、-backup2、-backup3=古い順に3世代まで）。
 // 同じ内容が既に最新バックアップにあるときは何もしない（読み込みのたびに世代が流れないように）。
 function lsBackup(k){try{const raw=localStorage.getItem(k);if(raw===null)return;const cur=localStorage.getItem(k+'-backup');if(cur===raw)return;if(cur!==null){const prev=localStorage.getItem(k+'-backup2');if(prev!==null)localStorage.setItem(k+'-backup3',prev);localStorage.setItem(k+'-backup2',cur)}localStorage.setItem(k+'-backup',raw)}catch(e){}}
-function ownedOnlyMode(){try{return localStorage.getItem('cb-owned-only')==='1'}catch(e){return false}}
-function setOwnedOnlyMode(on){const ok=lsSet('cb-owned-only',on?'1':'0');syncOwnedOnlyChecks();return ok}
-function syncOwnedOnlyChecks(){const on=ownedOnlyMode();['ownedOnlyChk','ownedOnlyMenu'].forEach(id=>{const el=$(id);if(el)el.checked=on})}
-function ownedCount(no){return loadCollection()[no]||0}
 // ===== 戦績・コイン・コレクション・難易度 =====
 let cpuLevel='normal';try{cpuLevel=localStorage.getItem('cb-cpu-level')||'normal'}catch(e){}if(!['weak','normal','strong','master'].includes(cpuLevel))cpuLevel='normal';
 let resultRecorded=false;
