@@ -36,5 +36,5 @@ body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
 /* 説明メッセージボックス：メニューの上に重ねるだけ */
 .menuHelpBox{max-width:420px;border:2px solid var(--gold);text-align:left;position:relative}
 .menuHelpTitle{font-size:18px;margin:0 44px 10px 0;color:var(--gold)}
-.menuHelpBody{font-size:14px;line-height:1.75;color:#d3e0ef;margin:0 0 16px;text-align:left}
+.menuHelpBody{white-space:pre-line;font-size:14px;line-height:1.75;color:#d3e0ef;margin:0 0 16px;text-align:left}
 .menuHelpCloseX{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:24px;line-height:1}
