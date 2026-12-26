@@ -26,3 +26,9 @@ body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
 .playerNameRow{display:flex;gap:8px;align-items:stretch}
 .playerNameRow input{flex:1;min-width:0;padding:11px;border-radius:10px;border:1px solid #4b6687;background:#101e31;color:#fff;font-size:16px}
 .menuSec .playerNameRow button{width:auto;margin:0;padding:11px 18px;white-space:nowrap}
+
+/* セクション説明はタイトル横の？ボタンで開閉（初期は非表示） */
+.menuSec h2{display:flex;align-items:center;gap:8px}
+.menuSec .menuHelpBtn{width:28px;height:28px;min-height:28px;flex:0 0 auto;margin:0 0 0 auto;padding:0;border-radius:50%;font-size:15px;line-height:1}
+.menuSec .menuHelpBtn.open{background:var(--gold);color:#20334d}
+.menuHelp{margin:8px 0 0;line-height:1.6}

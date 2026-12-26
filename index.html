@@ -57,18 +57,18 @@
   <section class="panel"><p class="section-title">BATTLE LOG</p><div class="log" id="log">対戦開始！カードを選んでモンスターを召喚しよう。</div></section>
   <div class="status" style="flex-wrap:wrap"><button class="secondary" id="restartBtn">最初から</button>
       <button class="secondary hidden" id="surrenderBtn">🏳️ 投了</button>
-      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.96</span></div>
+      <button class="secondary" id="dexBtn">図鑑</button><button class="secondary" id="rulesBtn">📜 ルール説明</button><span class="small">v1.4.97</span></div>
 </main>
 <footer>オリジナルカードバトル / CPU対戦・オンライン2人対戦</footer>
 <div class="overlay" id="startOverlay"><div class="modal menuModal">
   <div style="font-size:40px">💎⚔️</div>
   <h1 class="menuTitle">クリスタルバトル</h1>
-  <p class="menuSub">モンスターを召喚して戦い、相手モンスターを5体倒そう！<br>敵を倒したモンスターは、倒した敵のレベル分だけ◆1ずつでレベルアップできる。</p>
+  <p class="menuSub">モンスターを召喚して戦い、相手モンスターを5体倒そう！</p>
   <div class="recordLine" id="recordLine"></div>
   <div class="menuSec">
     <h2>👤 プレイヤー名</h2>
     <div class="playerNameRow"><input id="playerNameInput" maxlength="12" placeholder="プレイヤー" autocomplete="off"><button id="playerNameSaveBtn" type="button">保存</button></div>
-    <p class="small" id="playerNameMsg" style="margin:8px 0 0">最大12文字。バトル画面と、オンライン対戦では相手の画面にも表示されるよ。空欄なら「プレイヤー」になる。</p>
+    <p class="small menuHelp hidden" id="playerNameMsg">最大12文字。バトル画面と、オンライン対戦では相手の画面にも表示されるよ。空欄なら「プレイヤー」になる。</p>
   </div>
   <button class="secondary" id="menuRulesBtnTop" style="width:100%;margin:8px 0 2px">📜 ルール説明を見る（オリジナル／スピードバトル）</button>
   <div class="menuSec">
@@ -82,13 +82,13 @@
     </select>
     <div class="cpuCharPreview" id="cpuCharPreview"></div><button id="startBtn">オリジナルで対戦</button>
     <button class="secondary" id="startBtnNew">スピードバトルで対戦</button>
-    <p class="small" style="margin:8px 0 0">ルールは両モード共通（ダイヤ上限1から、自分のモンスターが倒されるたび上限+1・最大6、使ったダイヤは自分のターン開始時に上限まで回復、相手の上限が6で勝利、召喚◆不要）。違うのはカードの性能だけ。スーパーは進化元で敵を倒したターンだけ進化でき（Lv2からは◆1、Lv1でもLv2以上の敵を倒せば◆2で一気）、敵は全部倒れる（王血覚醒ぽよまるは代わりに相手全員を特性なしのぽよまるに変える）。</p>
+    <p class="small menuHelp hidden">ルールは両モード共通（ダイヤ上限1から、自分のモンスターが倒されるたび上限+1・最大6、使ったダイヤは自分のターン開始時に上限まで回復、相手の上限が6で勝利、召喚◆不要）。違うのはカードの性能だけ。スーパーは進化元で敵を倒したターンだけ進化でき（Lv2からは◆1、Lv1でもLv2以上の敵を倒せば◆2で一気）、敵は全部倒れる（王血覚醒ぽよまるは代わりに相手全員を特性なしのぽよまるに変える）。</p>
   </div>
   <div class="menuSec">
     <h2>🃏 デッキ編集</h2>
     <button id="menuDeckCurrentBtn">オリジナル用デッキを編集</button>
     <button class="secondary" id="menuDeckNewBtn">スピードバトル用デッキを編集</button>
-    <p class="small" style="margin:8px 0 0">対戦を始めなくても、ここからデッキを作れる。編集中デッキはルール毎に自動でキャッシュされて、閉じても・再読み込みしても残り、対戦開始時にもそのまま出てくるよ。複数残したいときは名前を付けて保存してね。保存デッキもルール毎に分かれる。デッキ編集画面を開くと、保存デッキ欄の一番上に「📤📥 デッキのファイル書き出し／取り込み」があるよ。今のデッキ／保存デッキ全部をJSONファイルに書き出したり、書き出したファイルを取り込んだりできる（取り込みは上書きせず追加）。</p>
+    <p class="small menuHelp hidden">対戦を始めなくても、ここからデッキを作れる。編集中デッキはルール毎に自動でキャッシュされて、閉じても・再読み込みしても残り、対戦開始時にもそのまま出てくるよ。複数残したいときは名前を付けて保存してね。保存デッキもルール毎に分かれる。デッキ編集画面を開くと、保存デッキ欄の一番上に「📤📥 デッキのファイル書き出し／取り込み」があるよ。今のデッキ／保存デッキ全部をJSONファイルに書き出したり、書き出したファイルを取り込んだりできる（取り込みは上書きせず追加）。</p>
   </div>
   <div class="menuSec">
     <h2>🌐 オンライン対戦（2人）</h2>
@@ -104,6 +104,7 @@
     </div>
     <input id="joinCode" placeholder="ルームコードを入力（例: cb-abc123 / abc123）" autocapitalize="none" autocomplete="off" style="width:100%;padding:11px;border-radius:10px;border:1px solid #4b6687;background:#101e31;color:#fff;margin:8px 0;text-align:center">
     <button class="secondary" id="joinBtn">コードを入力して参加</button>
+    <p class="small menuHelp hidden">「部屋を作る」とルームコードが出るよ。コードを相手に伝えて、相手はコードを入力して参加する。ルールは部屋を作る側が選ぶよ。</p>
     <p class="small" id="onlineStatus"></p>
   </div>
   <div class="menuSec">
@@ -116,7 +117,7 @@
     <button id="matchBtn">対戦相手を探す</button>
     <button class="secondary hidden" id="matchCancelBtn" style="margin-top:8px">探すのをやめる</button>
     <p class="small" id="matchStatus"></p>
-    <p class="small" style="margin:8px 0 0">ルームコードなしで、待機している人同士を自動で組むよ。同じルール希望同士だけが当たる。「どちらでも」は相手の希望に合わせ、両方どちらでもならルールもランダム。最大2分待機するよ。</p>
+    <p class="small menuHelp hidden">ルームコードなしで、待機している人同士を自動で組むよ。同じルール希望同士だけが当たる。「どちらでも」は相手の希望に合わせ、両方どちらでもならルールもランダム。最大2分待機するよ。</p>
   </div>
   <div class="menuSec">
     <h2>🎁 コレクション</h2>
@@ -126,9 +127,10 @@
       <button class="secondary" id="menuDexBtn">📖 図鑑</button>
     </div>
     <div id="packArea"></div>
+    <p class="small menuHelp hidden">対戦でコインが貯まるよ（勝利+100、敗北+30）。パックは100コインで5枚、重複カードは1枚+10コインに変換。デッキ編集では未所持のカードも自由に選べるよ。</p>
   </div>
   <p class="small">📱 AndroidはChromeのメニュー「ホーム画面に追加」で全画面表示になるよ。</p>
-  <p class="small">v1.4.96</p>
+  <p class="small">v1.4.97</p>
 </div></div>
 <div class="overlay hidden" id="deckEditOverlay" style="z-index:21"><div class="modal" style="max-width:560px;max-height:92vh;overflow:auto">
   <button class="secondary modalCloseBtn" id="deckEditCloseBtn" type="button" aria-label="閉じてメニューへ戻る" title="閉じてメニューへ戻る">×</button>
