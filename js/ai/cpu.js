@@ -555,7 +555,7 @@ function specSummon(side,gen,tries){
  if(!spectateMode||gen!==battleGen||ended)return;
  const field=side==='you'?you:cpu,myHand=side==='you'?hand:cpuHand,stone=side==='you'?youStone:cpuStone;
  let cands=myHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&!x.c.returnedThisTurn&&true&&[0,1].some(p=>!field[p]));
- if(tries===0){const _ff=aiFlagSwap(side,field,side==='you'?cpu:you);if(_ff||aiSwapRows(field,specName(side)+'の')){render();setTimeout(()=>specSummon(side,gen,3),800);return}}
+ if(tries===0){const _ff=aiFlagSwap(side,field,side==='you'?cpu:you);if(_ff||aiSwapRows(field,specName(side)+'の')){render();setTimeout(()=>specSummon(side,gen,1),800);return}} // 入れ替え後も召喚を続ける（tries=3だと2体目を召喚せずフラッグ入れ替え往復で停滞する）
  if(alive(field).length<2&&tries<3&&cands.length&&aiReposition(field,cands,specName(side)+'の')){render();setTimeout(()=>specSummon(side,gen,tries),800);return}
  if(alive(field).length<2&&tries<3&&cands.length){
   let pick=aiSummonPick(cands,field);
