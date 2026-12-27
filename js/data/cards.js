@@ -381,7 +381,7 @@ function cardByNameForRule(name,rule){const base=cardDefs.find(c=>c.name===name)
 function battleRule(){return typeof ruleMode!=='undefined'?normalizeCardRule(ruleMode):'current'}
 function compForRule(comp,rule){
  if(!comp)return comp;
- return{front:comp.front.map(c=>cardForRule(c,rule)),back:comp.back.map(c=>cardForRule(c,rule)),magic:comp.magic.map(c=>cardForRule(c,rule))};
+ return{front:comp.front.map(c=>cardForRule(c,rule)),back:comp.back.map(c=>cardForRule(c,rule)),magic:comp.magic.map(c=>cardForRule(c,rule)),choice:comp.choice?cardForRule(comp.choice,rule):null};
 }
 function cardRuleDiffers(no){
  const a=cardForRule(no,'current'),b=cardForRule(no,'new');
