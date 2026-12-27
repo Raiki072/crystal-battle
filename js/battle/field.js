@@ -14,8 +14,66 @@ function render(){
  $('magicBtn').disabled=!pendingMagic&&(spectateMode||fxBusy||turn!=='you'||!c||c.type!=='magic'||(c.no===49?!(typeof origMirrorCandidates==='function'&&origMirrorCandidates(origMirrorHistory('cpu'),you,cpu,hand,youDeck,youStone).length):youStone<c.cost)||usedMagic||c.bananaSealed||(typeof pendingSummonTrait!=='undefined'&&!!pendingSummonTrait));$('magicBtn').textContent=pendingMagic?'対象選択をキャンセル':'マジック使用';
  $('attackBtn').disabled=spectateMode||fxBusy||turn!=='you'||(typeof pendingSummonTrait!=='undefined'&&!!pendingSummonTrait)||!selected||typeof selected!=='object'||!('unit'in selected)||!you[selected.unit]||you[selected.unit].attacked||(typeof usableMoveIndex==='function'&&usableMoveIndex(you[selected.unit],selected.unit,youStone)<0);
   $('endBtn').disabled=spectateMode||fxBusy||turn!=='you'||ended||!!pendingMagic||(typeof pendingSummonTrait!=='undefined'&&!!pendingSummonTrait);
- updateSurrenderBtn();
+ updateSurrenderBtn();if(typeof refreshFieldStatus==='function')refreshFieldStatus();
  if(onlineMode&&onlineStarted&&!applyingRemote&&(turn==='you'||ended))sendOnlineState();
 }
 function monsterHTML(m,i,side){const sel=side==='you'&&selected&&typeof selected==='object'&&selected.unit===i;const _pm=(side==='cpu'&&pendingMove!==null&&selected&&typeof selected==='object'&&you[selected.unit])?you[selected.unit].levels[you[selected.unit].lv].moves[pendingMove]:null;const tgt=(side==='cpu'&&_pm&&moveTargets(selected.unit,_pm,cpu,typeof origMoveBonus==='function'?origMoveBonus(you[selected.unit],you,selected.unit,_pm):((you[selected.unit].powerUp?1:0)-(you[selected.unit].powerDown?1:0))).some(t=>t.pos===i))||(pendingMagic&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i))||(side==='cpu'&&typeof pendingSummonTrait!=='undefined'&&!!pendingSummonTrait);const tgtAlly=!!(pendingMagic&&side==='you'&&pendingMagic.targets.some(t=>t.side===side&&t.pos===i));const idleDelay=-((Date.now()/1000)%2.6);return `<div class="slot ${i===0?'row-front':'row-back'}" data-unit="${side}-${i}" data-slot="${side}-${i}"><div class="monster ${side==='cpu'?'enemy':''}${sel?' selectedUnit':''}${tgt?' targetable':''}${tgtAlly?' targetable-ally':''}" ><div class="emoji"><img class="cardArt" style="animation-delay:${idleDelay.toFixed(2)}s" src="${ART[m.no]}" alt=""></div><div class="name">${dn(m)} Lv${m.lv+1}</div><div class="stats"><span class="atk">攻 ${m.atk}</span>　<span class="hp">HP ${m.hp}/${m.maxHp}</span>${m.shield?'　<span style="color:#7ee7ef">🛡️盾</span>':''}${m.powerDown?'　<span style="color:#b388ff">⬇弱体</span>':''}${m.powerUp?'　<span style="color:#ffb74d">⬆パワー+1</span>':''}${m.oathAtk?'　<span style="color:#ffd54d">🛡️誓い 攻+'+m.oathAtk+' HP+'+(m.oathHp||0)+'</span>':''}${m.sankai?'　<span style="color:#8de0a5">🚩散開</span>':''}${(()=>{const f=side==='you'?you:cpu,o=f[1-i];let s='';if(o&&o.no===41&&m.no!==41&&!o.sealed)s+='　<span style="color:#ffb74d">🥁応援+1</span>';if(o&&o.no===42&&m.no!==42&&!o.flagBoostUsed&&!o.sealed&&!o.traitless)s+='　<span style="color:#7ee7ef">🚩進軍</span>';if(m.no===44&&!m.sealed&&!m.traitless)s+='　<span style="color:#7ee7ef">🛡️単体-1</span>';if(m.fanfare)s+='　<span style="color:#ffb74d">🎺応援+1</span>';if(m.sealed)s+='　<span style="color:#b388ff">🔒封印中</span>';if(m.shadowBound)s+='　<span style="color:#b388ff">🌑影踏み</span>';if(m.no===53&&(m.charge||0)>0)s+='　<span style="color:#ffd54d">⚡充電'+m.charge+'</span>';if(m.no===56&&(m.growth||0)>0)s+='　<span style="color:#8de0a5">🌱成長+'+m.growth+'</span>';{const foeF=side==='you'?cpu:you;if(foeF.some(w=>w&&w.no===54&&!w.sealed&&!w.traitless&&w.curseUid&&w.curseUid===m.uid))s+='　<span style="color:#ff8a80">💀道連れ</span>'}return s})()}</div></div></div>`}
 function pushForward(field,label){if(!field[0]&&field[1]){field[0]=field[1];field[1]=null;log(label+dn(field[0])+'が後衛から前衛に押し出された！');return true}return false}
+
+// ===== 場のモンスタータップでステータス表示 =====
+let fieldStatusTarget=null; // {side,pos,uid}
+function fieldStatusHtml(side,pos){
+  const field=side==='you'?you:cpu,m=field[pos];
+  if(!m)return '';
+  const foeField=side==='you'?cpu:you,partner=field[1-pos];
+  const sideLabel=onlineMode?(side==='you'?myName():opponentName()):(side==='you'?myName():'CPU');
+  const moves=m.levels[m.lv].moves.map(mv=>{
+    const b=typeof origMoveBonus==='function'?origMoveBonus(m,field,pos,mv):0;
+    return '<li>'+dmn(mv.name)+' 威力'+Math.max(0,mv.power+b)+(mv.cost?' ◆'+mv.cost:'')+(mv.range?' 【'+mv.range+'】':' 【前衛→敵前衛のみ】')+'</li>';
+  }).join('');
+  const st=[];
+  if(m.shield)st.push('🛡️盾（ダメージ-'+(m.shieldPower!==undefined?m.shieldPower:1)+'）');
+  if(m.sankai)st.push('🚩散開（全体攻撃・【どこでも】単体技ダメージ-'+(m.sankaiPower!==undefined?m.sankaiPower:1)+'）');
+  if(m.powerDown)st.push('⬇弱体（技威力-1）');
+  if(m.powerUp)st.push('⬆パワーアップ（次の攻撃+1）');
+  if(m.oathAtk)st.push('🛡️聖盾の誓い（攻+'+m.oathAtk+'・HP+'+(m.oathHp||0)+'）');
+  if(m.fanfare)st.push('🎺応援ファンファーレ（物理アタック+1）');
+  if(partner&&partner.no===41&&m.no!==41&&!partner.sealed&&!partner.traitless)st.push('🥁太鼓の応援（攻撃技+1）');
+  if(partner&&partner.no===42&&m.no!==42&&!partner.flagBoostUsed&&!partner.sealed&&!partner.traitless)st.push('🚩進軍の旗（入れ替え後も攻撃可）');
+  if(m.no===44&&!m.sealed&&!m.traitless)st.push('🛡️単体軽減（前衛からの物理アタック-1）');
+  if(m.sealed)st.push('🔒封印中（特性無効）');
+  if(m.traitless)st.push('特性なし（ぽよまる化）');
+  if(m.shadowBound)st.push('🌑影踏み（移動・入れ替え不可）');
+  if(m.no===53&&(m.charge||0)>0)st.push('⚡充電'+m.charge);
+  if(m.no===56&&(m.growth||0)>0)st.push('🌱成長+'+m.growth);
+  if(foeField.some(w=>w&&w.no===54&&!w.sealed&&!w.traitless&&w.curseUid&&w.curseUid===m.uid))st.push('💀道連れの呪い（ワラシベが倒れたらHP3分の1）');
+  if(m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){const t=foeField.find(e=>e&&e.uid===m.curseUid);if(t)st.push('💀道連れ対象：'+dn(t))}
+  if(m.attacked)st.push('行動済み');
+  if(m.canLevel||m.canSuper)st.push('⬆レベルアップ権利あり（最大'+(m.levelCredits||0)+'段階）');
+  return '<div style="display:flex;gap:12px;align-items:center"><img src="'+ART[m.no]+'" alt="" style="width:84px;height:84px;object-fit:contain"><div><h3 style="margin:0">'+(m.emoji?m.emoji+' ':'')+'No.'+String(m.no).padStart(3,'0')+' '+dn(m)+' Lv'+(m.lv+1)+'</h3>'
+    +'<div class="small">'+sideLabel+'の'+ROW[pos]+'／'+m.cat+'／レアリティ'+m.rarity+'</div>'
+    +'<div><span class="atk">攻 '+m.atk+'</span>　<span class="hp">HP '+m.hp+'/'+m.maxHp+'</span></div></div></div>'
+    +'<div style="border:1px solid #ffd54d;border-radius:10px;padding:8px 12px;margin:10px 0"><b>技・射程</b><ul style="margin:6px 0;padding-left:20px">'+moves+'</ul></div>'
+    +(m.trait?'<p><b>特性：</b>'+m.trait+'</p>':'')
+    +(st.length?'<p><b>現在の状態：</b><br>'+st.join('<br>')+'</p>':'<p class="small">現在の状態：なし</p>');
+}
+function openFieldStatus(side,pos){
+  const field=side==='you'?you:cpu,m=field[pos];
+  const ov=$('fieldStatusOverlay');
+  if(!m||!ov)return;
+  fieldStatusTarget={side:side,pos:pos,uid:m.uid};
+  $('fieldStatusBody').innerHTML=fieldStatusHtml(side,pos);
+  ov.classList.remove('hidden');
+}
+function closeFieldStatus(){
+  fieldStatusTarget=null;
+  const ov=$('fieldStatusOverlay');
+  if(ov)ov.classList.add('hidden');
+}
+function refreshFieldStatus(){
+  if(!fieldStatusTarget)return;
+  const field=fieldStatusTarget.side==='you'?you:cpu,m=field[fieldStatusTarget.pos];
+  if(!m||m.uid!==fieldStatusTarget.uid){closeFieldStatus();return}
+  const body=$('fieldStatusBody');
+  if(body)body.innerHTML=fieldStatusHtml(fieldStatusTarget.side,fieldStatusTarget.pos);
+}
