@@ -56,12 +56,12 @@ function cpuLearnBattleStart(){
  if(typeof onlineMode!=='undefined'&&onlineMode)return;
  let d=cpuLearnLoad();d.battles++;if(cpuLevel==='master')d.masterBattles++;
  let seen=new Set();
- [...(typeof youDeck!=='undefined'?youDeck:[]),...(typeof hand!=='undefined'?hand:[])].forEach(c=>{if(c&&c.no&&!seen.has(c.no)){seen.add(c.no);cpuLearnInc(d.deckCards,c.no)}});
+ [...(typeof youDeck!=='undefined'?youDeck:[]),...(typeof hand!=='undefined'?hand.filter(c=>!c.firstBonus):[])].forEach(c=>{if(c&&c.no&&!seen.has(c.no)){seen.add(c.no);cpuLearnInc(d.deckCards,c.no)}});
  // 直近10回分のデッキを丸ごと把握する。ノワールのデッキはこれより前に組まれているので、
  // 今回の編成には使われず、次回以降「採用比率に合わせた対策編成」にだけ効く。
  try{
   const monsters=[...(typeof youDeck!=='undefined'?youDeck:[]),...(typeof hand!=='undefined'?hand:[])].filter(c=>c&&c.type==='monster'&&c.cat!=='スーパー').map(c=>c.no);
-  const magic=(typeof hand!=='undefined'?hand:[]).filter(c=>c&&c.type==='magic').map(c=>c.no);
+  const magic=(typeof hand!=='undefined'?hand:[]).filter(c=>c&&c.type==='magic'&&!c.firstBonus).map(c=>c.no);
   const sup=(typeof hand!=='undefined'?hand:[]).find(c=>c&&c.cat==='スーパー');
   if(monsters.length>=8&&typeof ruleMode!=='undefined'){
    if(!d.lastDecks||typeof d.lastDecks!=='object')d.lastDecks={current:null,new:null};
@@ -508,7 +508,7 @@ function specName(side){return side==='you'?'AI1':'AI2'}
 function startSpectate(rule){cleanupOnline();bgmSetBattle(true);hideCpuSpeech();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
  you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck(ruleMode);cpuDeck=deck(ruleMode);
  youStone=1;cpuStone=1;youMax=1;cpuMax=1;oathStacks={you:0,cpu:0};youKills=0;cpuKills=0;
- selected=null;pendingMove=null;pendingMagic=null;pendingSummonTrait=null;pendingDeathQueue=[];cpuTurnGen=null;cpuTurnYielded=false;bananaSealReq=0;bananaSealHandled=0;ended=false;usedMagic=false;resultRecorded=false;specFirstTurn={you:true,cpu:true};specTurns=0;
+ selected=null;pendingMove=null;pendingMagic=null;pendingSummonTrait=null;pendingDeathQueue=[];cpuTurnGen=null;cpuTurnYielded=false;bananaSealReq=0;bananaSealHandled=0;ended=false;usedMagic=false;resultRecorded=false;specFirstTurn={you:true,cpu:true};specTurns=0;firstSide=null;
 if(typeof origResetMagicState==='function')origResetMagicState(); for(let i=0;i<3;i++){draw('you');draw('cpu')}
  let ys=superFor([...youDeck,...hand],ruleMode);hand.push(...magicSet(ys?3:4,ruleMode,[...youDeck,...hand]));if(ys)hand.push(ys);
  let cs=superFor([...cpuDeck,...cpuHand],ruleMode);cpuHand.push(...magicSet(cs?3:4,ruleMode,[...cpuDeck,...cpuHand]));if(cs)cpuHand.push(cs);
@@ -516,8 +516,8 @@ if(typeof origResetMagicState==='function')origResetMagicState(); for(let i=0;i<
  $('oppName').textContent='AI2';$('youName').textContent='AI1';$('oppFieldTitle').textContent='AI2 FIELD';$('youFieldTitle').textContent='AI1 FIELD';$('handTitle').textContent='AI1 HAND';
  setResultButtons('もう一度観戦');$('specBar').classList.remove('hidden');
  $('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');
- let first=Math.random()<0.5?'you':'cpu';turn=first;render();
- showBanner(specName(first)+'が先行！');log('👀 AI同士の自動対戦開始！'+specName(first)+'が先行。');
+ let first=Math.random()<0.5?'you':'cpu';firstSide=first;let _bonus=addFirstBonusMagic(first);turn=first;render();
+ showBanner(specName(first)+'が先行！');if(_bonus)log('先行ボーナス！'+specName(first)+'の開始手札に通常マジック「'+dn(_bonus)+'」が1枚追加された（手札上限8枚）。');log('👀 AI同士の自動対戦開始！'+specName(first)+'が先行。');
  setTimeout(()=>{if(gen===battleGen&&spectateMode&&!ended)aiTurn(first,gen)},1500)}
 function stopSpectate(){bgmSetBattle(false);spectateMode=false;applyPlayerName();battleGen++;resetFx();ended=true;updateSurrenderBtn();$('specBar').classList.add('hidden');$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()}
 function aiTurn(side,gen){

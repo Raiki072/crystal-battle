@@ -61,7 +61,7 @@ function renderDeckEdit(editing){deckEditEditing=editing;if(editing&&!cacheDeckD
  if(tabC&&tabN){tabC.classList.toggle('on',deckEditRule==='current');tabN.classList.toggle('on',deckEditRule==='new');tabC.disabled=!deckEditFromMenu&&deckEditRule!=='current';tabN.disabled=!deckEditFromMenu&&deckEditRule!=='new';tabC.onclick=()=>switchDeckEditRule('current');tabN.onclick=()=>switchDeckEditRule('new')}
  $('deckEditDone').textContent=deckEditFromMenu?'編集完了してメニューへ':'編集完了して開始';
  const fc=[...deckComp.front,...deckComp.back].filter(c=>c.cat==='前衛').length,bc=10-fc;
- $('deckEditMsg').textContent=editing?('カードをタップ→候補から差し替え。モンスター10枚（前衛'+fc+'・後衛'+bc+'、同じキャラ2枚まで）＋マジック枠4。'+(deckEditFromMenu?' 編集中デッキは自動でキャッシュされるよ。複数残すなら名前を付けて保存してね。':'') ):(deckCompFromDraft?'前回の編集中デッキです。編集しますか？ 保存デッキは「使う」から、ランダムにしたいときは🎲ボタンから。':'ランダムで選びました。編集しますか？ 保存デッキは「使う」から。');
+ $('deckEditMsg').textContent=editing?('カードをタップ→候補から差し替え。モンスター10枚（前衛'+fc+'・後衛'+bc+'、同じキャラ2枚まで）＋マジック枠4（先行時は開始手札にランダムな通常マジックが1枚追加されるよ）。'+(deckEditFromMenu?' 編集中デッキは自動でキャッシュされるよ。複数残すなら名前を付けて保存してね。':'') ):(deckCompFromDraft?'前回の編集中デッキです。編集しますか？ 保存デッキは「使う」から、ランダムにしたいときは🎲ボタンから。':'ランダムで選びました。編集しますか？ 保存デッキは「使う」から。');
  const sec=(title,group,arr)=>`<p class="small" style="text-align:left;margin:10px 0 4px">${title}</p><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${arr.map((c,i)=>deckCardBtn(c,group,i,deckEditSel&&deckEditSel.group===group&&deckEditSel.i===i)).join('')}</div>`;
  if(editing){
   const monBtns=[...deckComp.front.map((c,i)=>deckCardBtn(c,'front',i,deckEditSel&&deckEditSel.group==='front'&&deckEditSel.i===i)),...deckComp.back.map((c,i)=>deckCardBtn(c,'back',i,deckEditSel&&deckEditSel.group==='back'&&deckEditSel.i===i))].join('');
