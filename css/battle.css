@@ -116,3 +116,8 @@ body.stage25d #fieldPanel .empty,body.stage25d #simFieldPanel .empty{background:
 .cpuCharPreview .cpuMasterArt{width:64px;height:92px;vertical-align:middle;flex:none}
 .cpuLearnBar{height:8px;background:#101a2e;border-radius:99px;overflow:hidden;margin:5px 0}.cpuLearnBar i{display:block;height:100%;background:linear-gradient(90deg,#7b4dff,#e879f9)}
 .cpuLearnReset{width:auto;padding:5px 10px;margin-top:5px;font-size:12px}
+
+#fieldStatusOverlay{position:fixed;inset:0;z-index:62;background:rgba(3,6,18,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#fieldStatusOverlay.hidden{display:none}
+#fieldStatusBox{position:relative;width:100%;max-width:460px;max-height:88vh;max-height:88dvh;overflow:auto;background:#1b1f3a;border:2px solid var(--gold,#ffd54d);border-radius:16px;padding:16px;box-shadow:0 20px 70px #000c;text-align:left;color:#fff}
+#fieldStatusCloseX{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:24px;line-height:1;z-index:2}
