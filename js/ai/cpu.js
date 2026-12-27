@@ -228,7 +228,7 @@ function cpuMasterDeck(rule){
  let cards=cardsForRule(rule),p=cpuLearnProfile(),d=p.d;
  // 直近10デッキ（同じルール）の採用比率を把握して、今回はその対策編成で潰しにいく
  const counter=cpuRecentDeckAnalysis(rule);cpuMasterCounter=counter;
- const baseScore={9:9,11:9,13:9,3:8,4:8,15:5.5,16:7,5:6,1:5,2:4,34:9,36:7,20:9,7:8,8:8,19:8,23:8,37:8,33:6,38:7,18:4,17:6,22:7,41:8.5,42:6,43:7,44:9,52:7,53:7,54:7,55:6,56:7,57:7,58:7.5};
+ const baseScore={9:9,11:9,13:9,3:8,4:8,15:5.5,16:7,5:6,1:5,2:4,34:9,36:7,20:9,7:8,8:8,19:8,23:8,37:8,33:6,38:7,18:4,17:6,22:7,41:8.5,42:6,43:7,44:9,52:7,53:7,54:7,55:6,56:7,57:8.5,58:7.5};
  let top=cpuLearnTopCard();let topCard=top?cardForRule(top.no,rule):null;
  const scoreMap={};
  function score(c){
@@ -679,7 +679,7 @@ function masterEval(st){
  if(st.bananaSealed)v+=0.8; // バナナで相手マジックを1枚封じた分
  st.me.forEach(m=>{if(m&&m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){const t=st.foe.find(e=>e&&e.uid===m.curseUid);if(t)v+=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}}); // 道連れの脅し（封印中は発動しない）
  st.foe.forEach(m=>{if(m&&m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){const t=st.me.find(e=>e&&e.uid===m.curseUid);if(t)v-=Math.min(1.4,(t.hp-Math.max(1,Math.ceil(t.hp/3)))*0.45)}});
- st.me.forEach(m=>{if(m&&m.deathMarks&&m.deathMarks.length&&typeof origDeathMarkHp==='function'){let hp=m.hp;m.deathMarks.forEach(mk=>{hp=origDeathMarkHp(hp,mk.kind)});v-=(m.hp-hp)*0.45}});st.foe.forEach(m=>{if(m&&m.deathMarks&&m.deathMarks.length&&typeof origDeathMarkHp==='function'){let hp=m.hp;m.deathMarks.forEach(mk=>{hp=origDeathMarkHp(hp,mk.kind)});v+=(m.hp-hp)*0.45}});if(p&&p.aoeRate>0.18){
+ st.me.forEach(m=>{if(m&&m.deathMarks&&m.deathMarks.length&&typeof origDeathMarkHp==='function'){let hp=m.hp;m.deathMarks.forEach(mk=>{hp=origDeathMarkHp(hp,mk.kind)});v-=(m.hp-hp)*0.45+(m.deathMarks.some(mk=>mk.kind==='death')?1.2+m.atk*0.3+(m.cat==='スーパー'?1.5:0):0)}});st.foe.forEach(m=>{if(m&&m.deathMarks&&m.deathMarks.length&&typeof origDeathMarkHp==='function'){let hp=m.hp;m.deathMarks.forEach(mk=>{hp=origDeathMarkHp(hp,mk.kind)});v+=(m.hp-hp)*0.45+(m.deathMarks.some(mk=>mk.kind==='death')?1.2+m.atk*0.3+(m.cat==='スーパー'?1.5:0):0)}});if(p&&p.aoeRate>0.18){
   // 全体攻撃が多い相手には軽減特性・盾の価値を上げる
   st.me.forEach(m=>{if(m&&[33,34,36,37,38].includes(m.no))v+=0.8*p.maturity;
    if(m&&m.shield)v+=0.4*p.maturity;if(m&&m.sankai)v+=0.5*p.maturity});
@@ -721,6 +721,24 @@ function masterDamageSim(st,fieldSide,pos,amount){
    if(op>=0){const victim=of[op],before=victim.hp;victim.hp=Math.max(1,Math.ceil(before/3));if(before>victim.hp&&victim.no===53&&!victim.sealed&&!victim.traitless&&(victim.charge||0)<3)victim.charge=(victim.charge||0)+1}
   }
   if(typeof origDeathMarkKind==='function'&&origDeathMarkKind(m.no)&&!m.sealed&&!m.traitless){const of=fieldSide==='foe'?st.me:st.foe;const tp=typeof origDeathChoiceAutoPos==='function'?origDeathChoiceAutoPos(of,origDeathMarkKind(m.no)):-1;if(tp>=0&&of[tp]){if(!of[tp].deathMarks)of[tp].deathMarks=[];of[tp].deathMarks.push({kind:origDeathMarkKind(m.no),src:dn(m)})}}
+ }
+}
+// 読み切り用：自分のモンスターが行動を終えた直後の呪い発動（即死は場から除去＋自分の◆上限+1、倒れた人形の特性は連鎖）
+function masterDeathMarkAfterActionSim(st,pos){
+ const m=st.me[pos];
+ if(!m||!m.deathMarks||!m.deathMarks.length)return;
+ const marks=m.deathMarks;m.deathMarks=[];
+ for(const mk of marks){
+  if(st.me[pos]!==m||m.hp<=0)break;
+  const before=m.hp;
+  m.hp=typeof origDeathMarkHp==='function'?origDeathMarkHp(m.hp,mk.kind):m.hp;
+  if(mk.kind==='death'){
+   st.me[pos]=null;st.meMax=Math.min(6,st.meMax+1);
+   if(m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){const op=st.foe.findIndex(e=>e&&e.uid===m.curseUid);if(op>=0)st.foe[op].hp=Math.max(1,Math.ceil(st.foe[op].hp/3))}
+   if(typeof origDeathMarkKind==='function'&&origDeathMarkKind(m.no)&&!m.sealed&&!m.traitless){const tp=typeof origDeathChoiceAutoPos==='function'?origDeathChoiceAutoPos(st.foe,origDeathMarkKind(m.no)):-1;if(tp>=0&&st.foe[tp]){if(!st.foe[tp].deathMarks)st.foe[tp].deathMarks=[];st.foe[tp].deathMarks.push({kind:origDeathMarkKind(m.no),src:dn(m)})}}
+   break;
+  }
+  if(before>m.hp&&m.no===53&&!m.sealed&&!m.traitless&&(m.charge||0)<3)m.charge=(m.charge||0)+1;
  }
 }
 function masterSetLevelSim(m,lv){
@@ -775,7 +793,7 @@ function masterAttackSims(st,apos,mv,chosen){
  const finish=(s,trigger=true)=>{
   const mm=s.me[apos];
   if(mm&&(mm===m||mm.uid===m.uid)){
-   if(mm.deathMarks&&mm.deathMarks.length){if(trigger&&typeof origDeathMarkHp==='function'){mm.deathMarks.forEach(mk=>{const before=mm.hp;mm.hp=origDeathMarkHp(mm.hp,mk.kind);if(before>mm.hp&&mm.no===53&&!mm.sealed&&!mm.traitless&&(mm.charge||0)<3)mm.charge=(mm.charge||0)+1})}mm.deathMarks=[]}
+   if(trigger)masterDeathMarkAfterActionSim(s,apos);
    mm.actionsUsed=(mm.actionsUsed||0)+1;
    if(mm.actionsUsed<(mm.actions||1))mm.attacked=false;
   }
@@ -791,14 +809,14 @@ function masterAttackSims(st,apos,mv,chosen){
   s.stone-=ec;s.hand.splice(superIdx,1);
   const sup={...supCard,hp:supCard.hp,maxHp:supCard.hp,atk:supCard.atk,lv:0,
    attacked:true,actionsUsed:(sm.actionsUsed||0)+1,uid:'sim'+Math.random().toString(36).slice(2)};
-  s.me[apos]=sup;if(sm.sealed)sup.sealed=true;if(s.fanfare)sup.fanfare=true;masterApplyOathSim(s,sup);
+  s.me[apos]=sup;if(sm.sealed)sup.sealed=true;if(sm.deathMarks&&sm.deathMarks.length)sup.deathMarks=sm.deathMarks;if(s.fanfare)sup.fanfare=true;masterApplyOathSim(s,sup);
   if(sup.no===40){
    const poyo=cardForRule(2,battleRule());
    s.foe.forEach((em,p)=>{if(em){const nm={...poyo,hp:poyo.hp,maxHp:poyo.hp,atk:poyo.atk,lv:0,attacked:false,actionsUsed:0,traitless:true,uid:'sim'+Math.random().toString(36).slice(2)};delete nm.trait;delete nm.traitPower;s.foe[p]=nm}});
   }else{
    const _wiped=s.foe.filter(Boolean);s.foe.forEach((em,p)=>{if(em){s.foe[p]=null;s.foeMax=Math.min(6,s.foeMax+1)}});_wiped.forEach(em=>{if(em.no===54&&em.curseUid&&!em.sealed&&!em.traitless){const op=s.me.findIndex(e=>e&&e.uid===em.curseUid);if(op>=0)s.me[op].hp=Math.max(1,Math.ceil(s.me[op].hp/3))}if(typeof origDeathMarkKind==='function'&&origDeathMarkKind(em.no)&&!em.sealed&&!em.traitless){const tp=typeof origDeathChoiceAutoPos==='function'?origDeathChoiceAutoPos(s.me,origDeathMarkKind(em.no)):-1;if(tp>=0&&s.me[tp]){if(!s.me[tp].deathMarks)s.me[tp].deathMarks=[];s.me[tp].deathMarks.push({kind:origDeathMarkKind(em.no),src:dn(em)})}}});
   }
-  out.push({st:s,levelChoice:'evolve'});
+  masterDeathMarkAfterActionSim(s,apos);out.push({st:s,levelChoice:'evolve'});
  }
  const maxSteps=Math.min(credits,m.levels.length-1-m.lv,base.stone);
  for(let steps=1;steps<=maxSteps;steps++){
@@ -807,7 +825,7 @@ function masterAttackSims(st,apos,mv,chosen){
   sm.maxHp=sm.levels[sm.lv].hp+(sm.oathHp||0)+(sm.growth||0);sm.hp=sm.maxHp;
   sm.atk=Math.max(0,sm.levels[sm.lv].atk+(sm.oathAtk||0)+(sm.growth||0)-(sm.powerDown?1:0)-(typeof origMoriWeak==='function'&&origMoriWeak(sm)?1:0));
   sm.levelCredits=credits-steps;
-  out.push({st:finish(s,false),levelChoice:steps});
+  out.push({st:finish(s),levelChoice:steps});
  }
  out.push({st:finish(masterCloneState(base)),levelChoice:'none'});
  return out;
@@ -908,14 +926,14 @@ function masterActions(st){
   const s=masterCloneState(st);const _fp=s.me[0].no===42?0:(s.me[1].no===42?1:-1);const tmp=s.me[0];s.me[0]=s.me[1];s.me[1]=tmp;
   s.me.forEach(m=>{m.attacked=true;m.actionsUsed=(m.actionsUsed||0)+1;m.levelCredits=0});
   if(_fp>=0&&s.me[1-_fp].no===42&&!s.me[1-_fp].flagBoostUsed&&!s.me[1-_fp].sealed&&!s.me[1-_fp].traitless&&s.me[_fp].no!==42){s.me[1-_fp].flagBoostUsed=true;s.me[_fp].attacked=false}
-  s.me.forEach(mm=>{if(mm&&mm.deathMarks&&mm.deathMarks.length&&typeof origDeathMarkHp==='function'){mm.deathMarks.forEach(mk=>{mm.hp=origDeathMarkHp(mm.hp,mk.kind)});mm.deathMarks=[]}});out.push({action:{kind:'swap'},st:s});
+  masterDeathMarkAfterActionSim(s,0);masterDeathMarkAfterActionSim(s,1);out.push({action:{kind:'swap'},st:s});
  }
  // 空きスロットへの移動（移動後は攻撃不可）
  st.me.forEach((m,from)=>{
   const to=1-from;
   if(!m||st.me[to]||m.attacked||m.actionsUsed>0||m.shadowBound)return;
   const s=masterCloneState(st);s.me[to]=s.me[from];s.me[from]=null;
-  s.me[to].attacked=true;s.me[to].actionsUsed=(s.me[to].actionsUsed||0)+1;s.me[to].levelCredits=0;if(s.me[to].deathMarks&&s.me[to].deathMarks.length&&typeof origDeathMarkHp==='function'){s.me[to].deathMarks.forEach(mk=>{s.me[to].hp=origDeathMarkHp(s.me[to].hp,mk.kind)});s.me[to].deathMarks=[]}
+  s.me[to].attacked=true;s.me[to].actionsUsed=(s.me[to].actionsUsed||0)+1;s.me[to].levelCredits=0;masterDeathMarkAfterActionSim(s,to);
   out.push({action:{kind:'relocate',from,to},st:s});
  });
  return out;
