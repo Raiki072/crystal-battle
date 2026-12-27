@@ -30,7 +30,7 @@ function execMoveInner(side,apos,move,chosenPos){
  if(!targets.length){log(dmn(move.name)+'は'+moveZeroLabel(apos,move,defField,_bonus)+'！');return false}
  if(side==='you'){if(youStone<move.cost){log('ダイヤが足りない！');return false}youStone-=move.cost}
  else{if(cpuStone<move.cost)return false;cpuStone-=move.cost}
- m.attacked=true;
+ m.attacked=true;m.attackedThisTurn=true;
  if(typeof origDondokoConsume==='function')origDondokoConsume(atkField,apos,move);
  if(side==='you'&&typeof cpuLearnObserve==='function')cpuLearnObserve('attack',{no:m.no,cost:move.cost,aoe:(typeof origIsAoE==='function'?origIsAoE(move):['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(move.range)),targets:targets.map(x=>x.pos)});
  const fxk=fxKind(move,m);currentFx={kind:fxk.kind,icon:fxk.icon,color:fxk.color,fromSide:side,fromPos:apos,moveName:move.name,selfBoom:(move.name==='自爆'||move.name==='大爆発'),hits:[]};log((spectateMode?(side==='you'?'AI1の':'AI2の'):(side==='cpu'?'CPUの':''))+dn(m)+'の'+dmn(move.name)+'！');
