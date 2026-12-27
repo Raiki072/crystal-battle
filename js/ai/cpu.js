@@ -614,7 +614,7 @@ function masterMonsterValue(m,pos,field){
  if(m.powerUp)v+=0.7;
  if(pos!==undefined&&m.cat===ROW[pos])v+=0.25;
  if(m.no===36&&!m.sealed&&pos===0&&field&&field[1])v+=0.5; // バリオン前衛で後衛を守る
- if(m.no===38&&!m.sealed&&pos===1&&field&&field[0])v+=0.5; // セレス後衛で前衛を守る
+ if(m.no===38&&!m.sealed&&pos===1)v+=0.5; // セレス後衛で後衛（自分）を守る
  if(m.no===53&&!m.sealed)v+=(m.charge||0)*0.55+0.3; // ボルトンの充電
  if(m.no===56&&!m.sealed)v+=0.9; // モリモリは上限なし成長（生き残るほど育つ）
  if(m.shadowBound)v-=0.7; // 影踏み中は動けない
