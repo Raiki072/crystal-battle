@@ -95,7 +95,9 @@ function origDondokoConsume(atkField,apos,move){return false}
 function origMoveBonus(m,atkField,apos,move){return ((m&&m.powerUp)?1:0)+((m&&m.oathAtk)||0)-((m&&m.powerDown)?1:0)+origDondokoBonus(atkField,apos,move)+((m&&m.fanfare&&origIsPhysical(move))?1:0)+origChargeBonus(m,move)+origGrowthBonus(m)}
 function origMintHeal(field,pos){const mint=field&&field[pos],partner=field&&field[1-pos];if(!mint||mint.no!==43||!origTraitActive(mint)||!partner)return false;const heal=Math.min(1,partner.maxHp-partner.hp);if(heal>0){partner.hp+=heal;log('特性【リフレッシュハーブ】！'+dn(mint)+'が'+dn(partner)+'をHP'+heal+'回復！')}return heal>0}
 function origMintTurnStart(field){if(!field)return;field.forEach((m,p)=>{if(m&&m.no===43)origMintHeal(field,p);if(m&&m.no===56&&origTraitActive(m)){m.growth=(m.growth||0)+1;m.maxHp+=1;m.hp+=1;m.atk+=1;log('特性【すくすく】！'+dn(m)+'が成長した！（最大HP+1・HP+1・攻/技威力+1、成長+'+m.growth+'）')}})}
-function origFlagGrant(field,movedPos){const flag=field&&field[1-movedPos],m=field&&field[movedPos];if(!m||m.no===42||!flag||flag.no!==42||!origTraitActive(flag)||flag.flagBoostUsed)return false;flag.flagBoostUsed=true;m.attacked=false;log('特性【進軍の旗】！'+dn(m)+'は入れ替えしたターンでも攻撃できる！');return true}
+function origFlagSwapOk(field){if(!field||!field[0]||!field[1])return false;const fp=field[0].no===42?0:(field[1].no===42?1:-1);if(fp<0)return false;const flag=field[fp],m=field[1-fp];return m.no!==42&&origTraitActive(flag)&&!flag.flagBoostUsed&&!m.attackedThisTurn&&!m.movedThisTurn&&!(m.actionsUsed>0)}
+function origFlagGrant(field,movedPos){const flag=field&&field[1-movedPos],m=field&&field[movedPos];if(!m||m.no===42||!m.movedThisTurn||m.attackedThisTurn||!flag||flag.no!==42||!origTraitActive(flag)||flag.flagBoostUsed)return false;flag.flagBoostUsed=true;m.attacked=false;log('特性【進軍の旗】！'+dn(m)+'は移動したターンでも攻撃できる！');return true}
+function origFlagSummonGrant(field,pos){const m=field&&field[pos];if(!m||m.no!==42)return false;return origFlagGrant(field,1-pos)}
 function origAdjustTargets(move,field,ts,apos){
  if(!ORIGINAL_CARDS_ENABLED||!field)return ts;
  let out=ts;
