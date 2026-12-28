@@ -33,6 +33,9 @@ if(c.no===47)return{kind:'pop',icon:'🪶'};
 if(c.no===48)return{kind:'pop',icon:'🔒'};
 if(c.no===49)return{kind:'pop',icon:'🪞'};
 if(c.no===50)return{kind:'pop',icon:'⚖️'};
+if(c.no===59)return{kind:'pop',icon:'🔱'};
+if(c.no===60)return{kind:'pop',icon:'📯'};
+if(c.no===61)return{kind:'pop',icon:'🥷'};
 return{kind:'pop',icon:'🔮'};
 }
 function pushFx(ev){
