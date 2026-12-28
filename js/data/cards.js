@@ -28,7 +28,7 @@ cardDefs.push(
 {id:'orig3',no:35,name:'散開の合図',emoji:'🚩',type:'magic',cat:'マジック',rarity:3,cost:1,original:true,originalOnly:true,trait:'次の自分のターン開始まで、味方全員が全体攻撃と【どこでも】単体技で受けるダメージ-1',desc:'次の自分のターン開始まで、味方全員が全体攻撃と【どこでも】単体技で受けるダメージ-1'},
 {id:'orig4',no:36,name:'結界獣バリオン',emoji:'🦁',type:'monster',cat:'前衛',rarity:4,cost:1,atk:1,hp:5,original:true,originalOnly:true,trait:'【防壁】前衛にいる間、味方後衛は全体攻撃と【どこでも】単体技の対象にならない',levels:[{hp:5,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null},{name:'守護突き',power:2,cost:1,range:null}]},{hp:6,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null},{name:'守護突き',power:3,cost:1,range:null}]}],desc:'前衛'},
 {id:'orig5',no:37,name:'霧隠れフクロウ・ノクタ',emoji:'🦉',type:'monster',cat:'後衛',rarity:4,cost:1,atk:2,hp:2,original:true,originalOnly:true,trait:'【霧隠れ】全体攻撃と【どこでも】単体技で受けるダメージ-1',levels:[{hp:2,atk:2,moves:[{name:'霧羽根',power:2,cost:0,range:'1つ飛び'}]},{hp:4,atk:3,moves:[{name:'霧羽根',power:3,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig6',no:38,name:'結界巫女セレス',emoji:'🔮',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【結界】後衛にいる間、味方後衛が全体攻撃と【どこでも】単体技で受けるダメージ-1',levels:[{hp:4,atk:1,moves:[{name:'結界の矢',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'結界の矢',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
+{id:'orig6',no:38,name:'結界巫女セレス',emoji:'🔮',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【結界】後衛にいる間、味方前衛が全体攻撃と【どこでも】単体技で受けるダメージ-1',levels:[{hp:4,atk:1,moves:[{name:'結界の矢',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'結界の矢',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig7',no:39,name:'聖盾の誓い',motif:'スパルタス覚醒',emoji:'🛡️',type:'magic',cat:'マジック',rarity:5,cost:2,original:true,trait:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない',desc:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（最大HPも+2、バトル終了まで。後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない'},
 {id:'orig8',no:40,name:'パパトット',motif:'パパトット',emoji:'🐔',type:'monster',cat:'スーパー',rarity:5,cost:0,atk:3,hp:6,original:true,trait:'【王血覚醒】進化時、相手の場のモンスター全員を特性なしのぽよまるに変える（敵全滅の代わり。◆上限・撃破数は増えない）',levels:[{hp:6,atk:3,moves:[{name:'アタック',power:3,cost:0,range:null}]}],desc:'スーパー（HP6・攻3、レベルアップなし）'},
 {id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の攻撃技の威力+1（単体・全体・貫通・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
@@ -134,7 +134,7 @@ function origAdjustTargets(move,field,ts,apos){
   out=out.filter(t=>!(barionFront&&t.pos===1)).map(t=>{
    let p=t.power;
    if(rinne)p-=rinnePower;
-   if(seresBack&&t.pos===1)p-=(field[1].traitPower!==undefined?field[1].traitPower:1);
+   if(seresBack&&t.pos===0)p-=(field[1].traitPower!==undefined?field[1].traitPower:1);
    const target=field[t.pos];
    if(target&&target.no===37&&origTraitActive(target))p-=(target.traitPower!==undefined?target.traitPower:1);
    if(target&&target.sankai)p-=(target.sankaiPower!==undefined?target.sankaiPower:1);
