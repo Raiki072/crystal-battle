@@ -154,8 +154,8 @@ function cpuRecentDeckAnalysis(rule){
     a.aoe+=w;t.aoe++;a.aoePower+=w*Math.max(...moves.filter(m=>origIsAoE(m)).map(m=>m.power));
    }
    if(moves.some(m=>m.range&&m.power>0))a.backReach+=w;
-   if(moves.some(m=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(m.range)&&m.power>0))a.backSnipe+=w;
-   if(moves.some(m=>['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)&&m.power>0))a.pierce+=w;
+   if(moves.some(m=>['1つ飛び','2つ飛び','どこでも','減るまっすぐ'].includes(m.range)&&m.power>0))a.backSnipe+=w;
+   if(moves.some(m=>['全体(減衰なし)','全体(減衰あり)'].includes(m.range)&&m.power>0))a.pierce+=w;
    if(moves.some(m=>m.name==='自爆'||m.name==='大爆発'))a.selfDestruct+=w;
   });
   // その型のデッキが直近の何割か（対策の濃さを割る材料）
@@ -213,7 +213,7 @@ function cpuLearnSummary(){
  let topName=top&&typeof cardForRule==='function'&&cardForRule(top.no,'current')?dn(cardForRule(top.no,'current')):null;
  let pct=Math.round(p.maturity*100);
  const lastTexts=['current','new'].map(r=>{const a=cpuRecentDeckAnalysis(r);return a?(r==='new'?'スピード':'オリジナル')+'直近'+a.deckCount+'デッキ把握済み（'+a.focus.join('・')+'）':''}).filter(Boolean);
- return{ pct,text:'学習度 '+pct+'%（観測 '+d.battles+'戦・'+d.actions+'行動）'+(topName?'／よく使うカード：'+topName:'')+(d.attacks?'／全体攻撃・【どこでも】率 '+Math.round(p.aoeRate*100)+'%':'')+(lastTexts.length?'／'+lastTexts.join('／'):'')+(cpuLearnSaveFailed?'／⚠️学習データの保存に失敗してるよ':'')};
+ return{ pct,text:'学習度 '+pct+'%（観測 '+d.battles+'戦・'+d.actions+'行動）'+(topName?'／よく使うカード：'+topName:'')+(d.attacks?'／全体攻撃率 '+Math.round(p.aoeRate*100)+'%':'')+(lastTexts.length?'／'+lastTexts.join('／'):'')+(cpuLearnSaveFailed?'／⚠️学習データの保存に失敗してるよ':'')};
 }
 function cpuLearnReset(){
  cpuLearnCache=cpuLearnDefault();
@@ -244,8 +244,8 @@ function cpuMasterDeck(rule){
    const cnt=counter.counts,mg=counter.magicCounts,ad=counter.adoption,mad=counter.magicAdoption;
    const moves=(c.levels&&c.levels[0]&&c.levels[0].moves)||[];
    const hasAoe=moves.some(m=>typeof origIsAoE==='function'&&origIsAoE(m)&&m.power>0);
-   const hasPierce=moves.some(m=>['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1'].includes(m.range)&&m.power>0);
-   const hasBackSnipe=moves.some(m=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(m.range)&&m.power>0);
+   const hasPierce=moves.some(m=>['全体(減衰なし)','全体(減衰あり)'].includes(m.range)&&m.power>0);
+   const hasBackSnipe=moves.some(m=>['1つ飛び','2つ飛び','どこでも','減るまっすぐ'].includes(m.range)&&m.power>0);
    const maxPower=Math.max(0,...moves.map(m=>m.power||0));
    // 対策の濃さは直近デッキの平均枚数・採用比率に比例させる。
    // 同じデッキを繰り返すほど濃く、たまにしか出ない型への対策は薄くなる。
@@ -264,7 +264,7 @@ function cpuMasterDeck(rule){
    if(maxPower>=3)s+=1.1*fEvo;
    if([52,54,57,58].includes(c.no))s+=1.3*fEvo;
    if(c.no===2)s+=1.6*fEvo;
-   // 高HP前衛が多いなら貫通・全体・応援・道連れで押し切る
+   // 高HP前衛が多いなら全体・応援・道連れで押し切る
    if(hasPierce)s+=1.3*fHigh;
    if([41,54,57,58].includes(c.no))s+=1.2*fHigh;
    // 低HPが多いなら全体攻撃でまとめて潰す
@@ -283,7 +283,7 @@ function cpuMasterDeck(rule){
    if([37,44].includes(c.no))s+=0.9*Math.max(mad[26]||0,mad[32]||0,mad[45]||0); // マジック火力への受け
   }
   // よく使われるカードが後衛なら後衛を狙える技を評価
-  if(topCard&&topCard.cat==='後衛'&&c.levels&&c.levels[0].moves.some(m=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(m.range)))s+=1.4*p.maturity;
+  if(topCard&&topCard.cat==='後衛'&&c.levels&&c.levels[0].moves.some(m=>['1つ飛び','2つ飛び','どこでも','減るまっすぐ'].includes(m.range)))s+=1.4*p.maturity;
   // 多少の揺らぎで毎回同じデッキに固定しない（最強でも読み切られにくく）
   s+=Math.random()*.35;
   scoreMap[c.no]=s;return s;
@@ -486,7 +486,7 @@ function execAiMagic(side,opt){
  else if(effNo===24){let before=t.hp;t.hp=Math.min(t.maxHp,t.hp+(c.effectPower!==undefined?c.effectPower:2));currentFx.hits.push({side:side,pos:opt.targetPos,label:'+'+(t.hp-before),color:'#8de0a5'});log(dn(t)+'を'+(t.hp-before)+'回復！')}
  else if(effNo===25){t.shield=true;t.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:opt.targetPos,label:'盾！',color:'#7ee7ef'});log(dn(t)+'に鋼の守り！（次の'+aiActor(side)+'ターン開始まで）')}
  else if(effNo===30){field.forEach((m,p)=>{if(m){m.shield=true;m.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'盾！',color:'#7ee7ef'})}});log(aiActor(side)+'の味方全員に双盾の守り！')}
- else if(effNo===35){field.forEach((m,p)=>{if(m){m.sankai=true;m.sankaiPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'散開！',color:'#8de0a5'})}});log(aiActor(side)+'の散開の合図！味方全員、全体攻撃と【どこでも】単体技のダメージ-'+(c.effectPower!==undefined?c.effectPower:1)+'（次の'+aiActor(side)+'ターン開始まで）')}
+ else if(effNo===35){field.forEach((m,p)=>{if(m){m.sankai=true;m.sankaiPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:side,pos:p,label:'散開！',color:'#8de0a5'})}});log(aiActor(side)+'の散開の合図！味方全員、全体攻撃【全体(減衰あり)】【全体(減衰なし)】のダメージ-'+(c.effectPower!==undefined?c.effectPower:1)+'（次の'+aiActor(side)+'ターン開始まで）')}
  else if(effNo===39){if(!t||t.no!==1)return false;castOath(side,field);field.forEach((m,p)=>{if(m&&m.no===1)currentFx.hits.push({side:side,pos:p,label:'誓い！攻+2 HP+2',color:'#ffd54d'})});log('味方のバルドは攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）！')}
  else if(effNo===26||effNo===32){let dmg=c.no===49?(effNo===26?1:3):(c.effectPower!==undefined?c.effectPower:(effNo===26?1:3));log(ROW[opt.targetPos]+'の'+dn(t)+'に'+dn(effCard)+'！'+dmg+'ダメージ！');damage(foeSide,opt.targetPos,dmg)}
  else if(effNo===27){let before=t.atk;if(!t.powerDown){t.atk=Math.max(0,t.atk-1);t.powerDown=true}currentFx.hits.push({side:foeSide,pos:opt.targetPos,label:'攻'+(t.atk-before),color:'#b388ff'});log(dn(t)+'のパワーが1下がった！（1ターン）')}
@@ -541,7 +541,7 @@ if(typeof origTurnStartMagic==='function')origTurnStartMagic(side,side==='you'?y
  log('―― '+specName(side)+'のターン ――');render();
  setTimeout(()=>{if(!spectateMode||gen!==battleGen||ended)return;pushForward(field,specName(side)+'の');specSummon(side,gen,0)},900)}
 function aiSummonPick(cands,field){let empty=[0,1].filter(p=>!field[p]);let match=cands.filter(x=>empty.some(p=>x.c.cat===ROW[p]));let pool=(match.length&&(cpuLevel!=='weak'||Math.random()<0.5))?match:cands;let pick;
-if(cpuLevel==='master'){let p=cpuLearnProfile();let sc=x=>{let c=x.c,s=c.rarity*1.2+c.hp*.8+c.atk*1.1+((c.actions||1)-1)*2.5+(BASE2SUPER[c.name]?1.5:0);if(p.aoeRate>.18&&[33,34,36,37,38].includes(c.no))s+=4*p.maturity;if([41,42,43,44,52,53,54,55,56,57,58].includes(c.no))s+=1.5;if([54,57,58].includes(c.no)&&you.some(Boolean))s+=1.6;if(c.no===52&&you.some(Boolean))s+=1.0;if(c.no===55)s+=0.8;if(c.no===44&&empty.includes(0))s+=1.2;if(c.no===41&&field.some(m=>m&&m.no!==41))s+=1.2;if(c.no===43&&field.some(m=>m&&m.hp<m.maxHp))s+=1.5;if(p.frontTargetRate>.6&&empty.includes(0)&&c.hp>=5)s+=1.2*p.maturity;if(p.backTargetRate>.45&&empty.includes(1)&&c.hp>=4)s+=1*p.maturity;if(BASE2SUPER[c.name]&&(typeof cpuHand!=='undefined')&&cpuHand.some(x=>x.cat==='スーパー'&&BASE2SUPER[c.name]===x.name))s+=3.2;let foe=(typeof you!=='undefined')?you:[];if(foe[1]&&c.levels&&c.levels[0].moves.some(mv=>['1つ飛び','2つ飛び','2つ＆桂馬飛び','どこでも','まっすぐ','貫通','一直線','減るまっすぐ','単体・後衛-1','単体・後衛-1／後衛から-1'].includes(mv.range)))s+=1.1;return s};pick=[...pool].sort((a,b)=>sc(b)-sc(a))[0]}
+if(cpuLevel==='master'){let p=cpuLearnProfile();let sc=x=>{let c=x.c,s=c.rarity*1.2+c.hp*.8+c.atk*1.1+((c.actions||1)-1)*2.5+(BASE2SUPER[c.name]?1.5:0);if(p.aoeRate>.18&&[33,34,36,37,38].includes(c.no))s+=4*p.maturity;if([41,42,43,44,52,53,54,55,56,57,58].includes(c.no))s+=1.5;if([54,57,58].includes(c.no)&&you.some(Boolean))s+=1.6;if(c.no===52&&you.some(Boolean))s+=1.0;if(c.no===55)s+=0.8;if(c.no===44&&empty.includes(0))s+=1.2;if(c.no===41&&field.some(m=>m&&m.no!==41))s+=1.2;if(c.no===43&&field.some(m=>m&&m.hp<m.maxHp))s+=1.5;if(p.frontTargetRate>.6&&empty.includes(0)&&c.hp>=5)s+=1.2*p.maturity;if(p.backTargetRate>.45&&empty.includes(1)&&c.hp>=4)s+=1*p.maturity;if(BASE2SUPER[c.name]&&(typeof cpuHand!=='undefined')&&cpuHand.some(x=>x.cat==='スーパー'&&BASE2SUPER[c.name]===x.name))s+=3.2;let foe=(typeof you!=='undefined')?you:[];if(foe[1]&&c.levels&&c.levels[0].moves.some(mv=>['1つ飛び','2つ飛び','どこでも','全体(減衰あり)','全体(減衰なし)','減るまっすぐ'].includes(mv.range)))s+=1.1;return s};pick=[...pool].sort((a,b)=>sc(b)-sc(a))[0]}
 else pick=cpuLevel==='strong'?[...pool].sort((a,b)=>(b.c.rarity-a.c.rarity)||(b.c.atk-a.c.atk))[0]:cpuLevel==='weak'?pool[Math.floor(Math.random()*pool.length)]:pool[0];
 let pos=empty.find(p=>pick.c.cat===ROW[p]);if(pos===undefined)pos=empty[0];return{idx:pick.i,pos}}
 function aiReposition(field,cands,label){if(cpuLevel==='weak'&&Math.random()<0.5)return false;for(let pos=0;pos<2;pos++){let m=field[pos],to=1-pos;if(m&&m.cat!=='スーパー'&&m.cat!==ROW[pos]&&!m.attacked&&!(m.actionsUsed>0)&&!m.canLevel&&!m.canSuper&&!m.shadowBound&&!field[to]&&cands.some(x=>x.c.cat===ROW[pos])){field[to]=m;field[pos]=null;m.attacked=true;m.movedThisTurn=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m);log(label+dn(m)+'を'+ROW[to]+'へ移動した（このターン攻撃不可）');if(typeof origDeathMarkAfterAction==='function')origDeathMarkAfterAction(field,to);return true}}return false}

@@ -14,7 +14,7 @@ function deckCardDetailHtml(c){
  +'<div style="display:flex;gap:10px;align-items:center"><img class="cardArt" style="width:56px;height:56px" src="'+ART[c.no]+'" alt=""><div><b>No.'+String(c.no).padStart(3,'0')+' '+dn(c)+'</b><div class="small">'+c.cat+'／★'+c.rarity+(c.type==='magic'?'／'+(typeof origMagicCostLabel==='function'?origMagicCostLabel(c):'◆'+c.cost):(c.cat==='スーパー'?'／直接召喚不可・進化のみ':'／召喚◆不要'))+(c.original?'／オリジナルカード':'')+'／'+cardRuleName(deckEditRule)+'の能力'+(cardRuleDiffers(c.no)?'（※ルールで能力が違う）':'')+'</div></div></div>';
  if(c.trait)h+='<div class="small" style="margin-top:6px"><b>特性：</b>'+c.trait+'</div>';
  if(c.type==='magic')h+='<div class="small" style="margin-top:6px">'+(c.desc||'')+'</div>';
- else h+=c.levels.map((l,i)=>'<div class="small" style="margin-top:6px"><b>Lv'+(i+1)+'</b> HP'+l.hp+' 攻'+l.atk+'<br>'+l.moves.map(m=>'・'+dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':'')).join('<br>')+'</div>').join('');
+ else h+=c.levels.map((l,i)=>'<div class="small" style="margin-top:6px"><b>Lv'+(i+1)+'</b> HP'+l.hp+' 攻'+l.atk+'<br>'+l.moves.map(m=>'・'+dmn(m.name)+' 威力'+m.power+(m.cost?' ◆'+m.cost:'')+(m.range?' 【'+m.range+'】':' 【射程なし】')).join('<br>')+'</div>').join('');
  const supName=BASE2SUPER[c.name];
  if(supName){const sup=cardByNameForRule(supName,deckEditRule);if(sup)h+='<div class="small" style="margin-top:6px">🌟 進化先：'+dn(sup)+'</div>'}
  const baseName=Object.keys(BASE2SUPER).find(k=>BASE2SUPER[k]===c.name);

@@ -6,10 +6,9 @@ function moveTargets(apos,move,field,bonus,atkMon){
  let ts;
  switch(move.range){
   case '1つ飛び':{let p=apos===0?1:0;ts=has(p)?[{pos:p,power:move.power}]:[];break}
-  case '2つ飛び':case '2つ＆桂馬飛び':ts=apos===1&&has(1)?[{pos:1,power:move.power}]:[];break;
-  case 'まっすぐ':case '貫通':case '一直線':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
-  case '減るまっすぐ':case '単体・後衛-1':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power-(p===1?1:0)}));break; // 減衰はバフ込み威力から引く（充電等で威力が上がっても後衛-1が残るよう、ここでは0で止めない）
-  case '単体・後衛-1／後衛から-1':case '減るまっすぐ／後衛から-1':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power-(p===1?1:0)-(apos===1?1:0)}));break;
+  case '2つ飛び':ts=apos===1&&has(1)?[{pos:1,power:move.power}]:[];break;
+  case '全体(減衰なし)':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
+  case '全体(減衰あり)':case '減るまっすぐ':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power-(p===1?1:0)-(apos===1?1:0)}));break; // 減衰はバフ込み威力から引く（充電等で威力が上がっても後衛-1が残るよう、ここでは0で止めない）。全体(減衰あり)は両方、減るまっすぐは単体選択でどちらか1体（isSelectRange）
   case 'どこでも':ts=[0,1].filter(has).map(p=>({pos:p,power:move.power}));break;
   default:{ // 通常攻撃・近接技（射程なし）は前衛から敵前衛にだけ届く。長槍の加護中は後衛→敵前衛、前衛→敵後衛のみの時も届く（敵後衛の直接狙撃は不可、自爆系は対象外）
    if(atkMon&&atkMon.spear&&move.name!=='自爆'&&move.name!=='大爆発'){let tp=apos===1?(has(0)?0:-1):(has(0)?0:has(1)?1:-1);ts=tp>=0?[{pos:tp,power:move.power}]:[]}
@@ -21,7 +20,7 @@ function moveTargets(apos,move,field,bonus,atkMon){
 }
 function moveZeroLabel(apos,move,field,bonus,atkMon){const stripped=field.map(m=>m?{no:0,hp:m.hp}:null);const raw=moveTargets(apos,move,stripped,Math.max(bonus||0,0),atkMon);if(!raw.length)return'届かない';return(bonus||0)<0?'弱体・軽減で0':'軽減で0'} // 射程内だが散開・特性・弱体で威力0のとき「届かない」と表示しない
 function aoeNote(apos,move,field,bonus,onlyPos,atkMon){const ts0=moveTargets(apos,move,field,bonus,atkMon);const _bn=ts0.filter(t=>t.bunshinBlocked).map(t=>ROW[t.pos]+'は影分身で無効');const _bs=_bn.length?'（'+_bn.join('・')+'）':'';const _sel=isSelectRange(move.range)&&onlyPos===undefined;if(!_sel&&!(typeof origIsAoE==='function'&&origIsAoE(move)))return _bs;const raw=moveTargets(apos,move,field.map(m=>m?{no:0,hp:m.hp}:null),bonus,atkMon).filter(r=>onlyPos===undefined||r.pos===onlyPos);const ts=ts0;let diff=false;const parts=raw.map(r=>{const t=ts.find(x=>x.pos===r.pos);const eff=t?(t.bunshinBlocked?0:Math.max(0,t.power+(bonus||0))):0;if(eff!==Math.max(0,r.power+(bonus||0)))diff=true;return ROW[r.pos]+(t?(t.bunshinBlocked?'影分身で無効':eff):((field[0]&&field[0].no===36&&r.pos===1)?'対象外':'軽減で0'))});if(_sel&&raw.length>1)return '（単体選択'+(diff?'・軽減後':'')+'：'+parts.join('／')+'のどちらか1体）';return diff?'（全体攻撃対策・軽減後：'+parts.join('・')+'）':_bs} // リンネ等の軽減が見えるように表示する。単体選択技（骨投げ等）は前衛・後衛の両方に当たるように読めないよう「どちらか1体」と明記する
-function isSelectRange(r){return r==='どこでも'||r==='単体・後衛-1'||r==='単体・後衛-1／後衛から-1'}
+function isSelectRange(r){return r==='どこでも'||r==='減るまっすぐ'}
 function execMove(side,apos,move,chosenPos){return onlineAction(()=>execMoveInner(side,apos,move,chosenPos))}
 function execMoveInner(side,apos,move,chosenPos){
  const atkField=side==='you'?you:cpu,defField=side==='you'?cpu:you,m=atkField[apos];
@@ -34,7 +33,7 @@ function execMoveInner(side,apos,move,chosenPos){
  else{if(cpuStone<move.cost)return false;cpuStone-=move.cost}
  m.attacked=true;m.attackedThisTurn=true;if(m.reattackPending){m.reattackPending=false;log('再起の号令の2回目攻撃！威力-1')} 
  if(typeof origDondokoConsume==='function')origDondokoConsume(atkField,apos,move);
- if(side==='you'&&typeof cpuLearnObserve==='function')cpuLearnObserve('attack',{no:m.no,cost:move.cost,aoe:(typeof origIsAoE==='function'?origIsAoE(move):['まっすぐ','貫通','一直線','減るまっすぐ','減るまっすぐ／後衛から-1','どこでも'].includes(move.range)),targets:targets.map(x=>x.pos)});
+ if(side==='you'&&typeof cpuLearnObserve==='function')cpuLearnObserve('attack',{no:m.no,cost:move.cost,aoe:(typeof origIsAoE==='function'?origIsAoE(move):['全体(減衰なし)','全体(減衰あり)'].includes(move.range)),targets:targets.map(x=>x.pos)});
  const fxk=fxKind(move,m);currentFx={kind:fxk.kind,icon:fxk.icon,color:fxk.color,fromSide:side,fromPos:apos,moveName:move.name,selfBoom:(move.name==='自爆'||move.name==='大爆発'),hits:[]};log((spectateMode?(side==='you'?'AI1の':'AI2の'):(side==='cpu'?'CPUの':''))+dn(m)+'の'+dmn(move.name)+'！');
  const hadPowerUp=!!m.powerUp;const _aoeNote=aoeNote(apos,move,defField,_bonus,isSelectRange(move.range)&&targets.length?targets[0].pos:undefined);if(_aoeNote)log('全体攻撃対策で軽減！'+_aoeNote);targets.forEach(t=>{let target=defField[t.pos];if(target){let pw=Math.max(0,t.power+_bonus);if(t.purunReduced)log('特性【単体軽減】！'+dn(target)+'は物理ダメージ-1！');if(t.bunshinBlocked)log(ROW[t.pos]+'の'+dn(target)+'への攻撃は影分身に当たる！');else log(ROW[t.pos]+'の'+dn(target)+'に'+pw+'ダメージ！'+(m.powerDown?'（パワーダウン中）':'')+((typeof origMoriAuraPenalty==='function'&&origMoriAuraPenalty(defField))?'（モリモリの偶数ターン効果で技威力-1）':'')+(hadPowerUp?'（パワーアップ中+1）':'')+(_dondoko?'（太鼓の応援+1）':'')+(_charge?'（充電+'+_charge+'）':''));let before=target.hp;damage(side==='you'?'cpu':'you',t.pos,pw);if(!t.bunshinBlocked&&move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0&&!target.powerUp){target.powerUp=true;log('特技！'+dn(target)+'は興奮してパワーが1上がった！（次の攻撃1回だけ）')}else if(!t.bunshinBlocked&&move.name==='パワーホーン'&&defField[t.pos]===target&&target.hp>0){log('特技！'+dn(target)+'のパワーアップは継続中！')} if(before>0&&target.hp<=0&&atkField[apos]===m)grantLevelCredits(m,target.lv)}});
  if(m.no===53&&move.name==='ほうでん'&&atkField[apos]===m&&typeof origTraitActive==='function'&&origTraitActive(m)){m.charge=0;if(_charge>0)log('特性【蓄電】！'+dn(m)+'は充電を放出して0に戻った！')} // 反響より先に放出する（反響で得た充電は残る）
@@ -111,7 +110,7 @@ const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',f
  else if(effNo===24){if(!me){log('回復する味方がいない！');currentFx=null;return}let beforeHp=me.hp;me.hp=Math.min(me.maxHp,me.hp+(c.effectPower!==undefined?c.effectPower:2));currentFx.hits.push({side:'you',pos:mPos,label:'+'+(me.hp-beforeHp),color:'#8de0a5'});log(ROW[mPos]+'の'+dn(me)+'を'+(me.hp-beforeHp)+'回復！')}
  else if(effNo===25){if(!me){log('対象がいない！');currentFx=null;return}me.shield=true;me.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:'you',pos:mPos,label:'盾！',color:'#7ee7ef'});log(ROW[mPos]+'の'+dn(me)+'に鋼の守り！')}
  else if(effNo===30){if(!alive(you).length){log('対象がいない！');currentFx=null;return}you.forEach((m,p)=>{if(m){m.shield=true;m.shieldPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:'you',pos:p,label:'盾！',color:'#7ee7ef'})}});log('味方全員に双盾の守り！')}
- else if(effNo===35){if(!alive(you).length){log('対象がいない！');currentFx=null;return}you.forEach((m,p)=>{if(m){m.sankai=true;m.sankaiPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:'you',pos:p,label:'散開！',color:'#8de0a5'})}});log('散開の合図！味方全員、全体攻撃と【どこでも】単体技のダメージ-'+(c.effectPower!==undefined?c.effectPower:1)+'（次の自分のターン開始まで）')}
+ else if(effNo===35){if(!alive(you).length){log('対象がいない！');currentFx=null;return}you.forEach((m,p)=>{if(m){m.sankai=true;m.sankaiPower=c.effectPower!==undefined?c.effectPower:1;currentFx.hits.push({side:'you',pos:p,label:'散開！',color:'#8de0a5'})}});log('散開の合図！味方全員、全体攻撃【全体(減衰あり)】【全体(減衰なし)】のダメージ-'+(c.effectPower!==undefined?c.effectPower:1)+'（次の自分のターン開始まで）')}
  else if(effNo===39){if(!me||me.no!==1){log('「聖盾の誓い」は盾騎士バルドにしか使えない！');currentFx=null;return}castOath('you',you);you.forEach((m,p)=>{if(m&&m.no===1)currentFx.hits.push({side:'you',pos:p,label:'誓い！攻+2 HP+2',color:'#ffd54d'})});log('聖盾の誓い！味方のバルドは攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）！')}
  else if(effNo===26||effNo===32){if(!t){log('対象がいない！');currentFx=null;return}let dmg=c.no===49?(effNo===26?1:3):(c.effectPower!==undefined?c.effectPower:(effNo===26?1:3));log(ROW[tPos]+'の'+dn(t)+'に'+dn(effCard)+'！'+dmg+'ダメージ！');damage('cpu',tPos,dmg)}
  else if(effNo===27){if(!t){log('対象がいない！');currentFx=null;return}let beforeAtk=t.atk;if(!t.powerDown){t.atk=Math.max(0,t.atk-1);t.powerDown=true}currentFx.hits.push({side:'cpu',pos:tPos,label:'攻'+(t.atk-beforeAtk),color:'#b388ff'});log(ROW[tPos]+'の'+dn(t)+(beforeAtk===t.atk?'はすでに弱体化している！':'のパワーが1下がった！（1ターン）'))}
