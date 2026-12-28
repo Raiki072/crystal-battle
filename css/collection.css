@@ -35,3 +35,15 @@
 #dexDetailBox{position:relative;width:100%;max-width:460px;max-height:88vh;max-height:88dvh;overflow:auto;background:#1b1f3a;border:2px solid var(--gold,#ffd54d);border-radius:16px;padding:16px;box-shadow:0 20px 70px #000c;text-align:left}
 #dexDetailCloseX{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:24px;line-height:1;z-index:2}
 #dexDetail h3{margin:4px 48px 4px 0}
+
+/* 技シミュレート：項目を詰めてダメージ表を見やすく（説明は？ポップアップ、配置・設定は折りたたみ） */
+#simOverlay{padding:10px}
+#simOverlay .panel{padding:8px 10px;margin:7px 0}
+#simOverlay button{min-height:34px;padding:6px 10px;font-size:13px;border-radius:9px}
+#simOverlay .actions{gap:6px}
+#simOverlay .actions button{padding:7px 10px;font-size:14px;text-align:left}
+#simOverlay select{padding:6px;font-size:14px!important;border-radius:9px}
+#simOverlay .section-title{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+#simOverlay .simHelpBtn{width:26px;height:26px;min-height:26px;flex:0 0 auto;margin-left:auto;padding:0;border-radius:50%;font-size:14px;line-height:1}
+#simControls .simHelpBtn{margin-left:auto}
+#simDummyResult{font-size:14px!important}
