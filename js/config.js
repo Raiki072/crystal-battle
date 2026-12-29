@@ -1,5 +1,5 @@
 // 共通設定・定数
-const APP_VERSION='v1.4.134';
+const APP_VERSION='v1.4.135';
 // バージョン表示は APP_VERSION から自動反映（index.html に直書きしない）
 document.querySelectorAll('.app-version').forEach(el=>el.textContent=APP_VERSION);
 const $=id=>document.getElementById(id);
