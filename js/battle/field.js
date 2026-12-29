@@ -50,6 +50,7 @@ function fieldStatusHtml(side,pos){
   if(partner&&partner.no===41&&m.no!==41&&!partner.sealed&&!partner.traitless)st.push('🥁太鼓の応援（攻撃技+1）');
   if(m.no===42&&!m.sealed&&!m.traitless)st.push('🚩進軍の旗（自分のターンに1回、自陣または敵陣の前衛・後衛を入れ替え可'+((typeof flagSwapUsedTurn!=='undefined'&&flagSwapUsedTurn[side])?'。このターンは使用済み':'')+'）');
   if(m.no===44&&!m.sealed&&!m.traitless)st.push('🛡️単体軽減（前衛からの物理アタック-1）');
+  if(m.no===62)st.push(m.phoenixRevived?'🔥不死鳥（復活は使用済み）':'🔥不死鳥（倒れた時1回だけHP3で復活）');
   if(m.sealed)st.push('🔒封印中（特性無効）');
   if(m.traitless)st.push('特性なし（ぽよまる化）');
   if(m.shadowBound)st.push('🌑影踏み（移動・入れ替え不可）');

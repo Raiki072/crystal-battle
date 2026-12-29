@@ -734,6 +734,7 @@ function masterDamageSim(st,fieldSide,pos,amount){
  if(m.bunshin&&amount>0){m.bunshin=false;amount=0}
  if(m.shield)amount=Math.max(0,amount-(m.shieldPower!==undefined?m.shieldPower:1));
  m.hp-=amount;
+ if(m.hp<=0&&m.no===62&&!m.phoenixRevived&&!m.sealed&&!m.traitless){m.phoenixRevived=true;m.hp=3}
  if(amount>0&&m.hp>0&&m.no===53&&!m.sealed&&!m.traitless&&(m.charge||0)<3)m.charge=(m.charge||0)+1;
  if(m.hp<=0){
   field[pos]=null;
@@ -756,6 +757,7 @@ function masterDeathMarkAfterActionSim(st,pos){
   const before=m.hp;
   m.hp=typeof origDeathMarkHp==='function'?origDeathMarkHp(m.hp,mk.kind):m.hp;
   if(mk.kind==='death'){
+   if(m.no===62&&!m.phoenixRevived&&!m.sealed&&!m.traitless){m.phoenixRevived=true;m.hp=3;continue}
    st.me[pos]=null;st.meMax=Math.min(6,st.meMax+1);
    if(m.no===54&&m.curseUid&&!m.sealed&&!m.traitless){const op=st.foe.findIndex(e=>e&&e.uid===m.curseUid);if(op>=0)st.foe[op].hp=Math.max(1,Math.ceil(st.foe[op].hp/3))}
    if(typeof origDeathMarkKind==='function'&&origDeathMarkKind(m.no)&&!m.sealed&&!m.traitless){const tp=typeof origDeathChoiceAutoPos==='function'?origDeathChoiceAutoPos(st.foe,origDeathMarkKind(m.no)):-1;if(tp>=0&&st.foe[tp]){if(!st.foe[tp].deathMarks)st.foe[tp].deathMarks=[];st.foe[tp].deathMarks.push({kind:origDeathMarkKind(m.no),src:dn(m)})}}
@@ -837,7 +839,7 @@ function masterAttackSims(st,apos,mv,chosen){
    const poyo=cardForRule(2,battleRule());
    s.foe.forEach((em,p)=>{if(em){const nm={...poyo,hp:poyo.hp,maxHp:poyo.hp,atk:poyo.atk,lv:0,attacked:false,actionsUsed:0,traitless:true,uid:'sim'+Math.random().toString(36).slice(2)};delete nm.trait;delete nm.traitPower;s.foe[p]=nm}});
   }else{
-   const _wiped=s.foe.filter(Boolean);s.foe.forEach((em,p)=>{if(em){s.foe[p]=null;s.foeMax=Math.min(6,s.foeMax+1)}});_wiped.forEach(em=>{if(em.no===54&&em.curseUid&&!em.sealed&&!em.traitless){const op=s.me.findIndex(e=>e&&e.uid===em.curseUid);if(op>=0)s.me[op].hp=Math.max(1,Math.ceil(s.me[op].hp/3))}if(typeof origDeathMarkKind==='function'&&origDeathMarkKind(em.no)&&!em.sealed&&!em.traitless){const tp=typeof origDeathChoiceAutoPos==='function'?origDeathChoiceAutoPos(s.me,origDeathMarkKind(em.no)):-1;if(tp>=0&&s.me[tp]){if(!s.me[tp].deathMarks)s.me[tp].deathMarks=[];s.me[tp].deathMarks.push({kind:origDeathMarkKind(em.no),src:dn(em)})}}});
+   const _wiped=[];s.foe.forEach((em,p)=>{if(em){if(em.no===62&&!em.phoenixRevived&&!em.sealed&&!em.traitless){em.phoenixRevived=true;em.hp=3;return}_wiped.push(em);s.foe[p]=null;s.foeMax=Math.min(6,s.foeMax+1)}});_wiped.forEach(em=>{if(em.no===54&&em.curseUid&&!em.sealed&&!em.traitless){const op=s.me.findIndex(e=>e&&e.uid===em.curseUid);if(op>=0)s.me[op].hp=Math.max(1,Math.ceil(s.me[op].hp/3))}if(typeof origDeathMarkKind==='function'&&origDeathMarkKind(em.no)&&!em.sealed&&!em.traitless){const tp=typeof origDeathChoiceAutoPos==='function'?origDeathChoiceAutoPos(s.me,origDeathMarkKind(em.no)):-1;if(tp>=0&&s.me[tp]){if(!s.me[tp].deathMarks)s.me[tp].deathMarks=[];s.me[tp].deathMarks.push({kind:origDeathMarkKind(em.no),src:dn(em)})}}});
   }
   masterDeathMarkAfterActionSim(s,apos);out.push({st:s,levelChoice:'evolve'});
  }
