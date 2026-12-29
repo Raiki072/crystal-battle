@@ -25,3 +25,6 @@ ov.addEventListener('click',e=>{if(e.target===ov)closeHelp()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hidden'))closeHelp()});})();
 // 場のステータスポップアップを閉じる（×・閉じるボタン・外タップ・Escape）
 (function(){const ov=$('fieldStatusOverlay');if(!ov)return;const cx=$('fieldStatusCloseX'),cb=$('fieldStatusCloseBtn');if(cx)cx.onclick=closeFieldStatus;if(cb)cb.onclick=closeFieldStatus;ov.addEventListener('click',e=>{if(e.target===ov)closeFieldStatus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hidden'))closeFieldStatus()})})();
+
+// ノワール直近10戦デッキ履歴ポップアップを閉じる（×・閉じるボタン・外タップ・Escape）
+(function(){const ov=$('noirDeckHistoryOverlay');if(!ov)return;const cx=$('noirDeckHistoryCloseX'),cb=$('noirDeckHistoryCloseBtn');if(cx)cx.onclick=closeNoirDeckHistory;if(cb)cb.onclick=closeNoirDeckHistory;ov.addEventListener('click',e=>{if(e.target===ov)closeNoirDeckHistory()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.contains('hidden'))closeNoirDeckHistory()})})();

@@ -34,6 +34,7 @@ const SAVE_BACKUP_KEYS = [
   { key: 'cb-coins', label: 'コイン', kind: 'coins' },
   { key: 'cb-record', label: '戦績', kind: 'record' },
   { key: 'cb-cpu-learning-v1', label: 'ノワール学習データ', kind: 'cpuLearning' },
+  { key: 'cb-noir-deck-history-v1', label: 'ノワール直近10戦デッキ履歴', kind: 'noirDeckHistory' },
   { key: 'cb-player-name', label: 'プレイヤー名', kind: 'playerName' },
   { key: 'cb-cpu-level', label: 'CPUの強さ設定', kind: 'cpuLevel' },
   { key: 'cb-bgm-on', label: 'BGM設定', kind: 'onOff' },
@@ -143,6 +144,15 @@ function saveBackupValidateValue(entry, raw) {
       }
       return { ok: true };
     }
+    case 'noirDeckHistory': {
+      if (!Array.isArray(v) || v.length > 10) return bad('デッキ履歴の形が違います');
+      for (const e of v) {
+        if (!saveBackupIsPlainObject(e) || !saveBackupIsIntArray(e.cards, 30)) return bad('デッキ履歴の形が違います');
+        if (e.at !== undefined && (typeof e.at !== 'number' || !isFinite(e.at))) return bad('デッキ履歴の形が違います');
+        if (e.rule !== undefined && e.rule !== 'current' && e.rule !== 'new') return bad('デッキ履歴の形が違います');
+      }
+      return { ok: true };
+    }
     default:
       return bad('知らない種類です');
   }
@@ -163,6 +173,7 @@ function saveBackupSummary(data) {
   const collection = getJson('cb-collection');
   const record = getJson('cb-record');
   const learning = getJson('cb-cpu-learning-v1');
+  const noirHistory = getJson('cb-noir-deck-history-v1');
   const coinsRaw = get('cb-coins');
   const nameRaw = get('cb-player-name');
   let collectionKinds = null;
@@ -184,6 +195,7 @@ function saveBackupSummary(data) {
     record: record && typeof record.win === 'number'
       ? { win: Math.floor(record.win), lose: Math.floor(record.lose || 0) } : null,
     learningBattles: learning && typeof learning.battles === 'number' ? Math.floor(learning.battles) : null,
+    noirHistoryCount: Array.isArray(noirHistory) ? noirHistory.length : null,
     learningMasterBattles: learning && typeof learning.masterBattles === 'number'
       ? Math.floor(learning.masterBattles) : null,
     playerName: nameRaw !== null ? nameRaw.trim() : null,
@@ -425,6 +437,8 @@ function saveBackupSummaryLines(summary, obj, isDev) {
     ? 'なし'
     : summary.learningBattles + '戦分'
       + (summary.learningMasterBattles !== null ? '（うち最強戦 ' + summary.learningMasterBattles + '戦）' : '')));
+  lines.push('ノワール直近10戦デッキ履歴：' + (summary.noirHistoryCount === null || summary.noirHistoryCount === undefined
+    ? 'なし' : summary.noirHistoryCount + '戦分'));
   lines.push('プレイヤー名：' + (summary.playerName === null
     ? 'なし' : summary.playerName === '' ? '（空欄＝「プレイヤー」）' : '「' + summary.playerName + '」'));
   if (summary.absentLabels.length) {
