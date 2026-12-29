@@ -32,7 +32,7 @@ cardDefs.push(
 {id:'orig7',no:39,name:'聖盾の誓い',motif:'スパルタス覚醒',emoji:'🛡️',type:'magic',cat:'マジック',rarity:5,cost:2,original:true,trait:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（バトル終了まで、後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない',desc:'盾騎士バルド専用。味方のバルド全員が攻+2・HP+2（最大HPも+2、バトル終了まで。後から召喚したバルドにも有効）。バルドが入っていないデッキには入れられない'},
 {id:'orig8',no:40,name:'パパトット',motif:'パパトット',emoji:'🐔',type:'monster',cat:'スーパー',rarity:5,cost:0,atk:3,hp:6,original:true,trait:'【王血覚醒】進化時、相手の場のモンスター全員を特性なしのぽよまるに変える（敵全滅の代わり。◆上限・撃破数は増えない）',levels:[{hp:6,atk:3,moves:[{name:'アタック',power:3,cost:0,range:null}]}],desc:'スーパー（HP6・攻3、レベルアップなし）'},
 {id:'orig9',no:41,name:'応援太鼓タヌキ・ドンドコ',emoji:'🥁',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:3,original:true,originalOnly:true,trait:'【太鼓の応援】場にいる間、相方（自分以外の味方）の攻撃技の威力+1（単体・全体・有料技・自爆を含む。マジックは対象外）。2体いても+1まで',levels:[{hp:3,atk:1,moves:[{name:'バチ投げ',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'バチ投げ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
-{id:'orig10',no:42,name:'旗振りペンギン・フラッグ',emoji:'🚩',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【進軍の旗】場にいる間、自分のターンに1回、任意で自陣または敵陣の前衛と後衛を入れ替えることができる（両方にモンスターがいる陣だけ。入れ替えられたモンスターの行動済み状態は変わらない。フラッグが2体いても1ターンに1回まで。封印中は使えない）',levels:[{hp:4,atk:1,moves:[{name:'旗なびかせ',power:1,cost:0,range:'1つ飛び'}]},{hp:5,atk:2,moves:[{name:'旗なびかせ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
+{id:'orig10',no:42,name:'旗振りペンギン・フラッグ',emoji:'🚩',type:'monster',cat:'後衛',rarity:4,cost:1,atk:1,hp:4,original:true,originalOnly:true,trait:'【進軍の旗】場にいる間、自分のターンに1回、任意で自陣または敵陣の前衛と後衛を入れ替えることができる（前衛・後衛のどちらか片方だけにモンスターがいる陣では、そのモンスターを逆側へスライド移動させる。動かされたモンスターの行動済み状態は変わらない。フラッグが2体いても1ターンに1回まで。封印中は使えない）',levels:[{hp:4,atk:1,moves:[{name:'旗なびかせ',power:1,cost:0,range:'1つ飛び'}]},{hp:5,atk:2,moves:[{name:'旗なびかせ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig11',no:43,name:'薬草うさぎ・ミント',emoji:'🌿',type:'monster',cat:'後衛',rarity:5,cost:2,atk:1,hp:3,original:true,originalOnly:true,trait:'【リフレッシュハーブ】召喚時と自分のターン開始時、相方1体のHPを1回復する',levels:[{hp:3,atk:1,moves:[{name:'はっぱ投げ',power:1,cost:0,range:'1つ飛び'}]},{hp:4,atk:2,moves:[{name:'はっぱ投げ',power:2,cost:0,range:'1つ飛び'}]}],desc:'後衛'},
 {id:'orig12',no:44,name:'身代わりスライム・プルン',emoji:'🛡️',type:'monster',cat:'前衛',rarity:5,cost:2,atk:1,hp:6,original:true,originalOnly:true,trait:'【単体軽減】前衛からの物理アタック（◆0・単体技）で受けるダメージ-1（後衛からの攻撃は軽減できない）',levels:[{hp:6,atk:1,moves:[{name:'ストライク',power:1,cost:0,range:null}]},{hp:7,atk:2,moves:[{name:'ストライク',power:2,cost:0,range:null}]}],desc:'前衛'},
 {id:'orig13',no:45,name:'応援ファンファーレ',emoji:'🎺',type:'magic',cat:'マジック',rarity:4,cost:1,original:true,originalOnly:true,trait:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1（使用後に召喚した味方にも有効。ドンドコと重なる）',desc:'このターン中、味方全員の◆0・単体技（物理アタック）の威力+1。使用後に召喚した味方にも有効で、ドンドコの【太鼓の応援】と重なる。全体・有料技・マジック・自爆は対象外'},
@@ -106,7 +106,8 @@ function origMoveBonus(m,atkField,apos,move,foeField){if(!foeField&&typeof you!=
 function origMintHeal(field,pos){const mint=field&&field[pos],partner=field&&field[1-pos];if(!mint||mint.no!==43||!origTraitActive(mint)||!partner)return false;const heal=Math.min(1,partner.maxHp-partner.hp);if(heal>0){partner.hp+=heal;log('特性【リフレッシュハーブ】！'+dn(mint)+'が'+dn(partner)+'をHP'+heal+'回復！')}return heal>0}
 function origMintTurnStart(field){if(!field)return;field.forEach((m,p)=>{if(m&&m.no===43)origMintHeal(field,p);if(m&&m.no===56){m.moriAge=(m.moriAge||0)+1;const aura=m.moriAge%2===0;if(origTraitActive(m)){m.growth=(m.growth||0)+1;m.maxHp+=1;m.hp+=1;log('特性【すくすく】！'+dn(m)+'が成長した！（最大HP+1・HP+1・攻/技威力+1、成長+'+m.growth+'）')}m.moriAura=aura;delete m.moriWeak;origRecalcAtk(m);if(aura&&origTraitActive(m))log('特性【すくすく】！'+dn(m)+'は召喚後'+m.moriAge+'ターン目（偶数ターン）で、次の自分のターン開始まで相手モンスター全員の技威力-1！')}})}
 // フラッグ【進軍の旗】: 自分のターンに1回、任意で自陣または敵陣の前衛・後衛を入れ替える。
-// 入れ替えられたモンスターの行動済み状態は変えない（追加行動）。2体いても陣営単位で1ターン1回。
+// 片方だけにモンスターがいる陣では、そのモンスターを逆側へスライド移動させる（両方空の陣は対象外）。
+// 動かされたモンスターの行動済み状態は変えない（追加行動）。2体いても陣営単位で1ターン1回。
 let flagSwapUsedTurn={you:false,cpu:false};
 function origFlagActive(field){return !!(field&&field.some(m=>m&&m.no===42&&origTraitActive(m)))}
 function origFlagTurnStart(side){flagSwapUsedTurn[side]=false}
@@ -114,15 +115,16 @@ function origFlagReset(){flagSwapUsedTurn={you:false,cpu:false}}
 function origFlagSwapAvailable(side,field,foeField,target){
  if(!ORIGINAL_CARDS_ENABLED||flagSwapUsedTurn[side]||!origFlagActive(field))return false;
  const tf=target==='foe'?foeField:field;
- return !!(tf&&tf[0]&&tf[1]&&!tf.some(m=>m.shadowBound));
+ return !!(tf&&(tf[0]||tf[1])&&!tf.some(m=>m&&m.shadowBound));
 }
 function origFlagSwap(side,target){
  const field=side==='you'?you:cpu,foeField=side==='you'?cpu:you;
  if(!origFlagSwapAvailable(side,field,foeField,target))return false;
- const tf=target==='foe'?foeField:field,tmp=tf[0];tf[0]=tf[1];tf[1]=tmp;
+ const tf=target==='foe'?foeField:field,before=[tf[0],tf[1]],tmp=tf[0];tf[0]=tf[1];tf[1]=tmp;
  flagSwapUsedTurn[side]=true;
  const flag=field.find(m=>m&&m.no===42);
- log('特性【進軍の旗】！'+dn(flag)+'の旗で'+(target==='foe'?'敵陣':'自陣')+'の'+dn(tf[0])+'と'+dn(tf[1])+'の前衛・後衛を入れ替えた！（行動済み状態はそのまま）');
+ if(before[0]&&before[1])log('特性【進軍の旗】！'+dn(flag)+'の旗で'+(target==='foe'?'敵陣':'自陣')+'の'+dn(tf[0])+'と'+dn(tf[1])+'の前衛・後衛を入れ替えた！（行動済み状態はそのまま）');
+ else{const from=before[0]?0:1;log('特性【進軍の旗】！'+dn(flag)+'の旗で'+(target==='foe'?'敵陣':'自陣')+'の'+dn(before[from])+'を'+ROW[from]+'から'+ROW[1-from]+'へスライド移動させた！（行動済み状態はそのまま）')}
  return true;
 }
 function origAdjustTargets(move,field,ts,apos){

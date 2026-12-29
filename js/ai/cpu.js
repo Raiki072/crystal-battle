@@ -546,15 +546,18 @@ let pos=empty.find(p=>pick.c.cat===ROW[p]);if(pos===undefined)pos=empty[0];retur
 function aiReposition(field,cands,label){if(cpuLevel==='weak'&&Math.random()<0.5)return false;for(let pos=0;pos<2;pos++){let m=field[pos],to=1-pos;if(m&&m.cat!=='スーパー'&&m.cat!==ROW[pos]&&!m.attacked&&!(m.actionsUsed>0)&&!m.canLevel&&!m.canSuper&&!m.shadowBound&&!field[to]&&cands.some(x=>x.c.cat===ROW[pos])){field[to]=m;field[pos]=null;m.attacked=true;m.movedThisTurn=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m);log(label+dn(m)+'を'+ROW[to]+'へ移動した（このターン攻撃不可）');if(typeof origDeathMarkAfterAction==='function')origDeathMarkAfterAction(field,to);return true}}return false}
 function aiSwapRows(field,label){if(!field[0]||!field[1])return false;if(field[0].shadowBound||field[1].shadowBound)return false;const _reversed=field[0].cat===ROW[1]&&field[1].cat===ROW[0];if(!_reversed)return false;if(field.some(m=>m.attacked||m.actionsUsed>0||m.canLevel||m.canSuper))return false;if(cpuLevel==='weak'&&Math.random()<0.5)return false;let t=field[0];field[0]=field[1];field[1]=t;field.forEach(m=>{m.attacked=true;m.movedThisTurn=true;m.actionsUsed=(m.actionsUsed||0)+1;clearLevelRights(m)});log(label+dn(field[0])+'と'+dn(field[1])+'の前衛・後衛を入れ替えた（2匹ともこのターン行動不可）');if(typeof origDeathMarkAfterAction==='function'){origDeathMarkAfterAction(field,0);origDeathMarkAfterAction(field,1)}return true}
 // フラッグ【進軍の旗】: 自陣が逆配置なら整え、敵陣が整っていれば崩す（行動済み状態は変えない）
+// 片方だけの陣はスライド移動: 自陣の単独モンスターが逆列にいれば正しい列へ、敵後衛だけの射程脅威は前衛へ引きずり出す
 function aiFlagSwap(side,field,foe){
  if(typeof origFlagSwapAvailable!=='function'||!origFlagActive(field))return false;
  if(cpuLevel==='weak'&&Math.random()<0.5)return false;
  const ownBad=field[0]&&field[1]&&field[0].cat===ROW[1]&&field[1].cat===ROW[0];
+ const ownSingleBad=[0,1].some(p=>field[p]&&!field[1-p]&&field[p].cat!==ROW[p]&&field[p].cat!=='スーパー');
  const foeGood=foe[0]&&foe[1]&&foe[0].cat===ROW[0]&&foe[1].cat===ROW[1];
  const foeBackThreat=foe[1]&&foe[1].levels[foe[1].lv].moves.some(mv=>mv.power>=2&&mv.range!=='');
+ const foeSingleBackThreat=!foe[0]&&foeBackThreat;
  let target=null;
- if(ownBad&&origFlagSwapAvailable(side,field,foe,'me'))target='me';
- else if(foeGood&&foeBackThreat&&origFlagSwapAvailable(side,field,foe,'foe'))target='foe';
+ if((ownBad||ownSingleBad)&&origFlagSwapAvailable(side,field,foe,'me'))target='me';
+ else if(((foeGood&&foeBackThreat)||foeSingleBackThreat)&&origFlagSwapAvailable(side,field,foe,'foe'))target='foe';
  if(!target)return false;
  return origFlagSwap(side,target);
 }
@@ -955,11 +958,11 @@ function masterActions(st){
   s.me.forEach(m=>{m.attacked=true;m.movedThisTurn=true;m.actionsUsed=(m.actionsUsed||0)+1;m.levelCredits=0});
   masterDeathMarkAfterActionSim(s,0);masterDeathMarkAfterActionSim(s,1);out.push({action:{kind:'swap'},st:s});
  }
- // フラッグ【進軍の旗】: 1ターン1回、自陣または敵陣の前衛・後衛を入れ替え（行動済み状態はそのまま）
+ // フラッグ【進軍の旗】: 1ターン1回、自陣または敵陣の前衛・後衛を入れ替え（片方だけの陣は逆側へスライド。行動済み状態はそのまま）
  if(!st.flagSwapUsed&&typeof origFlagActive==='function'&&origFlagActive(st.me)){
   for(const target of['me','foe']){
    const tf=target==='foe'?st.foe:st.me;
-   if(!tf[0]||!tf[1]||tf.some(m=>m.shadowBound))continue;
+   if((!tf[0]&&!tf[1])||tf.some(m=>m&&m.shadowBound))continue;
    const s=masterCloneState(st);const sf=target==='foe'?s.foe:s.me;const tmp=sf[0];sf[0]=sf[1];sf[1]=tmp;s.flagSwapUsed=true;
    out.push({action:{kind:'flagswap',target},st:s});
   }
