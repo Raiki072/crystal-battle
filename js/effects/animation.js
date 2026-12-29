@@ -43,7 +43,7 @@ ev._gen=fxGen;
 if(ev.local)fxQueue=fxQueue.filter(e=>!e.local);
 fxQueue.push(ev);
 if(onlineMode&&onlineStarted&&actionLogBuf&&!ev.local){
-pendingFx.push({id:++fxIdSeq,ev:{kind:ev.kind,icon:ev.icon,color:ev.color,fromSide:ev.fromSide,fromPos:ev.fromPos,moveName:ev.moveName,selfBoom:!!ev.selfBoom,hits:ev.hits}});
+pendingFx.push({id:++fxIdSeq,ev:{kind:ev.kind,icon:ev.icon,color:ev.color,fromSide:ev.fromSide,fromPos:ev.fromPos,moveName:ev.moveName,selfBoom:!!ev.selfBoom,hits:ev.hits,magic:ev.magic||null}});
 if(pendingFx.length>20)pendingFx=pendingFx.slice(-20);
 }
 }

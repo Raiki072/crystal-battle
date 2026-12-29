@@ -39,3 +39,20 @@
 .fxBoneTrail{font-size:16px;opacity:0;animation:fxBoneTrail .45s ease-out forwards}
 @keyframes fxBoneTrail{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}35%{opacity:.95}100%{opacity:0;transform:translate(-50%,-90%) scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.fxBoneTrail{animation:none!important}}
+
+/* マジック使用演出（中央バナー＋対象グロー＋ログ強調） */
+#magicBanner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:55}
+#magicBanner.hidden{display:none}
+#magicBannerBox{pointer-events:auto;cursor:pointer;background:rgba(5,8,20,.88);border:3px solid #ffd54d;border-radius:18px;padding:16px 34px;text-align:center;box-shadow:0 0 34px rgba(255,213,77,.55);animation:magicBannerIn .22s ease-out}
+#magicBanner.opp #magicBannerBox{border-color:#b388ff;box-shadow:0 0 34px rgba(179,136,255,.55)}
+#magicBannerName{color:#fff;font-size:34px;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#magicBannerSub{color:#ffd54d;font-size:16px;font-weight:700;margin-top:4px}
+#magicBanner.opp #magicBannerSub{color:#c9a7ff}
+@keyframes magicBannerIn{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.monster.magicGlow{animation:magicGlow 1.4s ease-out}
+.monster.magicGlowOpp{animation:magicGlowOpp 1.4s ease-out}
+@keyframes magicGlow{0%,100%{filter:none}25%,60%{filter:brightness(1.65) drop-shadow(0 0 16px #ffd54d)}}
+@keyframes magicGlowOpp{0%,100%{filter:none}25%,60%{filter:brightness(1.65) drop-shadow(0 0 16px #b388ff)}}
+.logMagicYou{display:block;background:rgba(255,213,77,.20);color:#ffe082;font-weight:700;border-radius:6px;padding:1px 6px}
+.logMagicOpp{display:block;background:rgba(179,136,255,.22);color:#d1b3ff;font-weight:700;border-radius:6px;padding:1px 6px}
+@media (prefers-reduced-motion:reduce){#magicBannerBox,.monster.magicGlow,.monster.magicGlowOpp{animation:none!important}}

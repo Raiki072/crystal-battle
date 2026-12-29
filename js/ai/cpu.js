@@ -472,7 +472,6 @@ function execAiMagic(side,opt){
  if(side==='you')youStone-=_mc;else cpuStone-=_mc;
  myHand.splice(opt.i,1);
  const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:side,fromPos:field[0]?0:1,moveName:c.name,hits:[]};
- log(aiActor(side)+'のマジック「'+dn(c)+'」！ ◆'+_mc);
  if(c.no===49)log(aiActor(side)+'の逆転の鏡！相手の「'+dn(effCard)+'」を指定してコピー！');
  if(effNo===45){fanfareTurn[side]=true;field.forEach((m,p)=>{if(m){m.fanfare=true;currentFx.hits.push({side:side,pos:p,label:'応援+1',color:'#ffb74d'})}});log('応援ファンファーレ！このターン、'+aiActor(side)+'の味方全員の物理アタック威力+1！')}
 
@@ -493,9 +492,9 @@ function execAiMagic(side,opt){
  else if(effNo===28){setLevel(t,t.lv+(Math.random()<.5?-1:1));currentFx.hits.push({side:side,pos:opt.targetPos,label:'Lv'+(t.lv+1),color:'#ffd36a'});log(dn(t)+'はLv'+(t.lv+1)+'になった！')}
  else if(effNo===29){setLevel(t,t.lv-1);currentFx.hits.push({side:foeSide,pos:opt.targetPos,label:'Lv'+(t.lv+1),color:'#b388ff'});log(dn(t)+'はLv'+(t.lv+1)+'に下がった！')}
  else if(effNo===31){let tmp=targetField[0];targetField[0]=targetField[1];targetField[1]=tmp;[0,1].forEach(p=>{if(targetField[p])currentFx.hits.push({side:opt.targetSide,pos:p,label:'位置転換',color:'#7ee7ef'})});log('位置転換！'+(opt.targetSide===side?aiActor(side)+'側の':(spectateMode?specName(foeSide)+'側の':'あなたの'))+'前衛と後衛が入れ替わった！')}
- if(currentFx){if(currentFx.hits.length)pushFx(currentFx);currentFx=null}
+ let _mh=currentFx?currentFx.hits.slice():[];if(currentFx){currentFx.magic={name:dn(effCard),cost:_mc};pushFx(currentFx);currentFx=null}
  if(fxQueue.length)fxBusy=true;
- if(typeof origRecordMagic==='function')origRecordMagic(side,effNo);checkWin();render();playFx();return true;
+ if(typeof origRecordMagic==='function')origRecordMagic(side,effNo);checkWin();render();showMagicBanner(side,dn(effCard),_mc,aiActor(side));logMagic(side,'✦ '+aiActor(side)+'のマジック「'+dn(effCard)+'」！ ◆'+_mc);glowMagicTargets(side,_mh);playFx();return true;
 }
 function tryAiMagic(side,phase){
  if(ended||onlineMode)return false;
