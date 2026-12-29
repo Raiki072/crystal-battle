@@ -62,7 +62,7 @@ function magicTargetList(c,effNo){if(c.no===49&&effNo)return origMagicTargets(ef
 function magic(i){return onlineAction(()=>{if(typeof deathChoiceBlocking==='function'&&deathChoiceBlocking()){log('先に呪う相手を選んでね');return}
  if(pendingMagic){pendingMagic=null;log('マジックの対象選択をキャンセルした。');render();return}
  if(turn!=='you'||ended||fxBusy)return;
- let c=hand[i];if(!c||c.type!=='magic'||usedMagic||youStone<(typeof origMagicCost==='function'?origMagicCost(c,typeof origMirrorHistory==='function'?origMirrorHistory('cpu'):0):c.cost))return;
+ let c=hand[i];if(!c||c.type!=='magic'||youStone<(typeof origMagicCost==='function'?origMagicCost(c,typeof origMirrorHistory==='function'?origMirrorHistory('cpu'):0):c.cost))return;
  if(c.bananaSealed){log('「'+dn(c)+'」はバナナに封じられてる！次の自分のターンまで使えないよ');return}
  if(typeof pendingSummonTrait!=='undefined'&&pendingSummonTrait){log('先に召喚時特性の対象を選んでね');return}
  if(c.no===49){
@@ -91,7 +91,7 @@ function chooseMirrorMagic(no){
  pendingMagic={i,targets:ts,mirrorNo:no};selected=i;
  log('逆転の鏡で「'+dn(cand.card)+'」を指定！対象をタップしてね');render();
 }
-function magicInner(i,target,mirrorNo){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];const _mcost=(c&&c.no===49)?(typeof origMirrorCost==='function'?origMirrorCost(mirrorNo):null):(c?c.cost:0);if(!c||c.type!=='magic'||usedMagic||_mcost===null||youStone<_mcost||c.bananaSealed)return;
+function magicInner(i,target,mirrorNo){if(turn!=='you'||ended||fxBusy)return;let c=hand[i];const _mcost=(c&&c.no===49)?(typeof origMirrorCost==='function'?origMirrorCost(mirrorNo):null):(c?c.cost:0);if(!c||c.type!=='magic'||_mcost===null||youStone<_mcost||c.bananaSealed)return;
 pendingMagic=null;
 const mfx=magicFxKind(c);currentFx={kind:mfx.kind,icon:mfx.icon,fromSide:'you',fromPos:you[0]?0:1,moveName:c.name,hits:[]};
  let tPos=target&&target.side==='cpu'?target.pos:(cpu[0]?0:1);const t=cpu[tPos],mPos=target&&target.side==='you'?target.pos:(you[0]?0:1),me=you[mPos];
