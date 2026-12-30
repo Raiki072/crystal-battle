@@ -41,7 +41,6 @@ body:has(#startOverlay:not(.hidden)) #fieldPanel{visibility:hidden}
 .menuHelpCloseX{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:24px;line-height:1}
 
 /* 対戦後：ノワールの実デッキ表示（開発版のみ） */
-.resultNoirDeck{text-align:left;font-size:13px;line-height:1.7;background:#1d2c47;border:1px solid #4b6687;border-radius:12px;padding:10px 12px;margin:10px 0;color:#d3e0ef}
 
 /* ノワール直近10戦デッキ履歴 */
 .noirHistBox{max-width:560px;max-height:92vh;overflow:auto;text-align:left}
