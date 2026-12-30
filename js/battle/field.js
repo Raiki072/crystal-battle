@@ -76,6 +76,7 @@ function openFieldStatus(side,pos){
   fieldStatusTarget={side:side,pos:pos,uid:m.uid};
   $('fieldStatusBody').innerHTML=fieldStatusHtml(side,pos);
   ov.classList.remove('hidden');
+  const _fb=$('fieldStatusBox');if(_fb)_fb.scrollTop=0;
 }
 function closeFieldStatus(){
   fieldStatusTarget=null;
