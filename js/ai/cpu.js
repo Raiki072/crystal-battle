@@ -527,7 +527,7 @@ if(typeof origResetMagicState==='function')origResetMagicState(); for(let i=0;i<
  let first=Math.random()<0.5?'you':'cpu';firstSide=first;let _bonus=addFirstBonusMagic(first,first==='you'?youChoice:cpuChoice);turn=first;render();
  showBanner(specName(first)+'が先攻！');if(_bonus)log(firstBonusLogText(specName(first),_bonus));log('👀 AI同士の自動対戦開始！'+specName(first)+'が先攻。');
  setTimeout(()=>{if(gen===battleGen&&spectateMode&&!ended)aiTurn(first,gen)},1500)}
-function stopSpectate(){bgmSetBattle(false);spectateMode=false;applyPlayerName();battleGen++;resetFx();ended=true;updateSurrenderBtn();$('specBar').classList.add('hidden');$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo()}
+function stopSpectate(){bgmSetBattle(false);spectateMode=false;applyPlayerName();battleGen++;resetFx();ended=true;updateSurrenderBtn();$('specBar').classList.add('hidden');$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');renderMenuInfo();resetMenuScroll()}
 function aiTurn(side,gen){
  if(!spectateMode||gen!==battleGen||ended)return;
  if(++specTurns>160){ended=true;bgmSetBattle(false);$('resultEmoji').textContent='🤝';$('resultTitle').textContent='引き分け';$('resultText').textContent='長引いたので観戦を終了したよ。';$('resultRecord').textContent='';setResultButtons('もう一度観戦');let _dm=$('resultOverlay').querySelector('.modal');_dm.classList.remove('resultWin','resultLose');updateSurrenderBtn();$('resultOverlay').classList.remove('hidden');return}
