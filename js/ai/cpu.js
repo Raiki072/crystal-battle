@@ -593,8 +593,26 @@ function specAttack(side,gen,queue){
  if(!best){specAttack(side,gen,rest);return}
  execMoveInner(side,apos,best.mv,best.chosen);
  waitForFx(()=>{if(!spectateMode||gen!==battleGen||ended)return;setTimeout(()=>specAttack(side,gen,rest),550)})}
+// 後衛絶対配置: ターン終了前に空き枠があれば、出せるモンスターで埋める（CPU・観戦AI・ノワール共通）
+function aiFillEmptySlots(side){
+ const field=side==='you'?you:cpu,myHand=side==='you'?hand:cpuHand;
+ let filled=0;
+ while(!ended&&filled<2){
+  const miss=[0,1].filter(p=>!field[p]);if(!miss.length)break;
+  const cands=myHand.map((c,i)=>({c,i})).filter(x=>x.c.type==='monster'&&x.c.cat!=='スーパー'&&!x.c.returnedThisTurn);
+  if(!cands.length)break;
+  const pick=aiSummonPick(cands,field);
+  const c=myHand.splice(pick.idx,1)[0];
+  const pos=field[pick.pos]?miss[0]:pick.pos;
+  field[pos]=clone(c,side);poyoSummonTrait(side,pos);
+  log((spectateMode?specName(side):'CPU')+'が'+dn(c)+'を'+ROW[pos]+'に召喚！（前衛・後衛の両方に配置必須）');
+  filled++;
+ }
+ return filled;
+}
 function specEndTurn(side,gen){
  if(!spectateMode||gen!==battleGen)return;
+ if(!ended)aiFillEmptySlots(side);
  const field=side==='you'?you:cpu;
  field.forEach(m=>{if(m){clearLevelRights(m);if(m.powerDown){m.powerDown=false;if(typeof origRecalcAtk==='function')origRecalcAtk(m);else m.atk=m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0)}}});
  checkWin();render();if(ended)return;
@@ -1108,5 +1126,5 @@ function* cpuTurnBody(gen){pushForward(cpu,'CPUの');
   for(let apos=0;apos<2;apos++){const m=cpu[apos];if(ended||!m||m.attacked||!m.reattackPending)continue;let scored=[];m.levels[m.lv].moves.forEach(mv=>{if(cpuStone<mv.cost)return;let ts=moveTargets(apos,mv,you,typeof origMoveBonus==='function'?origMoveBonus(m,cpu,apos,mv,you):(((m.powerUp?1:0)+(m.oathAtk||0))-(m.powerDown?1:0)),m);if(!ts.length)return;let ch=aiMoveChoice(m,mv,ts,you,cpu,apos);if(ch)scored.push(ch)});scored.sort((a,b)=>b.score-a.score);if(scored.length)execMove('cpu',apos,scored[0].mv,scored[0].chosen);if(typeof deathChoiceBlocking==='function'&&deathChoiceBlocking()){cpuTurnYielded=true;yield;if(gen!==battleGen||ended)return}}
   }
   if(!alive(you).length&&alive(cpu).length>=2)log('フィールドを立て直そう！');
-  checkWin();if(typeof deathChoiceBlocking==='function'&&deathChoiceBlocking()){cpuTurnYielded=true;yield;if(gen!==battleGen||ended)return}waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';if(typeof origFlagTurnStart==='function')origFlagTurnStart('you');youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;m.dondokoUsed=false;m.movedThisTurn=false;m.attackedThisTurn=false}});if(typeof origMintTurnStart==='function')origMintTurnStart(you);cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;clearLevelRights(m)}});you.forEach(m=>{if(m){m.shield=false;m.sankai=false}});cpu.forEach(m=>{if(m&&m.powerDown){m.powerDown=false;if(typeof origRecalcAtk==='function')origRecalcAtk(m);else m.atk=m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0)}});let _firstYou=youFirstTurn;if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;if(typeof origTurnStartMagic==='function')origTurnStartMagic('you',you,cpu,hand,youDeck,cpuHand);render();log(myName()+'のターン！ダイヤが上限まで回復。')}});}
+  checkWin();if(typeof deathChoiceBlocking==='function'&&deathChoiceBlocking()){cpuTurnYielded=true;yield;if(gen!==battleGen||ended)return}if(!ended&&aiFillEmptySlots('cpu'))render();checkWin();waitForFx(()=>{if(gen!==battleGen)return;if(!ended){turn='you';if(typeof origFlagTurnStart==='function')origFlagTurnStart('you');youStone=youMax;pushForward(you,'');you.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;m.dondokoUsed=false;m.movedThisTurn=false;m.attackedThisTurn=false}});if(typeof origMintTurnStart==='function')origMintTurnStart(you);cpu.forEach(m=>{if(m){m.attacked=false;m.actionsUsed=0;clearLevelRights(m)}});you.forEach(m=>{if(m){m.shield=false;m.sankai=false}});cpu.forEach(m=>{if(m&&m.powerDown){m.powerDown=false;if(typeof origRecalcAtk==='function')origRecalcAtk(m);else m.atk=m.levels[m.lv].atk+(m.oathAtk||0)+(m.growth||0)}});let _firstYou=youFirstTurn;if(!_firstYou)draw('you');youFirstTurn=false;usedMagic=false;selected=null;pendingMove=null;if(typeof origTurnStartMagic==='function')origTurnStartMagic('you',you,cpu,hand,youDeck,cpuHand);render();log(myName()+'のターン！ダイヤが上限まで回復。')}});}
 
