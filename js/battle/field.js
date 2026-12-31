@@ -1,8 +1,12 @@
 // フィールド管理・描画
-// 後衛絶対配置: 前衛・後衛の両枠を埋めるのが必須。空き枠があり、出せるモンスターが手札にある間はターン終了できない
+// 後衛絶対配置: ONの間、前衛・後衛の両枠を埋めるのが必須。空き枠があり、出せるモンスターが手札にある間はターン終了できない
+// メニューのON/OFF設定（初期ON、端末保存）。対戦中は開始時に確定した battlePlacementRequired を使う（オンラインは部屋を作る側の設定に同期）
+let placementRequired=true;try{placementRequired=localStorage.getItem('cb-placement-required')!=='0'}catch(e){}
+let battlePlacementRequired=placementRequired;
 function summonableCount(handArr){return (handArr||[]).filter(c=>c.type==='monster'&&c.cat!=='スーパー'&&!c.returnedThisTurn).length}
-function placementBlock(field,handArr){const miss=[0,1].filter(p=>!field[p]);if(!miss.length)return null;if(summonableCount(handArr)<=0)return null;return miss}
-function placementMsg(miss){return miss.length===2?'⚠️ 前衛・後衛の両方が空いています。両方に配置してください（ターン終了できません）':'⚠️ '+ROW[miss[0]]+'が空いています。前衛・後衛の両方に配置してください（ターン終了できません）'}
+function placementBlock(field,handArr){const miss=[0,1].filter(p=>!field[p]);if(!miss.length)return null;if(summonableCount(handArr)<=0)return null;if(!battlePlacementRequired&&miss.length<2)return null;return miss}
+function placementMsg(miss){if(!battlePlacementRequired)return '⚠️ モンスターが設定されていません。セットしてください（ターン終了できません）';return miss.length===2?'⚠️ 前衛・後衛の両方が空いています。両方に配置してください（ターン終了できません）':'⚠️ '+ROW[miss[0]]+'が空いています。前衛・後衛の両方に配置してください（ターン終了できません）'}
+function renderPlacementToggle(){const b=$('placementBtn');if(b)b.textContent='🛡️ 後衛絶対配置 '+(placementRequired?'ON':'OFF');const r=$('placementRuleText');if(r)r.innerHTML=placementRequired?'<b>前衛・後衛の両方に配置必須（後衛絶対配置ON）</b>：どちらかでも空いていて、出せるモンスターが手札にある間はターン終了できない（空いている場所がメッセージで表示される）。出せるモンスターが手札にない場合（帰還の羽で戻ったばかりで再召喚できない場合を含む）は、そのままターン終了できる。CPU・観戦AI・ノワールも同じで、ターン終了前に空き枠を埋める。メニューの「後衛絶対配置」ボタンでOFFにすると、フィールドが空の時だけターン終了できない元のルールに戻る。':'<b>後衛絶対配置OFF</b>：前衛・後衛の片方だけでもターン終了できる。フィールドが空（前衛・後衛の両方が空いていて出せるモンスターが手札にある）時だけターン終了できない。メニューの「後衛絶対配置」ボタンでONにすると、前衛・後衛の両方に配置必須になる。'}
 function render(){
  $('youStone').textContent=youStone;$('cpuStone').textContent=cpuStone;$('youLife').textContent=`ダイヤ上限 ${youMax} / 6`+(onlineMode?` ・デッキ ${youDeck.length}枚`:'');$('cpuLife').textContent=`ダイヤ上限 ${cpuMax} / 6`+(onlineMode?` ・${opponentName()}手札 ${oppHandCount}枚・デッキ ${oppDeckCount}枚`:'');
  $('cpuField').innerHTML=[1,0].map(i=>`<div class="rowlabel">${onlineMode?opponentName():spectateMode?'AI2':'CPU'} ${ROW[i]}</div>`+(cpu[i]?monsterHTML(cpu[i],i,'cpu'):`<div class="slot ${i===0?'row-front':'row-back'}" data-slot="cpu-${i}"><span class="empty">空きフィールド</span></div>`)).join('');

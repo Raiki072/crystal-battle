@@ -44,6 +44,7 @@ const SAVE_BACKUP_KEYS = [
   { key: 'cb-stage25d', label: '2.5D表示設定', kind: 'onOff' },
   { key: 'cb-online-rule', label: 'オンラインのルール設定', kind: 'rulePref' },
   { key: 'cb-match-rule', label: 'ランダムマッチングのルール設定', kind: 'matchRulePref' },
+  { key: 'cb-placement-required', label: '後衛絶対配置の設定', kind: 'onOff' },
 ];
 const SAVE_BACKUP_KEY_SET = new Set(SAVE_BACKUP_KEYS.map((e) => e.key));
 
@@ -485,6 +486,11 @@ function saveBackupRefreshInMemory() {
     const mv = localStorage.getItem('cb-match-rule');
     if (mr && (mv === 'current' || mv === 'new' || mv === 'any')) mr.value = mv;
     if (mv === 'current' || mv === 'new' || mv === 'any') matchRulePref = mv;
+  } catch (e) { /* noop */ }
+  try {
+    placementRequired = localStorage.getItem('cb-placement-required') !== '0';
+    battlePlacementRequired = placementRequired;
+    if (typeof renderPlacementToggle === 'function') renderPlacementToggle();
   } catch (e) { /* noop */ }
   try {
     deckEditComps.current = null;

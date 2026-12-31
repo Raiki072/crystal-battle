@@ -513,7 +513,7 @@ function specMagicPhase(side,gen,phase,next){
 
 // ===== AI同士の自動対戦（観戦） =====
 function specName(side){return side==='you'?'AI1':'AI2'}
-function startSpectate(rule){cleanupOnline();bgmSetBattle(true);hideCpuSpeech();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
+function startSpectate(rule){battlePlacementRequired=placementRequired;cleanupOnline();bgmSetBattle(true);hideCpuSpeech();spectateMode=true;$('log').innerHTML='';onlineMode=false;ruleMode=rule;resetFx();battleGen++;let gen=battleGen;
  you=[null,null];cpu=[null,null];hand=[];cpuHand=[];youDeck=deck(ruleMode);cpuDeck=deck(ruleMode);
  youStone=1;cpuStone=1;youMax=1;cpuMax=1;oathStacks={you:0,cpu:0};youKills=0;cpuKills=0;
  selected=null;pendingMove=null;pendingMagic=null;pendingSummonTrait=null;pendingDeathQueue=[];cpuTurnGen=null;cpuTurnYielded=false;bananaSealReq=0;bananaSealHandled=0;ended=false;usedMagic=false;resultRecorded=false;specFirstTurn={you:true,cpu:true};specTurns=0;firstSide=null;if(typeof origFlagReset==='function')origFlagReset();
@@ -595,6 +595,7 @@ function specAttack(side,gen,queue){
  waitForFx(()=>{if(!spectateMode||gen!==battleGen||ended)return;setTimeout(()=>specAttack(side,gen,rest),550)})}
 // 後衛絶対配置: ターン終了前に空き枠があれば、出せるモンスターで埋める（CPU・観戦AI・ノワール共通）
 function aiFillEmptySlots(side){
+ if(typeof battlePlacementRequired!=='undefined'&&!battlePlacementRequired)return 0;
  const field=side==='you'?you:cpu,myHand=side==='you'?hand:cpuHand;
  let filled=0;
  while(!ended&&filled<2){
