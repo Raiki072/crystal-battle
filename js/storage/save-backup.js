@@ -555,7 +555,7 @@ function saveBackupInitUi() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      setStatus('📤 セーブデータ全体を「' + filename + '」に書き出したよ。機種変更やブラウザデータ削除の前に、このファイルを取っておいてね。');
+      setStatus('セーブデータ全体を「' + filename + '」に書き出したよ。機種変更やブラウザデータ削除の前に、このファイルを取っておいてね。');
     } catch (e) {
       setStatus('書き出しに失敗しました。下の「コピー用テキスト」からコピーして保存してね。');
       if (copyArea && copyText) {
@@ -612,7 +612,7 @@ function saveBackupInitUi() {
       lines.push('この内容で今のセーブデータを上書きする？（取り込む前のデータは自動で退避して、あとから戻せるよ）');
       if (confirmTextEl) confirmTextEl.textContent = lines.join('\n');
       if (confirmEl) confirmEl.classList.remove('hidden');
-      setStatus('📥 ファイルの中身を確認してね。まだ上書きしていないよ。');
+      setStatus('ファイルの中身を確認してね。まだ上書きしていないよ。');
       if (confirmEl && confirmEl.scrollIntoView) confirmEl.scrollIntoView({ block: 'nearest' });
     };
     reader.readAsText(file);
