@@ -367,7 +367,7 @@ function cpuMasterDeck(rule){
 }
 function cpuMasterSuper(monsters,rule){
  const counter=cpuMasterCounterAnalysis(rule);
- const pref=(counter&&counter.evoBases>=3.5)?[40,14,10,12,21,6]:[14,10,12,40,21,6];
+ const pref=(counter&&counter.evoBases>=3.5)?[40,14,62,10,12,21,6]:[14,62,10,12,40,21,6]; // No.062焔凰神ホムラ・フェニクスも候補に入れる（無いと順位99で実質選ばれない）
  const varietyPen=cpuNoirVarietyPenalty(rule);
  let cands=monsters.filter(m=>BASE2SUPER[m.name]).map(m=>cardByNameForRule(BASE2SUPER[m.name],rule)).filter(Boolean);
  // 直近使ったスーパーほど下げ、揺らぎも足して進化先を回す
